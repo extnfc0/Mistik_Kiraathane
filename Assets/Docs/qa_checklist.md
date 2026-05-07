@@ -1,0 +1,377 @@
+# Mistik Kiraathane — M11 QA Checklist
+
+> **Created:** 2026-05-07  
+> **Purpose:** Manual test record for the MVP. Run before and after any change.  
+> **How to use:** Open Unity, press Play, work through each section. Mark P (pass) or F (fail). If fail, open a bug report (Section 10) before fixing anything.  
+> **Reference:** `Assets/Docs/milestone_map.md` for file ownership per symptom.
+
+---
+
+## KNOWN STARTING VALUES (do not change without updating this doc)
+
+| Field | Value | Source |
+|-------|-------|--------|
+| Starting health | 3 | `GameConstants.StartingHealth` |
+| Starting gold | 15 | `GameConstants.StartingGold` |
+| AP at turn start | 6/6 | StartingAP=3 + APPerTurn=3, capped at MaxAP=6 |
+| Turn 1 target score | 8 | `GameConstants.TargetScores[0]` |
+| Turn 2 target score | 12 | `GameConstants.TargetScores[1]` |
+| Gold per turn | +15 | `GameConstants.GoldPerTurn` |
+| Efficiency bonus | +10 | `GameConstants.GoldEfficiencyBonus` (1-roll success) |
+| Max dice | 5 | `GameConstants.MaxDiceCount` |
+| Market slots | 4 | `GameConstants.MarketSlotCount` |
+| Boss activation turn | 3 | `GameConstants.BossActivationTurn` |
+
+---
+
+## 1. BASIC LOOP TEST
+
+> Run this first on every session. If any step fails, stop and file a bug report before continuing.
+
+**Test date:** ___________  **Tester:** ___________  **Unity version:** 6000.4.5f1
+
+| # | Action | Expected Result | P/F | Notes |
+|---|--------|-----------------|-----|-------|
+| 1 | Press Play | No red console errors. UI appears within 1 second. | | |
+| 2 | Check status bar | Shows: `Tur:1 \| Faz:MarketPhase \| Altın:15 \| AP:6/6` and `Can:3 \| Hedef:8 \| Hasar:0 \| MktLvl:1` | | |
+| 3 | Check dice panel | Shows 1× Kahve Zarı. Info: `AP:1 \| Cap:0/10 \| Buff yok`. Roll button shows `[ROLL KAPALI]`. | | |
+| 4 | Check market panel | Shows 4 buff slots. Each has name, rarity tag, price, capacity cost, description, [AL] button. | | |
+| 5 | Check dice shop | Shows `Mevcut Zarlar: 1 / 5`. 4 buy buttons visible with names and prices. | | |
+| 6 | Check log panel | Shows run-start log lines: "MİSTİK KIRAATHANE — Yeni Run", starting stats, "Market Fazı başladı." | | |
+| 7 | Buy a market buff | Click [AL] on the cheapest affordable buff. Gold decreases by buff price. Slot shows [SATILDI]. | | |
+| 8 | Check inventory | Bought buff appears in ■ ENVANTER panel. | | |
+| 9 | Select die | Click [SEÇ] on Kahve Zarı row. Row highlights green. Selection text shows "Seçili Zar: Kahve Zarı". | | |
+| 10 | Select buff | Click [SEÇ] on inventory buff row. Row highlights. Selection text shows "Seçili Buff: \<name\>". Equip button activates. | | |
+| 11 | Equip buff | Click [ EQUIP: SEÇİLİ BUFF → SEÇİLİ ZAR ]. Buff disappears from inventory. Dice info line shows buff name. Die Cap updates. | | |
+| 12 | Enter Roll Phase | Click [ ENTER ROLL PHASE ]. Phase changes to RollPhase. Log: "[Faz] Atış Fazına geçildi." | | |
+| 13 | Check phase gates | [AL] / Reroll / LevelUp / Shop buy buttons ALL greyed. Equip button greyed. Roll button now shows `[ROLL 1AP]` and is clickable. | | |
+| 14 | Roll die | Click `[ROLL 1AP]`. AP drops from 6 to 5. Log shows roll result. Status bar Hasar increases. | | |
+| 15 | Check log | Log shows roll value (e.g. "Kahve Zarı: 4"). Hasar in status bar equals roll result. | | |
+| 16 | End Turn | Click [ END TURN ]. Log shows "Tur sonu toplam hasar: X". Pass (✅) or fail (❌) vs target 8. | | |
+| 17 | Turn pass check | If damage ≥ 8: log shows "✅ Başarılı!". Gold increases by +15 (or +25 if efficiency bonus). Health unchanged. | | |
+| 18 | Turn fail check | If damage < 8: log shows "❌ Başarısız!". Health drops by 1. Gold still increases by +15. | | |
+| 19 | Next turn starts | Turn counter becomes 2. Phase returns to MarketPhase. New market slots generated. AP refreshes. | | |
+
+**Section result:** _____ / 19 passed
+
+---
+
+## 2. PHASE GATING TEST
+
+**Test date:** ___________
+
+### MarketPhase — allowed actions
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | Buy market buff | [AL] buttons active (if gold ≥ price) | | |
+| 2 | Reroll market | [REROLL] button active | | |
+| 3 | Level Up market | [LEVEL UP] button active | | |
+| 4 | Buy dice from shop | Shop buy buttons active (if gold ≥ price and dice < 5) | | |
+| 5 | Select die | [SEÇ] buttons respond | | |
+| 6 | Select buff | [SEÇ] in inventory responds | | |
+| 7 | Equip buff | Equip button active when die + buff both selected | | |
+| 8 | Enter Roll Phase | [ ENTER ROLL PHASE ] button active | | |
+
+### MarketPhase — blocked actions
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 9 | Roll button | Shows `[ROLL KAPALI]`, not clickable | | |
+| 10 | END TURN button | Greyed, not clickable | | |
+| 11 | PASS TURN button | Greyed, not clickable | | |
+
+### RollPhase — allowed actions
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 12 | Roll die (sufficient AP) | `[ROLL XAP]` button clickable, fires roll | | |
+| 13 | END TURN | Button active, resolves turn | | |
+| 14 | PASS TURN | Button active, fires EndTurn with 0 damage | | |
+
+### RollPhase — blocked actions
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 15 | Buy market buff | [AL] buttons greyed | | |
+| 16 | Reroll / Level Up | Buttons greyed | | |
+| 17 | Buy dice | Shop buy buttons greyed | | |
+| 18 | Equip button | Greyed, not clickable | | |
+| 19 | ENTER ROLL PHASE | Greyed, not clickable | | |
+
+### Turn end → MarketPhase return
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 20 | After END TURN | Phase returns to MarketPhase | | |
+| 21 | After return | Market/equip/shop buttons re-activate | | |
+| 22 | After return | Roll button deactivates (`[ROLL KAPALI]`) | | |
+
+**Section result:** _____ / 22 passed
+
+---
+
+## 3. DICE & AP TEST
+
+**Test date:** ___________
+
+### Purchase tests
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | Buy D8 (Nargile Zarı, 35g) | Gold −35. Dice count: 2/5. D8 appears in dice panel. | | |
+| 2 | Buy D12 (Rakı Zarı, 60g) | Gold −60. Dice count: 3/5. D12 appears in dice panel. | | |
+| 3 | Buy D20 (Efendi Zarı, 100g) | Gold −100. Dice count: 4/5. D20 appears in dice panel. | | |
+| 4 | Buy one more die | Dice count: 5/5. | | |
+| 5 | Try to buy 6th die | All shop buy buttons greyed (MaxDiceCount=5 enforced). | | |
+| 6 | Try to buy when gold < cost | Specific button greyed for that die type. Others may be active. | | |
+| 7 | Try to buy in RollPhase | All shop buy buttons greyed regardless of gold. | | |
+
+### AP tests
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 8 | Roll D6 (1 AP cost) | AP drops by 1. Status bar shows AP:5/6. | | |
+| 9 | Roll D8 (2 AP cost) | AP drops by 2. | | |
+| 10 | Roll D12 (3 AP cost) | AP drops by 3. | | |
+| 11 | Roll D20 (4 AP cost) | AP drops by 4. | | |
+| 12 | Roll until AP = 0 | All roll buttons grey out (shows `[AP YETERSİZ]`). | | |
+| 13 | AP at turn start | After EndTurn→new turn: AP = min(prev+3, 6). If was 0 → becomes 3. If was 5 → becomes 6. | | |
+| 14 | Efficiency bonus | Roll exactly once and get damage ≥ target → gold +25 (+15 base +10 bonus). | | |
+
+**Section result:** _____ / 14 passed
+
+---
+
+## 4. MARKET TEST
+
+**Test date:** ___________
+
+### Slot and purchase tests
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | Count market slots at turn start | Exactly 4 slots visible, each with a buff. | | |
+| 2 | Verify each slot has: name, rarity, price, capacity, description | All 4 slots show complete info. | | |
+| 3 | Buy a buff | Slot changes to [SATILDI] (grey). Gold decreases by exact price. | | |
+| 4 | Sold slot [AL] button | [AL] button replaced by [SATILDI] label, not clickable. | | |
+| 5 | Try to buy with insufficient gold | [AL] button greyed for that slot only. | | |
+
+### Reroll test
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 6 | Note current buff names | Write them down to verify reroll changes them. | | |
+| 7 | Reroll market | All unsold slots regenerate with new buffs. Gold decreases by reroll cost (default Level 1: 20g). | | |
+| 8 | Sold slot after reroll | Sold slots remain [SATILDI] after reroll (already-bought slot not regenerated). | | |
+
+### Level up test
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 9 | Level Up market | MktLvl in status bar increments from 1 to 2. Gold decreases by level-up cost. | | |
+| 10 | Level 2 reroll cost | Reroll button text changes to show Level 2 cost (35g). | | |
+| 11 | Level up to max (4) | [LEVEL UP] button disappears when MktLvl = 4. | | |
+
+### RollPhase lock test
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 12 | Enter Roll Phase | All [AL] buttons, Reroll, Level Up grey out immediately. | | |
+| 13 | End turn → MarketPhase | All market buttons reactivate. New slots generated. | | |
+
+**Section result:** _____ / 13 passed
+
+---
+
+## 5. INVENTORY & EQUIP TEST
+
+**Test date:** ___________
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | Buy a buff | Buff appears in ■ ENVANTER list immediately. | | |
+| 2 | Buy second buff | Second buff appears below first in inventory list. | | |
+| 3 | Selection text before selection | "Seçili Zar: (yok) / Seçili Buff: (yok)" | | |
+| 4 | Select die | Click [SEÇ] on dice row. Die row goes green. Selection text updates: "Seçili Zar: Kahve Zarı". | | |
+| 5 | Select a different die | Previous die deselects. New die shows "< SEÇİLİ". | | |
+| 6 | Select buff | Click [SEÇ] on inventory row. Row highlights. Selection text updates: "Seçili Buff: \<name\>". | | |
+| 7 | Select a different buff | Previous buff deselects. New buff shows "< SEÇİLİ". | | |
+| 8 | Equip button state — no die selected | Equip button greyed (die required). | | |
+| 9 | Equip button state — no buff selected | Equip button greyed (buff required). | | |
+| 10 | Equip button state — both selected + MarketPhase | Equip button active (green). | | |
+| 11 | Equip buff to die | Click Equip. Buff disappears from inventory. Dice row info line shows buff name. | | |
+| 12 | Capacity update after equip | Die Cap display increases by buff's capacityCost. (e.g. Telve Büyüsü: Cap:3/10 after equip to D6) | | |
+| 13 | Equip second buff if capacity allows | Second buff equips. Cap increases again. | | |
+| 14 | Equip beyond capacity | Attempt to equip buff whose cap cost would exceed remaining capacity. Equip fails. Log shows error. | | |
+| 15 | Equip button disabled in RollPhase | After entering Roll Phase, Equip button greys out even with die + buff selected. | | |
+| 16 | New Run resets selection | Press NEW RUN. Selection text resets: "(yok) / (yok)". Equip button greys. | | |
+
+**Section result:** _____ / 16 passed
+
+---
+
+## 6. DAMAGE BASELINE TEST
+
+> Tests bare rolls with no buffs equipped. Establishes the pipeline floor.
+
+**Test date:** ___________
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | New run, no buffs equipped | Kahve Zarı shows "Buff yok". | | |
+| 2 | Enter Roll Phase | Roll button activates. | | |
+| 3 | Roll D6 | Log shows a value between 1 and 6 (inclusive). | | |
+| 4 | Hasar in status bar | Equals the logged roll value. | | |
+| 5 | Roll again (AP permitting) | Log shows new roll. Hasar accumulates (sum of both rolls). | | |
+| 6 | AP cost verified | Each D6 roll costs exactly 1 AP. | | |
+| 7 | End turn — pass | Roll ≥ 8 total → "✅ Başarılı! X/8". Gold +15 (or +25 if single roll). Health unchanged. | | |
+| 8 | End turn — fail | Roll < 8 total → "❌ Başarısız! X/8". Health drops 1 (from 3 to 2). Gold +15. | | |
+| 9 | Roll D8 bare | Buy D8, equip no buffs, enter Roll Phase, roll → value between 1–8. | | |
+| 10 | Roll D12 bare | Roll → value between 1–12. | | |
+| 11 | Roll D20 bare | Roll → value between 1–20. | | |
+| 12 | Turn damage resets each turn | After EndTurn → new turn → Hasar resets to 0. | | |
+
+**Section result:** _____ / 12 passed
+
+---
+
+## 7. BUFF TEST MATRIX
+
+> **Do not test yet.** Fill in PASS/FAIL column after M6, M7, M8 verification milestones.  
+> Setup column describes minimum conditions to trigger the effect.  
+> Each buff should be tested in isolation (fresh run, one buff equipped, no other buffs).
+
+| Buff Name | Rarity | Setup Required | Expected Effect | Test Steps | Expected Log Evidence | PASS/FAIL | Notes | If Fail → Milestone |
+|-----------|--------|----------------|-----------------|------------|-----------------------|-----------|-------|---------------------|
+| **Telve Büyüsü** | Common | Equip to any die | +2 to roll result (additive, step 7) | 1. Equip to D6. 2. Roll. 3. Compare raw vs final. | "Telve Büyüsü: +2" or final ≥ raw+2 | | | M6 |
+| **Çay Bardağı Kırığı** | Common | Equip to any die | +3 if raw roll is ODD; 0 if EVEN | 1. Roll until you see odd raw. Check +3. 2. Roll until even. Check +0. | "+3" on odd, no bonus on even | | | M6 |
+| **Tavla Pionu** | Common | Equip to die with a neighbor die | +1 to adjacent die's result | 1. Have 2+ dice. 2. Equip to die A. 3. Roll die A then die B. 4. Die B gets +1. | "+1 neighbor bonus" visible | | | M6 |
+| **Nazar Boncuğu** | Common | Equip to any die | Blocks first health loss this run | 1. Equip. 2. Fail target score. 3. Check health. First loss blocked. 4. Fail again — health drops. | "🛡️ Can kaybı engellendi!" on first fail | | Check once per run only | M6 |
+| **Duman Halkası** | Rare | Equip to any die | Roll twice, use higher | 1. Equip to D6. 2. Roll. 3. Log shows 2 rolls. Final = higher. | Two roll values logged, higher chosen | | | M7 |
+| **Kehribar Tespih** | Rare | Equip to any die | ×1.5 multiplier, rounded up | 1. Equip to D6. 2. Roll. 3. Verify final = ceil(raw × 1.5). e.g. raw=3 → 5, raw=4 → 6. | Multiplier application visible | | | M7 |
+| **Okeyin Laneti** | Rare | Equip to middle die of 3+ dice | Left+right neighbors +2; self −1 | 1. Have 3 dice. 2. Equip to middle. 3. Roll all. 4. Neighbors each +2, middle die −1. | "+2" logged for neighbors, "−1" for self | | | M7 |
+| **Mangal Közü** | Rare | Equip to any die; roll 3+ dice in one turn | ×2 only when rollCount ≥ 3 | 1. Equip to a die. 2. Roll 3 dice in same turn. 3. Third+ roll gets ×2. 2 rolls: no bonus. | "×2 Mangal Közü" logged only on 3rd+ roll | | | M7 |
+| **Rakı Cesareti** | Rare | Equip to any die | Effective max +50% (D6 → max 9) | 1. Equip to D6. 2. Roll many times. 3. At least some rolls should exceed 6. | Roll values above base max observed | | Statistical test | M7 |
+| **Hacivat'ın Gölgesi** | **Rare** *(coded Rare; see note)* | Need a previous roll this turn with a higher value | Copies highest roll made so far this turn | 1. Roll another die first (e.g. D8 rolls 7). 2. Roll Hacivat die. 3. Hacivat result = 7. | Result equals previously highest value | | **Bug check: rarity shows as Rare not Legendary** | M7 |
+| **Falcının Küresi** | Legendary | Equip to any die | See roll result; accept or reroll | 1. Equip. 2. Roll. 3. UI should prompt accept/reject. | Player choice dialog appears | | **NOT surfaced in Playtest UI** — will likely do nothing until M8 wires UI | M8 |
+| **Peygamber Devesi** | Legendary | Equip to any die; need max roll (e.g. D6=6) | Critical hit → all dice reroll at 0 AP | 1. Equip to D6. 2. Roll until result = 6 (max). 3. All other dice should auto-reroll free. | "Kritik! Peygamber Devesi..." or similar | | Rare trigger; may need many attempts | M8 |
+| **Yıldız Falı** | Legendary | Equip to D20 (D20 only) | Roll result always = 25, ignores actual roll | 1. Buy D20. 2. Equip Yıldız Falı. 3. Roll. 4. Result always 25. | Roll result = 25 every time | | D20 only; verify rejection on other dice | M8 |
+| **Çift Altı Büyüsü** | Legendary | Equip to D20; need 2+ dice to roll same raw value | ×3 total turn damage if 2+ dice match | 1. Have 2+ dice. 2. Equip to D20. 3. Roll until two dice match raw value. 4. Total ×3. | "×3 Çift Altı Büyüsü" at turn end | | D20 only; statistical; hard to force | M8 |
+| **Cinli Nargile** | Legendary | Equip to D20 (D20 only) | Total turn damage ×2 at turn end | 1. Buy D20. 2. Equip Cinli Nargile. 3. Roll some dice. 4. End Turn. 5. Total is doubled. | "×2 Cinli Nargile" at turn end | | D20 only | M8 |
+
+> **Note on Hacivat'ın Gölgesi:** Created with `BuffRarity.Rare` in `RuntimeDataInitializer.cs` despite being listed under the `// LEGENDARY` comment. Appears in Rare market pool. Verify whether this is intentional before M7 testing.
+
+---
+
+## 8. BOSS TEST MATRIX
+
+**Zabıta Baskını** — HP: 80, Activates: Turn 3, Seals: 1 buff (2 when HP < 40)
+
+**Test date:** ___________
+
+| # | Action | Expected | P/F | Notes |
+|---|--------|----------|-----|-------|
+| 1 | Click [ START BOSS ] debug button | Log shows: "⚔️ Zabıta Baskını başladı! HP: 80" | | Tests debug activation path |
+| 2 | Continue to turn 3 without debug | At start of turn 3, boss activates automatically. Log shows activation. | | Tests automatic activation |
+| 3 | HP visible in log | Boss HP logged on activation. | | Check if HP also needs to show in status bar |
+| 4 | Roll and End Turn after boss active | Log shows boss absorbing damage. HP should decrease by total turn damage. | | |
+| 5 | Deal < 80 total damage to boss | Log shows boss HP > 0 after turn. Boss remains active. | | |
+| 6 | Verify seal: 1 buff sealed at start of turn | Log or visual indication shows 1 buff sealed. Sealed buff skipped in DamageResolver step 1. | | |
+| 7 | Equip 2 buffs, verify only 1 sealed | With boss HP ≥ 40: exactly 1 buff sealed per turn. | | |
+| 8 | Reduce boss HP below 40 | Log or behavior indicates HP < 40. Seals increase from 1 to 2 buffs. | | Requires significant damage |
+| 9 | Verify 2 buffs sealed when HP < 40 | With 2+ buffs equipped: 2 are sealed. Sealed buffs skipped in pipeline. | | |
+| 10 | Sealed buff effect | Rolling die with sealed buff should NOT apply that buff's effect. | | |
+| 11 | Deal total ≥ 80 damage to boss across turns | Boss HP reaches 0. Log shows defeat message. | | May take many turns |
+| 12 | Boss defeat gold award | On defeat: log shows `+20 Altın` (GoldBossKill = 20). Gold increases. | | |
+| 13 | Seals after defeat | Turn after defeat: no seals applied. All buffs fire normally. | | |
+| 14 | New Run after boss active | Press NEW RUN. Boss state resets. Boss not active on new Turn 1. | | |
+
+**Section result:** _____ / 14 passed
+
+---
+
+## 9. REGRESSION TEST
+
+> Run this short checklist after ANY change to the codebase, however small.  
+> If all 10 pass, the change is safe. If any fail, revert before investigating.
+
+**Run after every change:**
+
+| # | Check | Method | Expected | P/F |
+|---|-------|--------|----------|-----|
+| 1 | Compile: 0 errors | Check Unity Console after save | Console shows no red errors | |
+| 2 | Compile: 0 critical warnings | Check Unity Console | No CS* errors in console | |
+| 3 | Play: no runtime errors | Press Play, wait 3 seconds | No red NullReferenceException | |
+| 4 | UI visible | Press Play | Playtest UI layout appears with all 5 regions | |
+| 5 | Status bar correct | Press Play | Shows Tur:1, Faz:MarketPhase, Altın:15, AP:6/6, Can:3 | |
+| 6 | Market shows 4 buffs | Press Play | 4 slots visible with buff info | |
+| 7 | Phase gate: RollPhase | Enter Roll Phase | Roll button activates. [AL] buttons deactivate. | |
+| 8 | Roll fires | Enter Roll Phase, click roll | AP decreases. Log shows result. | |
+| 9 | End Turn fires | Click End Turn | Log shows damage total. Turn counter increments. | |
+| 10 | Log works | Perform any action | Log panel shows message(s) within 1 second | |
+
+> **Decision rule:** 10/10 = safe to merge. Any fail = revert and investigate. Do not ship a partial regression.
+
+---
+
+## 10. BUG REPORT TEMPLATE
+
+> Copy and fill this out for every bug found during testing. File before fixing.
+
+```
+═══════════════════════════════════════════
+BUG REPORT
+Date:
+Tester:
+QA Section:        (e.g. "Section 5 — Inventory / Equip, Step 14")
+═══════════════════════════════════════════
+
+Bug:
+  (One-line description of the wrong behavior)
+
+Milestone:
+  (Which milestone owns this? e.g. M4, M6, M10)
+
+Steps to reproduce:
+  1.
+  2.
+  3.
+
+Expected:
+  (What should happen)
+
+Actual:
+  (What actually happened)
+
+Console errors:
+  (Paste any red console lines here, or "None")
+
+Files likely involved:
+  (e.g. Assets/Scripts/Buffs/BuffEffect_TelveBuyusu.cs)
+
+Do NOT touch:
+  (List files that must not be modified while fixing this bug,
+   e.g. "DamageResolver.cs — do not change pipeline step order")
+
+Confirmed reproducible:  Yes / No / Intermittent
+Severity:              Blocker / Major / Minor / Cosmetic
+Status:                Open / In Progress / Fixed / Closed
+═══════════════════════════════════════════
+```
+
+---
+
+## APPENDIX: TEST RUN LOG
+
+> Record each test session here for tracking over time.
+
+| Date | Tester | Sections Tested | Failures Found | Status |
+|------|--------|-----------------|----------------|--------|
+| | | | | |
+| | | | | |
+| | | | | |
+
+---
+
+*End of qa_checklist.md*
