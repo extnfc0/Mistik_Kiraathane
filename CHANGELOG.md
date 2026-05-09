@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.2 — Buff Expansion Design
+Date: 2026-05-09
+
+### Added
+- Created Assets/Docs/buff_expansion_design.md.
+- Proposed 10 new buff designs (4 Common, 3 Uncommon, 2 Rare, 1 Legendary).
+- Proposed Uncommon as a new rarity tier between Common and Rare.
+- Classified all 15 existing buffs by role, face direction, and trigger type.
+- Defined 7 buff role categories: Numerical, Behavior-changing, Hybrid, Economy, AP, Defensive, Face-ready.
+- Documented future market rarity weights with Uncommon included.
+- Outlined v0.2.1 implementation steps.
+- Defined face-system trigger types: face-trigger, relation-trigger, passive die buff.
+- Prepared 10 new buffs for v0.3 face-system transition.
+
+### No gameplay code changed.
+
+---
+
 ## v0.1.3 — Economy Access & Scaling Patch
 Date: 2026-05-09
 

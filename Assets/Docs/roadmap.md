@@ -57,14 +57,27 @@ Goals:
 ---
 
 ## v0.2 — Buff Expansion Design
-**Status: Planned**
+**Status: Design document created. Implementation pending.**
 
 Goals:
-- Decide whether Uncommon rarity is officially added
+- Decide whether Uncommon rarity is officially added (recommendation: yes)
 - Expand buff pool design to 25 total (15 existing + 10 new)
 - New buff breakdown: 4 Common, 3 Uncommon, 2 Rare, 1 Legendary
-- Define buff type distribution: 50% numerical, 30% behavior-changing, 20% hybrid
+- Define buff type distribution: Numerical / Behavior / Hybrid / Economy / AP / Defensive / Face-ready
 - Prepare all buffs for future face system integration
+
+Completed in this milestone:
+- Created Assets/Docs/buff_expansion_design.md
+- All 15 existing buffs classified by role and face direction
+- 10 new buffs fully designed with current and future face effects
+- Proposed Uncommon rarity tier with market weight recommendations
+- Face-system trigger types documented for each new buff
+- Implementation steps outlined for v0.2.1
+
+Not yet done (requires v0.2.1 code pass):
+- BuffRarity.Uncommon not added to code yet
+- New buff scripts not written yet
+- Market weights not updated yet
 
 ---
 

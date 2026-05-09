@@ -1,5 +1,24 @@
 # Mistik Kiraathane
 
+## v0.2 — Buff Expansion Design
+Date: 2026-05-09
+Status: Current milestone — DESIGN ONLY. No gameplay code changed.
+
+This is a documentation and design milestone.
+No buff scripts were added. No market or economy values were changed.
+Implementation of the designed buffs begins in v0.2.1.
+
+Includes:
+- buff_expansion_design.md: full buff expansion document
+- 10 new buff designs (4 Common, 3 Uncommon, 2 Rare, 1 Legendary)
+- Uncommon rarity proposed and documented
+- All 15 existing buffs classified and prepared for face-system
+- Buff role categories defined (Numerical, Behavior, Hybrid, Economy, AP, Defensive, Face-ready)
+- Market weight proposals with Uncommon included
+- Face-system trigger type classification for all new buffs
+
+---
+
 ## v0.1.3 — Economy Access & Scaling Patch
 Date: 2026-05-09
 Status: Current build
