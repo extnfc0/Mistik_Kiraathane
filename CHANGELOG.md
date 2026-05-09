@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.3 — Economy Access & Scaling Patch
+Date: 2026-05-09
+
+### Changed
+- Turn gold reward curve reduced and capped: Turn 1=15, Turn 2=16, Turn 3=18, Turn 4=20, Turn 5=24, Turn 6+=30.
+- Early market now shows 3 buff slots (Turns 1-16). Later market shows 4 buff slots (Turn 17+).
+- Turn 1 market guarantee adapted to 3 slots: at least 2 Common buffs and at least 1 affordable buff.
+- Market buff prices now scale with turn and cap at x1.60 (Turn 1-2: x1.00, +0.05 per turn from Turn 3, cap at x1.60).
+- BuyBuff charges the scaled slot price, not the base BuffData price. Base prices remain unchanged.
+- Dice prices unchanged (D6=15, D8=30, D12=50, D20=90).
+- Reroll scaling unchanged.
+- Boss reward unchanged at 30 gold.
+
+### Notes
+- Dynamic slot count and price scaling are centralized in GameConstants.
+- This is a temporary measure until act-based economy is implemented in v0.2.1.
+
+---
+
 ## v0.1.2 — Economy Quick Patch
 Date: 2026-05-09
 

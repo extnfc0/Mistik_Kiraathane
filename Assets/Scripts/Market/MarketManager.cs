@@ -39,15 +39,16 @@ namespace MistikKiraathane.Market
         }
 
         /// <summary>
-        /// Generate a fresh market with 4 slots.
+        /// Generate a fresh market. Slot count and prices are turn-dependent.
         /// </summary>
         public void GenerateMarket()
         {
             Debug.Log("[MARKET DEBUG] GenerateMarket called");
             _currentSlots.Clear();
             var levelData = GetCurrentLevelData();
+            int slotCount = GameConstants.GetMarketSlotCountForTurn(_runState.currentTurn);
 
-            for (int i = 0; i < levelData.slotCount; i++)
+            for (int i = 0; i < slotCount; i++)
             {
                 var slot = new MarketSlot(i);
                 slot.buffData = _roller.RollBuff(levelData);
@@ -55,13 +56,23 @@ namespace MistikKiraathane.Market
                 Debug.Log($"[MARKET DEBUG] Slot {i}: {(slot.buffData != null ? slot.buffData.displayName : "null")} / {slot.buffData?.rarity} / {slot.buffData?.price}");
             }
 
-            // Turn 1 guarantee: at least 2 Common buffs and at least 1 affordable buff
             if (_runState.currentTurn == 1)
                 ApplyFirstMarketGuarantee();
+
+            ApplyPriceScaling();
 
             Debug.Log($"[MARKET DEBUG] Generated slots count: {_currentSlots.Count}");
             EventBus.FireMarketRefreshed();
             EventBus.FireLogMessage($"Market yenilendi. (Seviye {_runState.marketLevel})");
+        }
+
+        private void ApplyPriceScaling()
+        {
+            int turn = _runState.currentTurn;
+            foreach (var slot in _currentSlots)
+                slot.slotPrice = slot.buffData != null
+                    ? GameConstants.GetScaledPrice(slot.buffData.price, turn)
+                    : 0;
         }
 
         private void ApplyFirstMarketGuarantee()
@@ -120,16 +131,16 @@ namespace MistikKiraathane.Market
             if (slot.buffData == null)
                 return "Bu slotta buff yok.";
 
-            if (_runState.gold < slot.buffData.price)
-                return $"Yetersiz altın. {slot.buffData.displayName} için {slot.buffData.price} Altın gerekli, mevcut: {_runState.gold}";
+            if (_runState.gold < slot.slotPrice)
+                return $"Yetersiz altın. {slot.buffData.displayName} için {slot.slotPrice} Altın gerekli, mevcut: {_runState.gold}";
 
             // Purchase
-            _runState.AddGold(-slot.buffData.price);
+            _runState.AddGold(-slot.slotPrice);
             var buffInstance = new BuffInstance(slot.buffData);
             _runState.inventory.Add(buffInstance);
             slot.isSold = true;
 
-            EventBus.FireLogMessage($"{slot.buffData.displayName} satın alındı! (-{slot.buffData.price} Altın)");
+            EventBus.FireLogMessage($"{slot.buffData.displayName} satın alındı! (-{slot.slotPrice} Altın)");
             EventBus.FireBuffBought(buffInstance);
             return null;
         }

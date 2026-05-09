@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace MistikKiraathane.Core
 {
     public static class GameConstants
@@ -28,10 +30,7 @@ namespace MistikKiraathane.Core
         };
 
         // Gold rewards
-        // Turn 1 base = 20, +2 per additional turn. Centralized here for future act-based override.
-        public const int GoldRewardBase = 20;
-        public const int GoldRewardStep = 2;
-        public const int GoldEfficiencyBonus = 10;  // Single roll success bonus
+        public const int GoldEfficiencyBonus = 10;
         public const int GoldBossKill = 30;
 
         // Market defaults
@@ -57,13 +56,46 @@ namespace MistikKiraathane.Core
         }
 
         /// <summary>
-        /// Returns gold reward for the given turn number (1-indexed).
-        /// Turn 1 = 20, Turn 2 = 22, Turn 3 = 24, etc.
-        /// Replace this method with act-based logic when the act system is implemented.
+        /// Returns gold reward for the given turn (1-indexed).
+        /// Temporary curve until act-based economy is implemented.
         /// </summary>
         public static int GetGoldRewardForTurn(int turnNumber)
         {
-            return GoldRewardBase + (turnNumber - 1) * GoldRewardStep;
+            if (turnNumber <= 1) return 15;
+            if (turnNumber == 2) return 16;
+            if (turnNumber == 3) return 18;
+            if (turnNumber == 4) return 20;
+            if (turnNumber == 5) return 24;
+            return 30;
+        }
+
+        /// <summary>
+        /// Returns market buff slot count for the given turn (1-indexed).
+        /// Turns 1-16 = 3 slots (Act 1-2). Turn 17+ = 4 slots (Act 3+).
+        /// Replace with act-based logic when the act system is implemented.
+        /// </summary>
+        public static int GetMarketSlotCountForTurn(int turnNumber)
+        {
+            return turnNumber >= 17 ? 4 : 3;
+        }
+
+        /// <summary>
+        /// Returns the market price multiplier for the given turn.
+        /// Turn 1-2 = x1.00. Each turn after adds +0.05, capped at x1.60.
+        /// </summary>
+        public static float GetMarketPriceMultiplierForTurn(int turnNumber)
+        {
+            return 1f + Mathf.Min(Mathf.Max(0, turnNumber - 2) * 0.05f, 0.60f);
+        }
+
+        /// <summary>
+        /// Returns the scaled price for a buff at the given turn.
+        /// Uses CeilToInt rounding; never returns below 1.
+        /// </summary>
+        public static int GetScaledPrice(int basePrice, int turnNumber)
+        {
+            float multiplier = GetMarketPriceMultiplierForTurn(turnNumber);
+            return Mathf.Max(1, Mathf.CeilToInt(basePrice * multiplier));
         }
     }
 }

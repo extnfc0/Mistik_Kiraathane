@@ -11,6 +11,7 @@ namespace MistikKiraathane.Market
         public Buffs.BuffData buffData;
         public bool isSold;
         public int slotIndex;
+        public int slotPrice; // Scaled price for this turn; never modify buffData.price directly.
 
         public MarketSlot(int index)
         {

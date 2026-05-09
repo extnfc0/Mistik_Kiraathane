@@ -186,7 +186,6 @@ namespace MistikKiraathane.Core
         /// </summary>
         private void AwardGold(bool passedTarget)
         {
-            // Scaled gold reward: 20 at Turn 1, +2 per turn
             int turnGold = GameConstants.GetGoldRewardForTurn(_runState.currentTurn);
             _runState.AddGold(turnGold);
             EventBus.FireLogMessage($"+{turnGold} Altın (tur ödülü)");

@@ -55,6 +55,20 @@ Formulas are centralized in GameConstants.GetGoldRewardForTurn so the swap will 
 
 ---
 
+## 2.2 v0.1.3 Economy Access Patch Note
+
+v0.1.3 is a temporary economy access patch applied before the full act-based economy system.
+
+Changes made:
+- Gold reward curve is reduced and capped. Early turns pay less; the curve tops out at 30.
+- Market slot count is now dynamic and turn-dependent. Early game (Turns 1-16) shows 3 buff slots. Later game (Turn 17+) shows 4 buff slots. This mirrors the planned act structure (Act 1-2 = 3 slots, Act 3+ = 4 slots) without requiring the act system to exist yet.
+- Market buff prices scale with turn number, capped at a x1.60 multiplier. Base BuffData prices are not modified; the scaled price is stored per slot in MarketSlot.slotPrice.
+- All dynamic helpers are centralized in GameConstants: GetGoldRewardForTurn, GetMarketSlotCountForTurn, GetMarketPriceMultiplierForTurn, GetScaledPrice.
+
+When the act system (v0.2.1) is implemented, these methods will be replaced with act-aware versions. The call sites remain the same.
+
+---
+
 ## 3. Economy Direction
 
 Problems:

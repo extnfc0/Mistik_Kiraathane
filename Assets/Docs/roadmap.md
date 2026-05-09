@@ -42,6 +42,20 @@ Goals:
 
 ---
 
+## v0.1.3 — Economy Access & Scaling Patch
+**Status: Done**
+
+Goals:
+- Gold reward curve reduced and capped (Turn 1=15, Turn 6+=30)
+- Dynamic market slot count: 3 slots in Turns 1-16, 4 slots in Turn 17+
+- Turn 1 market guarantee adapted to 3-slot layout
+- Market buff prices scale per turn (x1.00 to x1.60 cap)
+- Scaled price stored per MarketSlot; base BuffData prices unchanged
+- Dice prices and reroll scaling unchanged
+- Temporary measure until act-based economy in v0.2.1
+
+---
+
 ## v0.2 — Buff Expansion Design
 **Status: Planned**
 

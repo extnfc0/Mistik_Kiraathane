@@ -1,8 +1,22 @@
 # Mistik Kiraathane
 
-## v0.1.2 — Economy Quick Patch
+## v0.1.3 — Economy Access & Scaling Patch
 Date: 2026-05-09
 Status: Current build
+
+Includes everything from v0.1.2, plus:
+- Gold reward curve reduced and capped (Turn 1=15 through Turn 6+=30)
+- Market shows 3 buff slots (Turns 1-16) or 4 buff slots (Turn 17+)
+- Turn 1 market guarantee: 2 Common buffs, 1 affordable buff (3-slot)
+- Market buff prices scale with turn, capped at x1.60 multiplier
+- Scaled price stored per slot; base BuffData prices unchanged
+- Dice prices unchanged, reroll scaling unchanged
+
+---
+
+## v0.1.2 — Economy Quick Patch
+Date: 2026-05-09
+Status: Superseded
 
 Includes everything from v0.1.1, plus:
 - Starting gold = 30

@@ -46,7 +46,7 @@ namespace MistikKiraathane.UI
                 string desc = string.IsNullOrEmpty(slot.buffData.description)
                     ? "Açıklama yok." : slot.buffData.description;
                 string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}\n" +
-                             $"{slot.buffData.price}g | Cap:{slot.buffData.capacityCost}\n" +
+                             $"{slot.slotPrice}g | Cap:{slot.buffData.capacityCost}\n" +
                              $"Etki: {desc}";
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(slot.buffData.rarity), -1f);
@@ -57,9 +57,9 @@ namespace MistikKiraathane.UI
                 }
                 else
                 {
-                    bool canBuy = _gm?.CurrentRun != null && _gm.CurrentRun.gold >= slot.buffData.price;
+                    bool canBuy = _gm?.CurrentRun != null && _gm.CurrentRun.gold >= slot.slotPrice;
                     var  buyBtn = PlaytestUIHelpers.AddBtnCell(row.transform,
-                        $"[AL\n{slot.buffData.price}g]", 90f,
+                        $"[AL\n{slot.slotPrice}g]", 90f,
                         () => {
                             if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
                             { EventBus.FireLogMessage("Market sadece Market Fazında kullanılabilir."); return; }
