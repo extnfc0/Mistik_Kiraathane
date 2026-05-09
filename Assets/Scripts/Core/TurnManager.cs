@@ -64,6 +64,12 @@ namespace MistikKiraathane.Core
             EventBus.FireLogMessage($"TUR {turn} BAŞLADI — Hedef Skor: {target}");
             EventBus.FireLogMessage($"Can: {_runState.health} | Altın: {_runState.gold} | AP: {_runState.currentAP}/{_runState.maxAP}");
 
+            // Turn-start economy buffs (e.g. Esnafin Defteri)
+            foreach (var d in _runState.allDice)
+                foreach (var buff in d.equippedBuffs)
+                    if (!buff.isSealedThisTurn && !buff.isSpent)
+                        _resolver.GetEffect(buff)?.OnTurnStartEconomy(_runState, _currentTurnState);
+
             // Check boss activation
             if (_bossManager.ShouldActivateOnTurn(turn))
             {
@@ -150,6 +156,12 @@ namespace MistikKiraathane.Core
 
             // Gold rewards
             AwardGold(passedTarget);
+
+            // Turn-end economy buffs (Kira Makbuzu, Kibrit Kutusu, Rehin Bileklik)
+            foreach (var d in _runState.allDice)
+                foreach (var buff in d.equippedBuffs)
+                    if (!buff.isSealedThisTurn && !buff.isSpent)
+                        _resolver.GetEffect(buff)?.OnTurnEndEconomy(_runState, _currentTurnState, passedTarget);
 
             // Clear boss manipulation
             _bossManager.OnTurnEnd();

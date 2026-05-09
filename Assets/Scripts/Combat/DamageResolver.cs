@@ -150,6 +150,7 @@ namespace MistikKiraathane.Combat
                 effectiveMax = effect.OnPreRoll(dice, effectiveMax, ctx, log);
             }
             result.effectiveMax = effectiveMax;
+            ctx.effectiveMax = effectiveMax; // allow post-roll buff effects to read effective max
 
             // ====== Step 3: Raw roll ======
             int rawRoll = UnityEngine.Random.Range(1, effectiveMax + 1);

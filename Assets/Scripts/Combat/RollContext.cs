@@ -27,6 +27,8 @@ namespace MistikKiraathane.Combat
         public List<DiceRollResult> previousRollsThisTurn;
         public int rolledDiceCountBeforeThisRoll;
         public List<DiceInstance> allDice; // for neighbor calculation
+        public int playerHealth; // for Cay Tabagi health check
+        public int effectiveMax; // updated by DamageResolver after PreRoll step
 
         public RollContext()
         {

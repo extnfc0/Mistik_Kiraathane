@@ -27,13 +27,16 @@ namespace MistikKiraathane.Market
 
         /// <summary>
         /// Determine rarity based on weighted random from market level data.
+        /// Order: Common → Uncommon → Rare → Legendary.
         /// </summary>
         private BuffRarity RollRarity(MarketLevelData levelData)
         {
             int roll = Random.Range(0, 100);
             if (roll < levelData.commonChance)
                 return BuffRarity.Common;
-            if (roll < levelData.commonChance + levelData.rareChance)
+            if (roll < levelData.commonChance + levelData.uncommonChance)
+                return BuffRarity.Uncommon;
+            if (roll < levelData.commonChance + levelData.uncommonChance + levelData.rareChance)
                 return BuffRarity.Rare;
             return BuffRarity.Legendary;
         }

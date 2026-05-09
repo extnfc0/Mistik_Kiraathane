@@ -30,6 +30,18 @@ namespace MistikKiraathane.Buffs
             Register("YildizFali", () => new BuffEffect_YildizFali());
             Register("CiftAltiBuyusu", () => new BuffEffect_CiftAltiBuyusu());
             Register("CinliNargile", () => new BuffEffect_CinliNargile());
+
+            // v0.2.2 expansion — 10 new buff effects
+            Register("IskambilAs", () => new BuffEffect_IskambilAs());
+            Register("CayTabagi", () => new BuffEffect_CayTabagi());
+            Register("BozukPara", () => new BuffEffect_BozukPara());
+            Register("KibritKutusu", () => new BuffEffect_KibritKutusu());
+            Register("KiraMakbuzu", () => new BuffEffect_KiraMakbuzu());
+            Register("TenekeTabla", () => new BuffEffect_TenekeTabla());
+            Register("AynaKirigi", () => new BuffEffect_AynaKirigi());
+            Register("DominoSonu", () => new BuffEffect_DominoSonu());
+            Register("RehinBileklik", () => new BuffEffect_RehinBileklik());
+            Register("EsnafinDefteri", () => new BuffEffect_EsnafinDefteri());
         }
 
         /// <summary>

@@ -15,6 +15,7 @@ namespace MistikKiraathane.Market
 
         [Header("Rarity Weights (must sum to 100)")]
         [Range(0, 100)] public int commonChance;
+        [Range(0, 100)] public int uncommonChance;
         [Range(0, 100)] public int rareChance;
         [Range(0, 100)] public int legendaryChance;
 
@@ -22,13 +23,14 @@ namespace MistikKiraathane.Market
         public int rerollCost;
         public int levelUpCost; // 0 for starting level (no cost to reach it)
 
-        public static MarketLevelData Create(int level, int commonChance, int rareChance,
-            int legendaryChance, int rerollCost, int levelUpCost)
+        public static MarketLevelData Create(int level, int commonChance, int uncommonChance,
+            int rareChance, int legendaryChance, int rerollCost, int levelUpCost)
         {
             var data = CreateInstance<MarketLevelData>();
             data.level = level;
             data.slotCount = 4;
             data.commonChance = commonChance;
+            data.uncommonChance = uncommonChance;
             data.rareChance = rareChance;
             data.legendaryChance = legendaryChance;
             data.rerollCost = rerollCost;

@@ -1,15 +1,15 @@
 # Mistik Kiraathane — Buff Expansion Design
-Version: v0.2.1 Design Revision
+Version: v0.2.2 Implementation Complete
 Date: 2026-05-09
 
 Revision notes:
 - v0.2 created the initial 10-buff expansion design.
-- v0.2.1 reviewed all 10 designs before implementation.
-- Several buffs were revised for clarity, balance safety, or object identity.
-- Uzum Salkimi was renamed Bozuk Para.
-- Zar Sandigi was marked DELAYED; Rehin Bileklik added as replacement candidate.
-- Stack and cap rules were added to Kira Makbuzu and Esnafin Defteri.
-- No gameplay code was changed in either v0.2 or v0.2.1.
+- v0.2.1 reviewed all 10 designs and made revisions before implementation.
+- v0.2.2 implemented all 10 approved buffs (Zar Sandigi still delayed).
+- Uncommon rarity added to BuffRarity enum and market weights.
+- All 10 BuffEffect_*.cs scripts written and registered in BuffEffectFactory.
+- New economy hooks added to BuffEffect base class and TurnManager.
+- DiceManager extended for Teneke Tabla, Bozuk Para, Kibrit Kutusu, Ayna Kirigi.
 
 ---
 

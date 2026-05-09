@@ -1,8 +1,26 @@
 # Mistik Kiraathane
 
+## v0.2.2 — Buff Expansion Implementation
+Date: 2026-05-09
+Status: Current milestone — GAMEPLAY CODE + DOCS.
+
+Implements 10 new buffs designed in v0.2 / v0.2.1. Adds Uncommon rarity.
+
+Includes:
+- BuffRarity.Uncommon added
+- 10 new buff scripts (Iskambil As, Cay Tabagi, Bozuk Para, Kibrit Kutusu, Kira Makbuzu, Teneke Tabla, Ayna Kirigi, Domino Sonu, Rehin Bileklik, Esnafin Defteri)
+- New economy buff hooks (OnTurnStartEconomy, OnTurnEndEconomy) on BuffEffect base class
+- DiceManager hooks for Teneke Tabla AP discount, Bozuk Para AP refund, Kibrit Kutusu penalty tracking, Ayna Kirigi pending modifier
+- Market weights updated for Uncommon across all 4 levels
+- Rehin Bileklik reroll discount in MarketManager
+- QA checklist extended with new buff test matrix
+- Zar Sandigi remains delayed
+
+---
+
 ## v0.2.1 — Buff Expansion Design Revision
 Date: 2026-05-09
-Status: Current milestone — DESIGN ONLY. No gameplay code changed.
+Status: Superseded by v0.2.2
 
 This is a documentation and design review milestone.
 No buff scripts were added. No market or economy values were changed.

@@ -48,6 +48,7 @@ namespace MistikKiraathane.UI
             switch (r)
             {
                 case BuffRarity.Common:    return Color.white;
+                case BuffRarity.Uncommon:  return new Color(0.5f, 1f, 0.5f);
                 case BuffRarity.Rare:      return new Color(0.4f, 0.85f, 1f);
                 case BuffRarity.Legendary: return new Color(1f, 0.65f, 0f);
                 default:                   return Color.white;

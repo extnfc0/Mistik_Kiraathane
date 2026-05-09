@@ -18,8 +18,26 @@ namespace MistikKiraathane.Market
         public List<MarketSlot> CurrentSlots => _currentSlots;
         public MarketLevelData CurrentLevelData => GetCurrentLevelData();
 
-        // Dynamic reroll cost: base from market level + escalation within the current turn
-        public int CurrentRerollCost => GetCurrentLevelData().rerollCost + _runState.rerollCountThisTurn;
+        // Dynamic reroll cost: base + escalation + Rehin Bileklik discount (-1, min 1)
+        public int CurrentRerollCost
+        {
+            get
+            {
+                int cost = GetCurrentLevelData().rerollCost + _runState.rerollCountThisTurn;
+                bool hasRehin = false;
+                foreach (var d in _runState.allDice)
+                {
+                    foreach (var b in d.equippedBuffs)
+                    {
+                        if (b.buffData.effectClassId == "RehinBileklik" && !b.isSealedThisTurn && !b.isSpent)
+                        { hasRehin = true; break; }
+                    }
+                    if (hasRehin) break;
+                }
+                if (hasRehin) cost = Mathf.Max(1, cost - 1);
+                return cost;
+            }
+        }
 
         public void Initialize(RunState runState, List<BuffData> allBuffs, List<MarketLevelData> marketLevels)
         {

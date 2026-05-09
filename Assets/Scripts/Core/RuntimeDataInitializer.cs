@@ -146,9 +146,77 @@ namespace MistikKiraathane.Core
                 ),
                 BuffData.Create(
                     "CinliNargile", "Cinli Nargile",
-                    "Tur sonu toplam hasar ×2. (Sadece D20)",
+                    "Tur sonu toplam hasar x2. (Sadece D20)",
                     25, 65, BuffRarity.Legendary, DiceType.D20, true,
                     BuffTiming.TurnEndGlobal, "CinliNargile"
+                ),
+
+                // --- v0.2.2 EXPANSION: COMMON (4 new buffs) ---
+                BuffData.Create(
+                    "IskambilAs", "Iskambil As",
+                    "Herkes once bir as gelmesini diler. Bazen gelir. — Maksimum deger alinirsa +5.",
+                    3, 16, BuffRarity.Common, DiceType.D6, false,
+                    BuffTiming.PostRollAdditive, "IskambilAs"
+                ),
+                BuffData.Create(
+                    "CayTabagi", "Cay Tabagi",
+                    "Fincan kirildiktan sonra tabak ne ise yarar? — Can tam 1 ise bu zardan ilk atis +4.",
+                    4, 18, BuffRarity.Common, DiceType.D6, false,
+                    BuffTiming.PostRollAdditive, "CayTabagi"
+                ),
+                BuffData.Create(
+                    "BozukPara", "Bozuk Para",
+                    "Cebin dibinde bulunur. — Bu zar atildiktan sonra 1 AP iade edilir (tur basi 1 kez).",
+                    5, 20, BuffRarity.Common, DiceType.D6, false,
+                    BuffTiming.PostRollAdditive, "BozukPara"
+                ),
+                BuffData.Create(
+                    "KibritKutusu", "Kibrit Kutusu",
+                    "Bir tutsturur, sonra biter. — Bu zara +6. Tur basarisiz olursa -5 altin.",
+                    3, 14, BuffRarity.Common, DiceType.D6, false,
+                    BuffTiming.PostRollAdditive, "KibritKutusu"
+                ),
+
+                // --- v0.2.2 EXPANSION: UNCOMMON (3 new buffs) ---
+                BuffData.Create(
+                    "KiraMakbuzu", "Kira Makbuzu",
+                    "Odendi mi? Odendi. — Tur sonunda +3 altin. Ekstra kopya +1 ekler, max +6 toplam.",
+                    6, 22, BuffRarity.Uncommon, DiceType.D6, false,
+                    BuffTiming.Utility, "KiraMakbuzu"
+                ),
+                BuffData.Create(
+                    "TenekeTabla", "Teneke Tabla",
+                    "Agir ama dayanikli. — Bu zardan her turun ilk atisi 1 daha az AP harcatir (min 0).",
+                    8, 28, BuffRarity.Uncommon, DiceType.D6, false,
+                    BuffTiming.PreRoll, "TenekeTabla"
+                ),
+                BuffData.Create(
+                    "AynaKirigi", "Ayna Kirigi",
+                    "Kirik bir ayna. — Cift sayi: sonraki zar +5. Tek sayi: sonraki zar -1.",
+                    7, 25, BuffRarity.Uncommon, DiceType.D6, false,
+                    BuffTiming.PostRollAdditive, "AynaKirigi"
+                ),
+
+                // --- v0.2.2 EXPANSION: RARE (2 new buffs) ---
+                BuffData.Create(
+                    "DominoSonu", "Domino Sonu",
+                    "Her domino bir sonrakini dusurmek icin varolur. — Bu tur onceki her zar icin +3, max +9.",
+                    11, 36, BuffRarity.Rare, DiceType.D8, false,
+                    BuffTiming.PostRollAdditive, "DominoSonu"
+                ),
+                BuffData.Create(
+                    "RehinBileklik", "Rehin Bileklik",
+                    "Kolunda durdukca sana ait degil. — Reroll 1 ucuz. Tur basarisiz olursa -5 altin.",
+                    10, 38, BuffRarity.Rare, DiceType.D8, false,
+                    BuffTiming.Utility, "RehinBileklik"
+                ),
+
+                // --- v0.2.2 EXPANSION: LEGENDARY (1 new buff) ---
+                BuffData.Create(
+                    "EsnafinDefteri", "Esnafin Defteri",
+                    "Alacaklar, verecekler. — Tur basinda envanterinizdeki takilmamis buff basina +2 altin, max +14. Yigilmaz.",
+                    20, 60, BuffRarity.Legendary, DiceType.D6, false,
+                    BuffTiming.Utility, "EsnafinDefteri"
                 )
             };
         }
@@ -165,16 +233,17 @@ namespace MistikKiraathane.Core
         }
 
         // ================================================================
-        // MARKET LEVEL DATA
+        // MARKET LEVEL DATA — includes Uncommon rarity weights (v0.2.2)
+        // Create(level, common, uncommon, rare, legendary, rerollCost, levelUpCost)
         // ================================================================
         private void CreateMarketLevelData()
         {
             _gameManager.marketLevelData = new List<MarketLevelData>
             {
-                MarketLevelData.Create(1, 80, 20, 0, 1, 0),    // Level 1: base reroll=1, no levelup cost
-                MarketLevelData.Create(2, 60, 35, 5, 2, 15),   // Level 2: base reroll=2, levelup=15
-                MarketLevelData.Create(3, 35, 45, 20, 3, 25),  // Level 3: base reroll=3, levelup=25
-                MarketLevelData.Create(4, 10, 60, 30, 4, 40)   // Level 4: base reroll=4, levelup=40
+                MarketLevelData.Create(1, 70, 15, 15, 0, 1, 0),    // Level 1
+                MarketLevelData.Create(2, 45, 25, 25, 5, 2, 15),   // Level 2
+                MarketLevelData.Create(3, 25, 30, 30, 15, 3, 25),  // Level 3
+                MarketLevelData.Create(4, 10, 25, 40, 25, 4, 40)   // Level 4
             };
         }
     }

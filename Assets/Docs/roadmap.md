@@ -101,14 +101,17 @@ No gameplay code changed.
 ---
 
 ## v0.2.2 — Buff Implementation
-**Status: Planned**
+**Status: Done**
 
-Goals:
-- Add BuffRarity.Uncommon to the enum
-- Implement 9 new buffs (Zar Sandigi delayed): Iskambil As, Cay Tabagi, Bozuk Para, Kibrit Kutusu, Kira Makbuzu, Teneke Tabla, Ayna Kirigi, Domino Sonu, Esnafin Defteri
-- Add buff scripts (BuffEffect_*.cs) for each new buff
-- Update market rarity weights to include Uncommon
-- Update RuntimeDataInitializer with new BuffData entries
+Completed:
+- Added BuffRarity.Uncommon to enum
+- Implemented 10 new buffs (Zar Sandigi still delayed): Iskambil As, Cay Tabagi, Bozuk Para, Kibrit Kutusu, Kira Makbuzu, Teneke Tabla, Ayna Kirigi, Domino Sonu, Rehin Bileklik, Esnafin Defteri
+- Created 10 BuffEffect_*.cs scripts
+- Added new hooks: OnTurnStartEconomy, OnTurnEndEconomy on BuffEffect base class
+- Added DiceManager hooks for Teneke Tabla (AP cost), Bozuk Para (AP refund), Kibrit Kutusu (penalty flag), Ayna Kirigi (pending modifier)
+- Updated market rarity weights (Common/Uncommon/Rare/Legendary per level)
+- Updated RuntimeDataInitializer with all new BuffData entries
+- Updated QA checklist with new buff test matrix
 
 ---
 

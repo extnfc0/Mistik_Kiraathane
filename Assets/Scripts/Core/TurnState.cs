@@ -37,6 +37,30 @@ namespace MistikKiraathane.Core
         // Whether Cinli Nargile has been applied this turn (no stacking)
         public bool cinliNargileApplied;
 
+        // Bozuk Para: AP refund fires only once per turn globally
+        public bool bozukParaTriggeredThisTurn;
+
+        // Kibrit Kutusu: tracks whether the buff fired during a roll this turn
+        public bool kibritKutusuUsedThisTurn;
+        // Kibrit Kutusu: ensures the failed-turn gold penalty fires only once
+        public bool kibritKutusuPenaltyAppliedThisTurn;
+
+        // Rehin Bileklik: ensures the failed-turn gold penalty fires only once
+        public bool rehinBileklikPenaltyAppliedThisTurn;
+
+        // Kira Makbuzu: cumulative gold added this turn (for stack cap)
+        public int kiraMakbuzuGoldThisTurn;
+
+        // Esnafin Defteri: fires only once per turn (no-stack rule)
+        public bool esnafinDeferiFiredThisTurn;
+
+        // Ayna Kirigi: pending bonus/penalty applied to the next die rolled
+        public int pendingNextRollBonus;
+        public string pendingNextRollSource;
+
+        // Teneke Tabla: tracks which dice have already used their 1-AP discount this turn
+        public List<string> tenekeTablaUsedDiceIds;
+
         public TurnState(int turnNumber, int targetScore)
         {
             this.turnNumber = turnNumber;
@@ -51,6 +75,15 @@ namespace MistikKiraathane.Core
             falcininKuresiUsedThisTurn = false;
             ciftAltiBuyusuApplied = false;
             cinliNargileApplied = false;
+            bozukParaTriggeredThisTurn = false;
+            kibritKutusuUsedThisTurn = false;
+            kibritKutusuPenaltyAppliedThisTurn = false;
+            rehinBileklikPenaltyAppliedThisTurn = false;
+            kiraMakbuzuGoldThisTurn = 0;
+            esnafinDeferiFiredThisTurn = false;
+            pendingNextRollBonus = 0;
+            pendingNextRollSource = "";
+            tenekeTablaUsedDiceIds = new List<string>();
         }
 
         /// <summary>

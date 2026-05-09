@@ -112,6 +112,21 @@ namespace MistikKiraathane.Buffs
         public virtual bool NeedsPlayerChoice => false;
 
         /// <summary>
+        /// Called once at turn start for each equipped buff.
+        /// Used for economy effects that trigger at turn start (e.g. Esnafin Defteri).
+        /// Default: no-op.
+        /// </summary>
+        public virtual void OnTurnStartEconomy(RunState runState, TurnState turnState) { }
+
+        /// <summary>
+        /// Called once at turn end for each equipped buff.
+        /// Used for economy effects that trigger at turn end (e.g. Kira Makbuzu, Kibrit Kutusu, Rehin Bileklik).
+        /// passedTarget: true if the turn target score was met.
+        /// Default: no-op.
+        /// </summary>
+        public virtual void OnTurnEndEconomy(RunState runState, TurnState turnState, bool passedTarget) { }
+
+        /// <summary>
         /// Handle player choice result for Falcının Küresi.
         /// Returns the final chosen roll value.
         /// </summary>

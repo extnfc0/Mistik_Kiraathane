@@ -264,6 +264,46 @@
 
 ---
 
+## 7B. v0.2.2 NEW BUFF TEST MATRIX
+
+> Test each buff in isolation: fresh run, one buff equipped, no other buffs unless specified.
+> Log evidence column: exact string expected in the combat log panel.
+
+| Buff | Rarity | Setup | Action | Expected Result | Log Evidence | PASS/FAIL | Notes |
+|------|--------|-------|--------|-----------------|--------------|-----------|-------|
+| **Iskambil As** | Common | Equip to D6 | Roll until result = 6 (max) | +5 bonus applied | "Iskambil As: Max roll: +5" | | Max = 6 on D6 bare; roll < 6 should give +0 |
+| **Cay Tabagi** | Common | Health must be exactly 1 (take 2 damage). Equip to D6. | First roll from that die | +4 bonus | "Cay Tabagi: Low health first roll +4" | | At health 2 or 3: no bonus. Second roll same die: no bonus |
+| **Bozuk Para** | Common | Equip to D6. Start turn with low AP (e.g. 1 AP). | Roll D6 | AP refunded by +1 after roll. AP must not exceed max | "Bozuk Para: +1 AP refunded" | | Only fires once per turn globally across all Bozuk Para copies |
+| **Kibrit Kutusu** | Common | Equip to D6 | Roll D6 | +6 to roll result | "Kibrit Kutusu: +6" | | Pass turn: no penalty. Fail turn score: -5 gold penalty |
+| **Kibrit Kutusu penalty** | Common | Equip. Roll. Ensure target NOT met. End turn. | End turn (fail) | -5 gold lost at turn end | "Kibrit Kutusu: target missed, -5 gold" | | Penalty fires only once even if 2 copies equipped |
+| **Kira Makbuzu** | Uncommon | Equip 1 copy to D6 | End turn | +3 gold at turn end | "Kira Makbuzu: +3 gold (total this turn: 3)" | | |
+| **Kira Makbuzu stacking** | Uncommon | Equip 2 copies (need 2 dice) | End turn | +4 gold total (+3 first, +1 second) | Two log lines: +3 then +1 | | Third copy: +5 total. Cap at +6. |
+| **Teneke Tabla** | Uncommon | Equip to D8 (2 AP cost) | First roll from D8 | AP cost shown as 1 (reduced from 2) | "Teneke Tabla: roll cost -1 AP" | | Second roll same die: no discount. D6 (1 AP): costs 0 AP first roll. D20 (4 AP): costs 3 AP. |
+| **Ayna Kirigi** | Uncommon | Equip to first die. Have second die to roll. | Roll first die (even raw) then roll second | Second die gets +5 | "Ayna Kirigi: next die +5" then "Ayna Kirigi applied: +5" | | Odd raw roll: second die gets -1 |
+| **Domino Sonu** | Rare | Equip to D6. Buy a second die. | Roll second die FIRST, then roll D6 with Domino Sonu | Domino Sonu die gets +3 | "Domino Sonu: +3 from roll order (1 prior dice)" | | First die rolled: +0. Second: +3. Third: +6. Fourth+: +9 cap. |
+| **Rehin Bileklik** | Rare | Equip to any die | Open market, check reroll cost | Reroll cost reduced by 1 (min 1) | Reroll button shows discounted cost | | Does not stack: 2 copies = same -1 discount |
+| **Rehin Bileklik penalty** | Rare | Equip. Fail turn target. | End turn (fail) | -5 gold at turn end | "Rehin Bileklik: failed turn, -5 gold" | | Only fires once per turn |
+| **Esnafin Defteri** | Legendary | Equip to D6. Keep 2 buffs unequipped in inventory. | Start next turn | +4 gold at turn start (2 unequipped x2) | "Esnafin Defteri: +4 gold from 2 unequipped buffs" | | Cap: 7 unequipped buffs = +14. 8+ still +14. No-stack: second copy gives no extra. |
+
+**Delayed buff:**
+
+| Buff | Status | Reason |
+|------|--------|--------|
+| Zar Sandigi | DELAYED — not in game | Health-AP trade too risky without health visibility. Will revisit in v0.5. |
+
+**Regression after v0.2.2:**
+
+| # | Check | Expected |
+|---|-------|----------|
+| 1 | All 15 existing buffs still work | No regressions in Telve, Duman, Kehribar, etc. |
+| 2 | Uncommon buffs appear in market | [Uncommon] tag shown in green in market panel |
+| 3 | Market Level 1 never shows Legendary | Run many turns at Level 1, confirm no Legendary |
+| 4 | Market Level 4 shows all 4 rarities | Level up market, confirm Uncommon/Rare/Legendary visible |
+| 5 | Gold curve unchanged | Turn 1 = +15 gold reward, not affected by Kira Makbuzu |
+| 6 | Reroll cost baseline unchanged | Without Rehin Bileklik: Level 1 reroll = 1g base |
+
+---
+
 ## 8. BOSS TEST MATRIX
 
 **Zabıta Baskını** — HP: 80, Activates: Turn 3, Seals: 1 buff (2 when HP < 40)

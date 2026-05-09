@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.2.2 — Buff Expansion Implementation
+Date: 2026-05-09
+
+### Added
+- BuffRarity.Uncommon added to enum (between Common and Rare).
+- 10 new buff scripts implemented:
+  - Iskambil As (Common) — max roll +5
+  - Cay Tabagi (Common) — at health 1, first roll from die +4
+  - Bozuk Para (Common) — after rolling, refund 1 AP once per turn globally
+  - Kibrit Kutusu (Common) — +6 to roll; if turn fails, -5 gold
+  - Kira Makbuzu (Uncommon) — turn-end gold: +3 first copy, +1 extra, max +6
+  - Teneke Tabla (Uncommon) — first roll from this die costs 1 less AP per turn
+  - Ayna Kirigi (Uncommon) — even roll: next die +5; odd roll: next die -1
+  - Domino Sonu (Rare) — +3 per prior die rolled this turn, max +9
+  - Rehin Bileklik (Rare) — reroll -1 gold; if turn fails, -5 gold
+  - Esnafin Defteri (Legendary) — turn start +2 gold per unequipped inventory buff, max +14, no-stack
+- Added OnTurnStartEconomy and OnTurnEndEconomy hooks to BuffEffect base class.
+- Added Teneke Tabla AP cost hook to DiceManager.RollDice and CanRollDice.
+- Added Bozuk Para AP refund, Kibrit Kutusu flag, Ayna Kirigi pending logic to DiceManager.RollDice callback.
+- Rehin Bileklik reroll discount applied in MarketManager.CurrentRerollCost.
+- Market rarity weights updated for all 4 levels to include Uncommon.
+- PlaytestUIStyles.RarityColor updated: Uncommon = light green.
+- QA checklist updated with v0.2.2 new buff test matrix.
+- 10 new BuffData entries added to RuntimeDataInitializer.
+- New TurnState fields for per-turn buff tracking.
+- RollContext extended with playerHealth and effectiveMax fields.
+
+### Delayed
+- Zar Sandigi remains delayed (health-AP trade risks without health visibility in UI).
+
+---
+
 ## v0.2.1 — Buff Expansion Design Revision
 Date: 2026-05-09
 

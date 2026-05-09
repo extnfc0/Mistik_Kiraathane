@@ -51,12 +51,21 @@ namespace MistikKiraathane.Dice
                 if (_runState == null)
                 {
                     Debug.LogWarning("[DICE DEBUG] CanRollDice called but _runState is null.");
-                    return "Sistem hazır değil.";
+                    return "Sistem hazir degil.";
                 }
 
                 int apCost = dice.diceData.apCost;
+                // Check Teneke Tabla discount (check-only, does not set flag)
+                if (_turnState != null && !_turnState.tenekeTablaUsedDiceIds.Contains(dice.uniqueId))
+                {
+                    foreach (var b in dice.equippedBuffs)
+                    {
+                        if (b.buffData.effectClassId == "TenekeTabla" && !b.isSealedThisTurn && !b.isSpent)
+                        { apCost = Math.Max(0, apCost - 1); break; }
+                    }
+                }
                 if (_runState.currentAP < apCost)
-                    return $"AP yetersiz. {dice.diceData.displayName} için {apCost} AP gerekir, mevcut AP: {_runState.currentAP}";
+                    return $"AP yetersiz. {dice.diceData.displayName} icin {apCost} AP gerekir, mevcut AP: {_runState.currentAP}";
             }
 
             return null; // OK
@@ -75,14 +84,41 @@ namespace MistikKiraathane.Dice
                 return;
             }
 
-            // Spend AP
+            // Spend AP (Teneke Tabla may reduce cost by 1 for first roll from this die)
             if (!isEcho)
             {
-                if (!_runState.SpendAP(dice.diceData.apCost))
+                int effectiveAPCost = dice.diceData.apCost;
+                if (_turnState != null && !_turnState.tenekeTablaUsedDiceIds.Contains(dice.uniqueId))
                 {
-                    EventBus.FireLogMessage("AP harcama başarısız.");
+                    foreach (var b in dice.equippedBuffs)
+                    {
+                        if (b.buffData.effectClassId == "TenekeTabla" && !b.isSealedThisTurn && !b.isSpent)
+                        {
+                            effectiveAPCost = Math.Max(0, effectiveAPCost - 1);
+                            _turnState.tenekeTablaUsedDiceIds.Add(dice.uniqueId);
+                            EventBus.FireLogMessage("Teneke Tabla: roll cost -1 AP");
+                            break;
+                        }
+                    }
+                }
+                if (!_runState.SpendAP(effectiveAPCost))
+                {
+                    EventBus.FireLogMessage("AP harcama basarisiz.");
                     return;
                 }
+            }
+
+            // Convert Ayna Kirigi pending modifier to a real pending modifier for this die
+            if (_turnState.pendingNextRollBonus != 0)
+            {
+                _turnState.pendingModifiers.Add(new PendingModifier(
+                    dice.uniqueId, _turnState.pendingNextRollBonus,
+                    _turnState.pendingNextRollSource, "AynaKirigi"
+                ));
+                int pendingDisplay = _turnState.pendingNextRollBonus;
+                EventBus.FireLogMessage($"Ayna Kirigi applied: {(pendingDisplay >= 0 ? "+" : "")}{pendingDisplay}");
+                _turnState.pendingNextRollBonus = 0;
+                _turnState.pendingNextRollSource = "";
             }
 
             // Build roll context
@@ -93,6 +129,8 @@ namespace MistikKiraathane.Dice
                 isFreeRoll = isEcho,
                 currentTurn = _turnState.turnNumber,
                 currentAP = _runState.currentAP,
+                playerHealth = _runState.health,
+                effectiveMax = dice.diceData.maxValue,
                 equippedBuffs = new List<BuffInstance>(dice.equippedBuffs),
                 sealedBuffIds = _runState.currentBoss != null ? _runState.currentBoss.sealedBuffIds : new List<string>(),
                 pendingModifiers = new List<PendingModifier>(_turnState.pendingModifiers),
@@ -148,7 +186,57 @@ namespace MistikKiraathane.Dice
                 _turnState.RecordRoll(result);
                 _turnState.AddDamage(result.finalDamage);
 
-                EventBus.FireLogMessage($"Tur hasarı: {_turnState.totalDamage}/{_turnState.targetScore}");
+                // Bozuk Para: refund 1 AP once per turn globally
+                if (!_turnState.bozukParaTriggeredThisTurn)
+                {
+                    foreach (var b in dice.equippedBuffs)
+                    {
+                        if (b.buffData.effectClassId == "BozukPara" && !b.isSealedThisTurn && !b.isSpent)
+                        {
+                            int newAP = Math.Min(_runState.currentAP + 1, _runState.maxAP);
+                            if (newAP > _runState.currentAP)
+                            {
+                                _runState.currentAP = newAP;
+                                EventBus.FireAPChanged(_runState.currentAP, _runState.maxAP);
+                            }
+                            _turnState.bozukParaTriggeredThisTurn = true;
+                            EventBus.FireLogMessage("Bozuk Para: +1 AP refunded");
+                            break;
+                        }
+                    }
+                }
+
+                // Kibrit Kutusu: mark as used this turn for end-of-turn penalty check
+                if (!_turnState.kibritKutusuUsedThisTurn)
+                {
+                    foreach (var b in dice.equippedBuffs)
+                    {
+                        if (b.buffData.effectClassId == "KibritKutusu" && !b.isSealedThisTurn && !b.isSpent)
+                        { _turnState.kibritKutusuUsedThisTurn = true; break; }
+                    }
+                }
+
+                // Ayna Kirigi: generate pending modifier for next die based on even/odd
+                foreach (var b in dice.equippedBuffs)
+                {
+                    if (b.buffData.effectClassId == "AynaKirigi" && !b.isSealedThisTurn && !b.isSpent)
+                    {
+                        if (result.chosenRawRoll % 2 == 0)
+                        {
+                            _turnState.pendingNextRollBonus += 5;
+                            _turnState.pendingNextRollSource = "Ayna Kirigi";
+                            EventBus.FireLogMessage("Ayna Kirigi: next die +5");
+                        }
+                        else
+                        {
+                            _turnState.pendingNextRollBonus -= 1;
+                            _turnState.pendingNextRollSource = "Ayna Kirigi";
+                            EventBus.FireLogMessage("Ayna Kirigi: next die -1");
+                        }
+                    }
+                }
+
+                EventBus.FireLogMessage($"Tur hasari: {_turnState.totalDamage}/{_turnState.targetScore}");
                 EventBus.FireDiceRolled(dice, result);
                 OnRollComplete?.Invoke(dice, result);
 
