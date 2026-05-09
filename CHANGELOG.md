@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.2.1 — Buff Expansion Design Revision
+Date: 2026-05-09
+
+### Changed
+- Renamed Uzum Salkimi to Bozuk Para throughout buff_expansion_design.md.
+- Revised Cay Tabagi: bonus now applies on first roll only (was all rolls).
+- Revised Kibrit Kutusu: gold penalty on failed turn increased from -2 to -5.
+- Revised Teneke Tabla: first roll costs 1 less AP (was 0 AP, too powerful with D20).
+- Revised Domino Sonu: changed from roll-count multiplier to additive +3 per prior die, max +9.
+- Added stack rule for Kira Makbuzu: +3 first copy, +1 each additional, max +6 total per turn.
+- Added inventory-only rule for Esnafin Defteri: counts unequipped buffs only; no stack benefit.
+- Marked Zar Sandigi as DELAYED (health-AP trade too risky without health visibility in UI).
+- Added Rehin Bileklik as replacement Rare candidate (gold loan mechanic, repay or lose health).
+- Updated buff_expansion_design.md with all revisions; implementation target set to v0.2.2.
+- Updated roadmap.md: v0.2.1 and v0.2.2 entries added; old v0.2.1 Act/Economy shifted to v0.2.3.
+
+### No gameplay code changed.
+
+---
+
 ## v0.2 — Buff Expansion Design
 Date: 2026-05-09
 

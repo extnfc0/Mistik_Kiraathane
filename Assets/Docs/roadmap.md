@@ -57,7 +57,7 @@ Goals:
 ---
 
 ## v0.2 — Buff Expansion Design
-**Status: Design document created. Implementation pending.**
+**Status: Done**
 
 Goals:
 - Decide whether Uncommon rarity is officially added (recommendation: yes)
@@ -72,16 +72,47 @@ Completed in this milestone:
 - 10 new buffs fully designed with current and future face effects
 - Proposed Uncommon rarity tier with market weight recommendations
 - Face-system trigger types documented for each new buff
-- Implementation steps outlined for v0.2.1
+- Implementation steps outlined for v0.2.2
 
-Not yet done (requires v0.2.1 code pass):
-- BuffRarity.Uncommon not added to code yet
-- New buff scripts not written yet
-- Market weights not updated yet
+Design reviewed and revised in v0.2.1.
 
 ---
 
-## v0.2.1 — Act / Economy Progression
+## v0.2.1 — Buff Expansion Design Revision
+**Status: Done — documentation only**
+
+Goals:
+- Review all 10 proposed buffs from v0.2 for balance and feasibility
+- Revise mechanics where needed before implementation
+- Update buff_expansion_design.md with final designs
+
+Completed in this milestone:
+- Renamed Uzum Salkimi to Bozuk Para
+- Revised Cay Tabagi: first roll only (not all rolls)
+- Revised Kibrit Kutusu: gold penalty increased from -2 to -5 on failed turn
+- Revised Teneke Tabla: first roll costs 1 less AP (not 0 AP)
+- Revised Domino Sonu: additive +3 per prior die, max +9 (not a multiplier)
+- Added stack rules for Kira Makbuzu (+3 first, +1 extras, max +6)
+- Added inventory-only rule for Esnafin Defteri (unequipped buffs only, no stack)
+- Marked Zar Sandigi as DELAYED; added Rehin Bileklik as replacement Rare candidate
+
+No gameplay code changed.
+
+---
+
+## v0.2.2 — Buff Implementation
+**Status: Planned**
+
+Goals:
+- Add BuffRarity.Uncommon to the enum
+- Implement 9 new buffs (Zar Sandigi delayed): Iskambil As, Cay Tabagi, Bozuk Para, Kibrit Kutusu, Kira Makbuzu, Teneke Tabla, Ayna Kirigi, Domino Sonu, Esnafin Defteri
+- Add buff scripts (BuffEffect_*.cs) for each new buff
+- Update market rarity weights to include Uncommon
+- Update RuntimeDataInitializer with new BuffData entries
+
+---
+
+## v0.2.3 — Act / Economy Progression
 **Status: Planned**
 
 Goals:

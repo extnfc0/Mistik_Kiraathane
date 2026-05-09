@@ -1,18 +1,38 @@
 # Mistik Kiraathane — Buff Expansion Design
-Version: v0.2 Design Milestone
+Version: v0.2.1 Design Revision
 Date: 2026-05-09
+
+Revision notes:
+- v0.2 created the initial 10-buff expansion design.
+- v0.2.1 reviewed all 10 designs before implementation.
+- Several buffs were revised for clarity, balance safety, or object identity.
+- Uzum Salkimi was renamed Bozuk Para.
+- Zar Sandigi was marked DELAYED; Rehin Bileklik added as replacement candidate.
+- Stack and cap rules were added to Kira Makbuzu and Esnafin Defteri.
+- No gameplay code was changed in either v0.2 or v0.2.1.
 
 ---
 
 ## 1. Purpose
 
-v0.2 is a **design and documentation milestone only**.
+v0.2 and v0.2.1 are **design and documentation milestones only**.
 
-No buff code is added in this milestone.
+No buff code is added in these milestones.
 No gameplay systems are changed.
 No market or economy values are altered.
 
 The goal is to expand the buff pool conceptually from 15 to 25 buffs before the face system (v0.3) is implemented. This document defines the 10 new buff designs, proposes Uncommon as a new rarity tier, classifies all buffs by role, and prepares the expanded pool for future face-system integration.
+
+v0.2.1 reviewed all 10 designs before implementation begins and resolved the following:
+- Renamed Uzum Salkimi to Bozuk Para for stronger object identity.
+- Narrowed Cay Tabagi from "all rolls" to "first roll" at low health.
+- Raised Kibrit Kutusu gold penalty from -2 to -5 to make the greed risk meaningful.
+- Added stacking rules to Kira Makbuzu to prevent explosive gold generation.
+- Clarified Teneke Tabla as AP cost reduction (-1) rather than full free roll.
+- Changed Domino Sonu from a multiplier to an additive bonus to prevent runaway damage.
+- Marked Zar Sandigi as DELAYED until boss and defensive systems are more robust.
+- Added Rehin Bileklik as a safer Rare replacement candidate for the first implementation batch.
+- Clarified that Esnafin Defteri counts only unequipped inventory buffs; added no-stack rule.
 
 Why now:
 - The current 15-buff pool causes visible market repetition.
@@ -35,7 +55,7 @@ Problems:
 - **No gold income buffs.** Zero existing buffs generate extra gold. Economy decisions are limited to "buy or don't buy."
 - **All Legendaries are late-game locked (D12/D20 only).** There is no pathway for Legendary interaction until a D12 or D20 is owned. This delays build identity.
 
-Target after v0.2 expansion:
+Target after expansion:
 - 25 total buffs.
 - Stronger object identity in every new buff.
 - At least 2 AP-interacting buffs.
@@ -82,7 +102,7 @@ Uncommon buffs should:
 
 ### Recommendation
 
-Uncommon **should** be added as a rarity tier in the v0.2 implementation pass. Code changes (adding `Uncommon` to `BuffRarity` enum, updating `MarketRoller` weights, adding `RuntimeDataInitializer` entries) are NOT part of this design milestone. They are listed in Section 10 as future implementation steps.
+Uncommon **should** be added as a rarity tier in the v0.2.2 implementation pass. Code changes (adding `Uncommon` to `BuffRarity` enum, updating `MarketRoller` weights, adding `RuntimeDataInitializer` entries) are NOT part of this design milestone. They are listed in Section 10 as future implementation steps.
 
 ---
 
@@ -145,12 +165,13 @@ Examples: bonus triggers only on Max face, effect only on Even faces.
 | Rarity | Common / Uncommon / Rare / Legendary |
 | Role | From Section 4 categories |
 | Flavor | Short thematic line |
-| Current effect | How it works in v0.1/v0.2 (no face system) |
+| Current effect | How it works in v0.2.2 (no face system) |
 | Future face effect | How it will work post-v0.3 |
 | Price suggestion | Gold cost |
 | Capacity suggestion | Equip capacity cost |
 | Why it exists | Design intent |
 | Risk | Implementation or balance risk |
+| Implementation status | Approved / Approved with notes / DELAYED |
 | Milestone | When to implement |
 
 ---
@@ -170,8 +191,9 @@ Future face effect: Attaches to the Max face only. Triggers only when that speci
 Price: 16
 Capacity: 3
 Why it exists: Rewards high rolls naturally. Introduces players to face-specific thinking before v0.3 ships. Simple enough to be Common.
-Risk: Low. Triggers infrequently; only on max roll.
-Milestone: v0.2.1
+Risk: Low. Triggers infrequently; only on max roll. The +5 value may be tuned later but is acceptable at this stage.
+Implementation status: APPROVED
+Milestone: v0.2.2
 
 ---
 
@@ -179,27 +201,29 @@ Milestone: v0.2.1
 Rarity: Common
 Role: Defensive / Conditional Numerical
 Flavor: Fincan kirildiktan sonra tabak ne ise yarar? Her seyden biraz.
-Current effect: If your current health is exactly 1 at the START of a turn, all rolls from this die gain +4 extra damage for that entire turn.
-Future face effect: Passive die buff. Active when player health is critical, regardless of which face rolls.
+Current effect: If your current health is exactly 1, the FIRST roll from this die each turn gains +4 damage.
+Future face effect: Passive die buff. If health is exactly 1 and the attached face rolls, gain +8 damage.
 Price: 18
 Capacity: 4
-Why it exists: Second defensive option alongside Nazar Boncugu but with a different model: not "prevent loss" but "punish for being at the edge." Adds emotional stakes to low-health turns.
-Risk: Low. Conditional on a rare state. Does not prevent damage.
-Milestone: v0.2.1
+Why it exists: Last-stand mechanic. Not "prevent loss" but "punish for being at the edge." Adds emotional stakes to low-health turns.
+Risk: Low to moderate. Limited to first roll only, preventing the "free +4 to everything" problem of the original design.
+Implementation status: APPROVED (revised from "all rolls" to "first roll")
+Milestone: v0.2.2
 
 ---
 
-### Uzum Salkimi
+### Bozuk Para
 Rarity: Common
 Role: AP
-Flavor: Tek tek kopulur, ama hepsini birden asmadan dusuremezsin.
-Current effect: After rolling this die, refund 1 AP. This refund can only trigger once per turn across all Uzum Salkimi in inventory (multiple copies do not stack).
-Future face effect: Passive die buff. AP refund on any roll from this die, once per turn.
+Flavor: Cebin dibinde bulunur. Her zaman bir isin cikacagi bilinen sey.
+Current effect: After rolling this die, refund 1 AP. This refund can only trigger once per turn across all Bozuk Para copies in inventory (multiple copies do not stack).
+Future face effect: Passive die buff. AP refund on any roll from this die, once per turn. Conservative alternative: face-trigger version refunds only when the attached face rolls.
 Price: 20
 Capacity: 5
-Why it exists: First AP economy buff in the pool. Makes AP feel manageable rather than a hard wall. The once-per-turn cap prevents abuse.
-Risk: Moderate. AP refund could allow one extra roll per turn reliably. Once-per-turn cap is the safety valve.
-Milestone: v0.2.1
+Why it exists: First AP economy buff in the pool. Makes AP feel manageable rather than a hard wall. The once-per-turn global cap prevents abuse.
+Risk: Moderate. AP refund can allow one extra roll per turn reliably. Once-per-turn cap is the safety valve.
+Implementation status: APPROVED (renamed from Uzum Salkimi)
+Milestone: v0.2.2
 
 ---
 
@@ -207,13 +231,14 @@ Milestone: v0.2.1
 Rarity: Common
 Role: Hybrid / Greed (has negative side effect)
 Flavor: Bir tutsturur, sonra biter. Ama o an her seyden daha parlak.
-Current effect: This die's roll gains +6. However, if the target score is NOT met this turn, lose 2 gold in addition to the normal failure consequence.
-Future face effect: Attaches to any face. Bonus triggers only once per turn. Gold penalty applies at turn end if target missed.
+Current effect: This die's roll gains +6. If the target score is NOT met this turn, lose 5 gold in addition to the normal failure consequence.
+Future face effect: Attaches to any face. Bonus triggers only when attached face rolls (once per turn). Failure gold penalty applies at turn end if target missed after the bonus was used.
 Price: 14
 Capacity: 3
-Why it exists: Introduces greed/risk-reward to Common tier. The big bonus invites over-commitment. The gold penalty teaches economy respect. Cheaper because of the risk.
-Risk: Significant. Gold penalty on failure can compound economic problems for struggling players. Intentional.
-Milestone: v0.2.1
+Why it exists: Greed tutorial at Common tier. Strong immediate boost, real but not devastating downside. The -5 gold penalty is large enough to feel meaningful without being immediately run-ending.
+Risk: Can punish struggling players hard. Intentional. Players must decide if the risk is worth it at their current economy state.
+Implementation status: APPROVED (gold penalty raised from -2 to -5)
+Milestone: v0.2.2
 
 ---
 
@@ -225,13 +250,14 @@ Milestone: v0.2.1
 Rarity: Uncommon
 Role: Economy
 Flavor: Odendi mi? Odendi. Ama bir dahaki sefere ne olur, kim bilir.
-Current effect: At the end of each turn (whether target is met or not), gain +3 gold.
+Current effect: At the end of each turn (whether target is met or not), gain +3 gold. Additional Kira Makbuzu copies in inventory each add +1 gold per turn. Maximum total from all copies: +6 gold per turn.
 Future face effect: Passive die buff. Gold generation is not face-dependent; income triggers on turn end.
 Price: 22
 Capacity: 6
-Why it exists: First reliable per-turn income buff. Economy builds currently have no way to generate extra gold beyond turn rewards. This introduces that without being explosive.
-Risk: Low. +3 gold per turn is meaningful but not dominant. Effect is unconditional, which is its primary value.
-Milestone: v0.2.1
+Why it exists: First reliable per-turn income buff. Economy builds currently have no way to generate extra gold beyond turn rewards. The stacking cap prevents explosive income scaling while still rewarding owning multiple copies.
+Risk: Low. +3 gold unconditional per turn is meaningful but not dominant. Cap at +6 total is the safety valve.
+Implementation status: APPROVED (stacking rule and +6 cap added)
+Milestone: v0.2.2
 
 ---
 
@@ -239,13 +265,15 @@ Milestone: v0.2.1
 Rarity: Uncommon
 Role: AP / Behavior-changing
 Flavor: Agir ama dayanikli. Uzerinde her sey durur.
-Current effect: Once per turn, the first die you roll costs 0 AP instead of 1. The saved AP is returned immediately.
-Future face effect: Passive die buff on the equipped die. The first roll of the die that holds this buff each turn is free.
+Current effect: Once per turn, the first roll made by the die holding Teneke Tabla costs 1 less AP. Minimum cost after reduction: 0.
+Examples: D6 cost 1 becomes 0. D8 cost 2 becomes 1. D12 cost 3 becomes 2. D20 cost 4 becomes 3.
+Future face effect: Passive die buff. First roll of the die holding this buff each turn costs 1 less AP.
 Price: 28
 Capacity: 8
-Why it exists: Second AP economy buff (alongside Uzum Salkimi) but with a different model. Uzum Salkimi refunds after rolling. Teneke Tabla prevents the cost before. Encourages deliberate roll ordering: which die rolls first becomes a strategic choice.
-Risk: Moderate. One free roll per turn effectively extends AP by 1 each turn. With multiple dice, this adds up.
-Milestone: v0.2.1
+Why it exists: AP management buff that encourages deliberate roll ordering. Which die rolls first becomes a strategic choice. Unlike Bozuk Para (refund after), Teneke Tabla reduces the cost upfront. Importantly, it does NOT make big dice free — it reduces cost by 1.
+Risk: Moderate. Saves 1 AP per turn reliably. With high-cost dice (D12/D20), the reduction is proportionally smaller. This is safer than the original "first roll costs 0" design.
+Implementation status: APPROVED (revised from "costs 0" to "costs 1 less")
+Milestone: v0.2.2
 
 ---
 
@@ -254,12 +282,14 @@ Rarity: Uncommon
 Role: Behavior-changing / Face-ready / Has negative side effect
 Flavor: Kirik bir ayna yedi yil ugursuzluk getirir. Ya yedi yil sonra?
 Current effect: When this die rolls an even number: the next die rolled this turn gains +5 bonus. When this die rolls an odd number: the next die rolled this turn receives -1 penalty.
-Future face effect: Attaches to Even faces with +5 forward bonus effect. Attaches to Odd faces with -1 forward penalty effect. Roll order determines which future die is affected.
+Future face effect: Even-tagged faces carry the +5 forward bonus effect. Odd-tagged faces carry the -1 forward penalty. Roll order determines which die is affected.
 Price: 25
 Capacity: 7
-Why it exists: First buff with distinct positive and negative effects based on even/odd outcome. Encourages strategic roll ordering: put Ayna Kirigi on a die you roll early, try to land even. Face-ready from the ground up.
+Why it exists: First buff with distinct positive and negative effects based on even/odd outcome. Encourages strategic roll ordering. Face-ready from the ground up.
 Risk: Moderate. Odd penalty is a real downside. Players must manage roll order. This is intentional.
-Milestone: v0.2.1
+Implementation note: Log messages must be explicit: "Ayna Kirigi: next die +5" and "Ayna Kirigi: next die -1" so players are never surprised.
+Implementation status: APPROVED
+Milestone: v0.2.2
 
 ---
 
@@ -271,13 +301,15 @@ Milestone: v0.2.1
 Rarity: Rare
 Role: Behavior-changing / Scaling
 Flavor: Her domino bir sonrakini dusurmek icin varolur.
-Current effect: Multiply this die's roll result by the number of dice rolled SO FAR in the current roll action (including this die). Minimum multiplier: x1. Maximum multiplier: x3.
-Future face effect: Passive die buff. Multiplier still based on roll order position this turn.
+Current effect: This die gains +3 damage for each die rolled before it this turn. Maximum bonus: +9.
+Detail: Rolled first this turn = +0. Rolled second = +3. Rolled third = +6. Rolled fourth or later = +9 (cap).
+Future face effect: Passive die buff. Roll-order bonus is preserved. Still rewards being rolled late in the turn.
 Price: 36
 Capacity: 11
-Why it exists: Rewards owning and rolling many dice. Scaling multiplier differentiates it from Mangal Kozu (which is binary: x2 if 3+ total). Domino Sonu rewards being the LAST die rolled in a large collection.
-Risk: High with 3+ dice. Can produce large values if a high-max die is rolled last. Capped at x3 intentionally.
-Milestone: v0.2.1
+Why it exists: Multi-dice synergy that rewards owning and sequencing a large dice collection. Different from Mangal Kozu (binary x2 if 3+ total): Domino Sonu is additive and rewards deliberate late positioning.
+Risk: Still strong in multi-dice builds (up to +9 is significant). Safer than the original x3 multiplier design, which could produce runaway values on high-max dice.
+Implementation status: APPROVED (revised from x(roll-count) multiplier to +3 per prior die, max +9)
+Milestone: v0.2.2
 
 ---
 
@@ -285,13 +317,29 @@ Milestone: v0.2.1
 Rarity: Rare
 Role: AP / Greed / Risk-reward
 Flavor: Icinde ne oldugu belirsiz. Ama her zaman bir seyin bedeli vardir.
-Current effect: Once per turn, you may voluntarily lose 1 health to gain +2 AP for that turn. This choice must be made at the START of the turn before any rolls.
-Future face effect: Passive die buff. The choice is triggered by equipping the die, available at turn start.
+Current effect: Once per turn, you may voluntarily lose 1 health to gain +2 AP for that turn. This choice must be made at the START of the turn before any rolls. Does not stack; one use per turn regardless of copies owned.
+Future face effect: Passive die buff. Available at turn start.
 Price: 40
 Capacity: 12
-Why it exists: Core greed mechanic. Trading health for AP is a risk-reward decision that maps directly to the "gambler, not wizard" player fantasy. Health is the most critical resource; AP is the most useful turn resource. This buff asks players to gamble one for the other.
-Risk: Very high. Health loss can be run-ending. This is the intended cost. Must not stack (one use per turn regardless of copies owned).
-Milestone: v0.2.1
+Why it exists: Core greed mechanic. Trading health for AP maps directly to the gambler player fantasy. Health is the most critical resource; AP is the most useful turn resource.
+Risk: Very high. Health loss can compound into run failure. Must not ship until boss failure and defensive buff interactions are thoroughly tested.
+Implementation status: **DELAYED** — Do not implement before boss and defensive systems are stable. See Rehin Bileklik below as a safer first-batch Rare alternative.
+Milestone: v0.3 or later
+
+---
+
+### Rehin Bileklik
+Rarity: Rare
+Role: Economy / Greed
+Flavor: Kolunda durdukca sana ait degil. Ama masadan kalkana kadar is gorur.
+Current effect: Reroll costs 1 less gold while this buff is equipped (minimum reroll cost: 1). If the turn fails, lose 5 extra gold.
+Future face effect: Passive die buff. The reroll discount applies whenever this die is in your equipped set. The gold penalty applies at turn end if the turn is failed.
+Price: 38
+Capacity: 10
+Why it exists: Adds market-economy greed identity without touching health, AP, or boss interactions. Makes the reroll economy more efficient, then punishes overuse via a turn-failure gold penalty. Fits the "gambler" player fantasy without the health-risking danger of Zar Sandigi.
+Risk: Moderate. Reroll discount could make repeated market rerolling too comfortable. The failure gold penalty offsets this. Must not stack with itself (only one active discount at a time).
+Implementation status: RECOMMENDED REPLACEMENT — Implement in place of Zar Sandigi in the first buff implementation batch.
+Milestone: v0.2.2
 
 ---
 
@@ -303,13 +351,14 @@ Milestone: v0.2.1
 Rarity: Legendary
 Role: Economy / Greed / Scaling
 Flavor: Alacaklar, verecekler, bir gun kapanacak defterler. O gune kadar kazan.
-Current effect: At the START of each turn, gain +2 gold for each buff currently in your inventory (including this one). Maximum bonus: +14 gold (capped at 7 buffs counted).
-Future face effect: Passive die buff. Income scaling is inventory-based, not face-dependent. Can be placed on any die.
+Current effect: At the START of each turn, gain +2 gold for each buff currently sitting in your INVENTORY but NOT equipped to a die. Maximum bonus: +14 gold (capped at 7 unequipped buffs counted). Multiple copies of Esnafin Defteri do not multiply the count; only one copy provides income.
+Future face effect: Passive die buff. Income scaling remains inventory-based.
 Price: 60
 Capacity: 20
-Why it exists: Economy Legendary for a long-run snowball build. Rewards investing heavily in buffs across the run. The earlier you buy it, the more value it generates. Creates a legitimate economy build identity.
-Risk: Becomes very strong in long runs with 7+ buffs. The +14 gold/turn cap is the primary safety valve. Must not stack (multiple copies do not multiply the count).
-Milestone: v0.2.1
+Why it exists: Economy Legendary that creates a genuine strategic tradeoff: equip buffs for power, or leave them unequipped for income. This makes every equipment decision meaningful. Rewards building a large inventory but punishes equipping everything.
+Risk: Becomes very strong if the player has 7 unequipped buffs. The +14 gold/turn cap is the primary safety valve. No-stacking rule prevents doubling via copies.
+Implementation status: APPROVED (inventory-only rule and no-stacking rule added)
+Milestone: v0.2.2
 
 ---
 
@@ -335,20 +384,26 @@ Milestone: v0.2.1
 | Cift Alti Buyusu | Legendary | Hybrid / TurnEnd | x3 total if 2+ dice share base value | TurnEnd global; D20 only | 60 | 20 | TurnEnd global; D20 only |
 | Cinli Nargile | Legendary | Numerical / TurnEnd | x2 total turn damage at turn end | TurnEnd global; D20 only | 65 | 25 | TurnEnd global; D20 only |
 
-### New 10 Buffs
+### New 10 Buffs (v0.2.1 revised)
 
-| Name | Rarity | Role | Current Effect Summary | Face Direction | Price | Cap | Notes |
+| Name | Rarity | Role | Current Effect Summary | Status | Price | Cap | Notes |
 |---|---|---|---|---|---|---|---|
-| Iskambil As | Common | Numerical / Face-ready | +5 if max roll | Face-trigger (Max face) | 16 | 3 | Natural Max face design |
-| Cay Tabagi | Common | Defensive / Conditional | +4 damage all rolls if health=1 | Passive die buff | 18 | 4 | Last-stand mechanic |
-| Uzum Salkimi | Common | AP | Refund 1 AP after roll (once/turn) | Passive die buff | 20 | 5 | First AP refund buff |
-| Kibrit Kutusu | Common | Hybrid / Greed | +6 to roll; -2 gold if turn failed | Passive die buff | 14 | 3 | Greed risk at Common tier |
-| Kira Makbuzu | Uncommon | Economy | +3 gold at turn end always | Passive die buff | 22 | 6 | Reliable income buff |
-| Teneke Tabla | Uncommon | AP / Behavior | First roll each turn costs 0 AP | Passive die buff | 28 | 8 | AP saving, rewards ordering |
-| Ayna Kirigi | Uncommon | Behavior / Face-ready | Even roll: next die +5; Odd roll: next die -1 | Even/Odd face-triggers | 25 | 7 | Has negative side effect; face-ready |
-| Domino Sonu | Rare | Behavior / Scaling | x(roll count) multiplier, min x1, max x3 | Passive die buff | 36 | 11 | Multi-dice scaling |
-| Zar Sandigi | Rare | AP / Greed | Lose 1 health to gain +2 AP once/turn | Passive die buff | 40 | 12 | Core greed mechanic |
-| Esnafin Defteri | Legendary | Economy / Greed | +2 gold/turn per buff in inventory, max +14 | Passive die buff | 60 | 20 | Economy Legendary; snowball |
+| Iskambil As | Common | Numerical / Face-ready | +5 if max roll | Approved | 16 | 3 | Max face design |
+| Cay Tabagi | Common | Defensive / Conditional | +4 on FIRST roll if health=1 | Approved (revised) | 18 | 4 | "All rolls" narrowed to "first roll" |
+| Bozuk Para | Common | AP | Refund 1 AP after roll (once/turn global) | Approved (renamed) | 20 | 5 | Renamed from Uzum Salkimi |
+| Kibrit Kutusu | Common | Hybrid / Greed | +6 to roll; -5 gold if turn failed | Approved (revised) | 14 | 3 | Gold penalty raised from -2 to -5 |
+| Kira Makbuzu | Uncommon | Economy | +3 gold/turn; extras +1 each; max +6 total | Approved (revised) | 22 | 6 | Stack cap added |
+| Teneke Tabla | Uncommon | AP / Behavior | First roll costs 1 less AP (min 0) | Approved (revised) | 28 | 8 | No longer "free" — AP cost -1 |
+| Ayna Kirigi | Uncommon | Behavior / Face-ready | Even: next die +5; Odd: next die -1 | Approved | 25 | 7 | Negative side effect; face-ready |
+| Domino Sonu | Rare | Behavior / Scaling | +3 per prior die rolled, max +9 | Approved (revised) | 36 | 11 | Changed from multiplier to additive |
+| Zar Sandigi | Rare | AP / Greed | Lose 1 health, gain +2 AP (turn start) | **DELAYED** | 40 | 12 | Too risky before boss system stable |
+| Esnafin Defteri | Legendary | Economy / Greed | +2/turn per unequipped buff; max +14; no stack | Approved (revised) | 60 | 20 | Inventory-only; no copy stack |
+
+**Replacement candidate (if Zar Sandigi remains delayed):**
+
+| Name | Rarity | Role | Current Effect Summary | Status | Price | Cap | Notes |
+|---|---|---|---|---|---|---|---|
+| Rehin Bileklik | Rare | Economy / Greed | Reroll -1 gold; -5 gold if turn failed | Recommended replacement | 38 | 10 | Safer first-batch Rare |
 
 ---
 
@@ -393,7 +448,7 @@ Proposed weights with Uncommon added:
 
 Notes:
 - Level 1 keeps Legendary at 0 to preserve early scarcity.
-- Uncommon appears early but at a low rate; players should see 1-2 Uncommons in their first 4 turns on average.
+- Uncommon appears early but at a low rate; players should see 1-2 Uncommons in the first 4 turns on average.
 - At Level 3-4, Uncommon stays relevant rather than becoming obsolete.
 - These weights need playtesting before being finalized.
 
@@ -415,18 +470,19 @@ The three future face trigger types are:
 |---|---|---|
 | Iskambil As | face-trigger | Max face only; clean single-face attachment |
 | Cay Tabagi | passive die buff | Health-based condition, not face-dependent |
-| Uzum Salkimi | passive die buff | AP refund on any roll from this die |
-| Kibrit Kutusu | face-trigger | Triggers on any face but only once per turn; becomes single-face attachment in face system |
+| Bozuk Para | passive die buff | AP refund on any roll from this die |
+| Kibrit Kutusu | face-trigger | Becomes single-face attachment; once-per-turn trigger |
 | Kira Makbuzu | passive die buff | Income is turn-end, not roll-dependent |
 | Teneke Tabla | passive die buff | Applies to first roll decision, not specific face |
-| Ayna Kirigi | face-trigger | Even faces trigger +5 bonus; Odd faces trigger -1 penalty |
-| Domino Sonu | passive die buff | Scaling based on roll count, not face value |
-| Zar Sandigi | passive die buff | Health/AP trade is at turn start, not face-dependent |
+| Ayna Kirigi | face-trigger | Even faces apply +5 bonus; Odd faces apply -1 penalty |
+| Domino Sonu | passive die buff | Additive bonus based on roll count, not face value |
+| Zar Sandigi | passive die buff | Health/AP trade is at turn start — DELAYED |
+| Rehin Bileklik | passive die buff | Reroll discount is die-attached, not face-specific |
 | Esnafin Defteri | passive die buff | Income scaling is inventory-based |
 
 ### Surviving the v0.3 transition
 
-Each new buff is designed so its current v0.2 effect is a simplified version of its v0.3 face-system effect.
+Each approved buff is designed so its current v0.2.2 effect is a simplified version of its v0.3 face-system effect.
 
 - Iskambil As: Currently triggers on max roll automatically. In v0.3, it physically attaches to the Max face slot and only triggers when that face is rolled. Same outcome, different mechanism.
 - Ayna Kirigi: Currently checks even/odd after roll. In v0.3, even-tagged faces carry the +5 effect, odd-tagged faces carry the -1 effect. The distinction becomes spatial on the die.
@@ -434,41 +490,54 @@ Each new buff is designed so its current v0.2 effect is a simplified version of 
 
 ---
 
-## 10. Implementation Plan (Future)
+## 10. Implementation Plan (Future — v0.2.2)
 
-The following steps are NOT part of this milestone. They describe the upcoming v0.2.1 implementation pass.
+The following steps are NOT part of this design milestone. They describe the upcoming v0.2.2 implementation pass.
 
+First batch (implement all of these):
 1. Add `Uncommon` to the `BuffRarity` enum in `BuffRarity.cs`.
-2. Update `RuntimeDataInitializer.CreateBuffData()` with 10 new `BuffData.Create(...)` entries.
-3. Implement 10 new `BuffEffect_*.cs` scripts for each new buff.
-4. Register 10 new effects in `BuffEffectFactory`.
-5. Update `MarketRoller` to handle the Uncommon weight tier in rarity roll logic.
+2. Update `RuntimeDataInitializer.CreateBuffData()` with 9 new entries (10 minus delayed Zar Sandigi, or substitute Rehin Bileklik).
+3. Implement 9 new `BuffEffect_*.cs` scripts.
+4. Register 9 new effects in `BuffEffectFactory`.
+5. Update `MarketRoller` to handle the Uncommon weight tier.
 6. Update `MarketLevelData` (or `GameConstants`) to include Uncommon weights per level.
-7. Update QA checklist with 10 new buffs for loop verification.
+7. Update QA checklist with new buffs for loop verification.
 8. Verify Playtest UI correctly displays Uncommon rarity (color, label).
-9. Run full basic loop: buy new buff, equip, roll, end turn, verify effect triggers.
-10. Check that `MarketSlot.slotPrice` scales correctly for Uncommon price range (20-30g) with the v0.1.3 price multiplier.
+9. Run full basic loop per new buff: buy, equip, roll, end turn, verify effect triggers.
+10. Verify `MarketSlot.slotPrice` scales correctly for Uncommon (20-30g) with v0.1.3 price multiplier.
+
+Special implementation notes:
+- Bozuk Para: Global once-per-turn cap must be tracked in RunState or TurnState, not per-buff.
+- Kira Makbuzu: Gold generation uses TurnEnd event. Cap at +6 total from all copies.
+- Teneke Tabla: Reduce die's roll AP cost by 1 at PreRoll stage. Track "first roll of this die this turn."
+- Domino Sonu: Additive bonus = (dice rolled before this roll) * 3, max 9. Source from TurnState.rolledDiceCount.
+- Ayna Kirigi: Store forward modifier in TurnState.pendingModifiers (same system as Tavla Pionu).
+- Esnafin Defteri: Count unequipped inventory buffs at turn start. Not equipped buffs. No stacking across copies.
+- Rehin Bileklik: Track active discount and apply at reroll cost calculation in MarketManager. Gold penalty at TurnEnd if !passedTarget.
+
+Delayed:
+- Zar Sandigi: Do not implement until boss and defensive systems are stable.
 
 ---
 
 ## 11. Open Questions
 
-The following decisions are not yet locked and should be resolved before v0.2.1 implementation begins.
+The following decisions are not yet locked.
 
-**Q1. Should Uncommon be added before the face system?**
-Recommendation: Yes. Adding Uncommon in v0.2.1 gives it 1-2 milestones of playtesting before the face system reshapes how buffs are displayed. This avoids rushing rarity redesign during v0.3.
+**Q1. Should Zar Sandigi ever ship?**
+It should. The health-for-AP trade is a strong greed mechanic. But it needs boss/defensive interactions (Nazar Boncugu, Cay Tabagi) to be verified stable first. Target milestone: v0.3 or later.
 
-**Q2. Should all 10 buffs be implemented before v0.3, or only a selected few?**
-Recommendation: Implement all 10 in v0.2.1 as a batch. The face system requires a rich buff pool to feel meaningful. Partial implementation risks v0.3 shipping with too few buffs.
+**Q2. Should Rehin Bileklik be the permanent Rare #8, or just a placeholder?**
+Rehin Bileklik stands on its own as a reroll-economy greed buff. It is not merely a filler. If Zar Sandigi eventually ships, the pool would have 11 new buffs (26 total). This is acceptable and does not need to be forced to exactly 10+15.
 
 **Q3. Which 2-3 new buffs should be implemented first for testing?**
-Suggestion: Uzum Salkimi (AP), Kira Makbuzu (economy), and Iskambil As (face-ready) are the lowest-risk starting points. All three have simple, testable current effects.
+Suggestion: Bozuk Para (AP), Kira Makbuzu (economy), and Iskambil As (face-ready) are the lowest-risk starting points. All three have simple, testable current effects and no edge cases requiring new state tracking.
 
-**Q4. Should economy buffs be delayed until the greed system (debt, interest) exists?**
-Recommendation: No. Kira Makbuzu (+3 gold/turn) and Esnafin Defteri (per-buff income) are mild enough to ship before debt mechanics exist. They create the economic baseline that the greed system will later push against.
+**Q4. Should Esnafin Defteri's inventory-only rule be shown clearly in the Playtest UI?**
+Yes. The distinction between equipped and unequipped buffs must be visible so players can make informed decisions. This requires a Playtest UI note or tooltip.
 
-**Q5. Should Zar Sandigi (health for AP) be delayed until the boss system is more robust?**
-Recommendation: Yes, consider delaying it to v0.2.2 or later. Health is already the primary fail condition. A buff that voluntarily reduces health should not ship until boss failure and defensive buff interactions are thoroughly tested.
+**Q5. Should defensive buffs (Cay Tabagi) eventually be face-triggered in v0.3?**
+Open. Face-triggered defensive bonuses would add skill expression but could feel punishing if the player cannot control which face rolls. Defer to v0.3 design pass.
 
-**Q6. Should defensive buffs (Cay Tabagi, Zar Sandigi side effects) be face-triggered in v0.3 to limit their reach?**
-Open. Making them face-triggered would create additional skill expression (you must roll the right face to activate the protection). But it could feel punishing in a run where the die rarely lands on the protective face. Needs discussion before v0.3.
+**Q6. Is the +14 gold/turn cap on Esnafin Defteri low enough for late-game balance?**
+Open. At Turn 6+ with gold rewards of 30/turn, an additional +14 gold per turn is significant (+46% income). May require a lower cap or a per-act reset rule in the act system.

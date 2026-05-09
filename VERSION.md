@@ -1,12 +1,33 @@
 # Mistik Kiraathane
 
-## v0.2 — Buff Expansion Design
+## v0.2.1 — Buff Expansion Design Revision
 Date: 2026-05-09
 Status: Current milestone — DESIGN ONLY. No gameplay code changed.
 
+This is a documentation and design review milestone.
+No buff scripts were added. No market or economy values were changed.
+Implementation of the 9 approved buffs begins in v0.2.2.
+
+Includes:
+- Renamed Uzum Salkimi to Bozuk Para
+- Cay Tabagi revised: first roll only
+- Kibrit Kutusu revised: -5 gold penalty (was -2)
+- Teneke Tabla revised: -1 AP cost on first roll (was 0 AP)
+- Domino Sonu revised: additive +3 per prior die, max +9 (was multiplier)
+- Kira Makbuzu: stack rule added (+3 first, +1 extras, max +6)
+- Esnafin Defteri: inventory-only rule added (unequipped buffs only, no stack)
+- Zar Sandigi marked DELAYED
+- Rehin Bileklik added as replacement Rare candidate
+
+---
+
+## v0.2 — Buff Expansion Design
+Date: 2026-05-09
+Status: Superseded by v0.2.1
+
 This is a documentation and design milestone.
 No buff scripts were added. No market or economy values were changed.
-Implementation of the designed buffs begins in v0.2.1.
+Design reviewed and revised in v0.2.1. Implementation begins in v0.2.2.
 
 Includes:
 - buff_expansion_design.md: full buff expansion document
