@@ -29,7 +29,7 @@ Goals:
 ---
 
 ## v0.1.2 — Economy Quick Patch
-**Status: Planned**
+**Status: Done**
 
 Goals:
 - Starting gold adjustment

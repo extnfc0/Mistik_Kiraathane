@@ -77,8 +77,9 @@ namespace MistikKiraathane.UI
                 new Color(0f, 0f, 0f, 0f), PlaytestUIStyles.RowActions);
             var ld = _gm.marketManager.CurrentLevelData;
 
+            int rerollCost = _gm?.marketManager?.CurrentRerollCost ?? 0;
             var rerollBtn = PlaytestUIHelpers.AddBtnCell(actRow.transform,
-                $"[REROLL\n{ld?.rerollCost ?? 0}g]", 135f,
+                $"[REROLL\n{rerollCost}g]", 135f,
                 () => {
                     if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
                     { EventBus.FireLogMessage("Market sadece Market Fazında kullanılabilir."); return; }

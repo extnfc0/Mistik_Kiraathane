@@ -24,6 +24,9 @@ namespace MistikKiraathane.Core
         public bool isRunActive;
         public bool runWon;
 
+        // Reroll tracking — reset each turn, used for escalating reroll cost
+        public int rerollCountThisTurn;
+
         // Market
         public int marketLevel;
 
@@ -52,6 +55,7 @@ namespace MistikKiraathane.Core
             isRunActive = true;
             runWon = false;
             marketLevel = 1;
+            rerollCountThisTurn = 0;
             allDice = new List<DiceInstance>();
             inventory = new List<BuffInstance>();
             currentBoss = null;

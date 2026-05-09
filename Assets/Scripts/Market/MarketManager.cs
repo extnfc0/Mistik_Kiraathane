@@ -18,6 +18,9 @@ namespace MistikKiraathane.Market
         public List<MarketSlot> CurrentSlots => _currentSlots;
         public MarketLevelData CurrentLevelData => GetCurrentLevelData();
 
+        // Dynamic reroll cost: base from market level + escalation within the current turn
+        public int CurrentRerollCost => GetCurrentLevelData().rerollCost + _runState.rerollCountThisTurn;
+
         public void Initialize(RunState runState, List<BuffData> allBuffs, List<MarketLevelData> marketLevels)
         {
             _runState = runState;
@@ -52,9 +55,53 @@ namespace MistikKiraathane.Market
                 Debug.Log($"[MARKET DEBUG] Slot {i}: {(slot.buffData != null ? slot.buffData.displayName : "null")} / {slot.buffData?.rarity} / {slot.buffData?.price}");
             }
 
+            // Turn 1 guarantee: at least 2 Common buffs and at least 1 affordable buff
+            if (_runState.currentTurn == 1)
+                ApplyFirstMarketGuarantee();
+
             Debug.Log($"[MARKET DEBUG] Generated slots count: {_currentSlots.Count}");
             EventBus.FireMarketRefreshed();
             EventBus.FireLogMessage($"Market yenilendi. (Seviye {_runState.marketLevel})");
+        }
+
+        private void ApplyFirstMarketGuarantee()
+        {
+            // Ensure at least 2 Common buffs
+            int commonCount = _currentSlots.FindAll(s => s.buffData?.rarity == BuffRarity.Common).Count;
+            for (int i = 0; commonCount < 2 && i < _currentSlots.Count; i++)
+            {
+                if (_currentSlots[i].buffData?.rarity != BuffRarity.Common)
+                {
+                    var common = _roller.GetRandomBuffByRarity(BuffRarity.Common);
+                    if (common != null)
+                    {
+                        _currentSlots[i].buffData = common;
+                        commonCount++;
+                    }
+                }
+            }
+
+            // Ensure at least 1 affordable buff (price <= current gold)
+            bool hasAffordable = _currentSlots.Exists(s =>
+                s.buffData != null && s.buffData.price <= _runState.gold);
+            if (!hasAffordable)
+            {
+                var cheapest = _roller.GetCheapestBuffByRarity(BuffRarity.Common);
+                if (cheapest != null)
+                {
+                    int worstIdx = 0;
+                    int maxPrice = 0;
+                    for (int i = 0; i < _currentSlots.Count; i++)
+                    {
+                        if (_currentSlots[i].buffData != null && _currentSlots[i].buffData.price > maxPrice)
+                        {
+                            maxPrice = _currentSlots[i].buffData.price;
+                            worstIdx = i;
+                        }
+                    }
+                    _currentSlots[worstIdx].buffData = cheapest;
+                }
+            }
         }
 
         /// <summary>
@@ -88,17 +135,18 @@ namespace MistikKiraathane.Market
         }
 
         /// <summary>
-        /// Reroll the entire market. Costs gold.
+        /// Reroll the entire market. Cost escalates per reroll within the same turn.
         /// Returns error message or null if successful.
         /// </summary>
         public string RerollMarket()
         {
-            var levelData = GetCurrentLevelData();
-            if (_runState.gold < levelData.rerollCost)
-                return $"Yetersiz altın. Reroll için {levelData.rerollCost} Altın gerekli, mevcut: {_runState.gold}";
+            int cost = CurrentRerollCost;
+            if (_runState.gold < cost)
+                return $"Yetersiz altın. Reroll için {cost} Altın gerekli, mevcut: {_runState.gold}";
 
-            _runState.AddGold(-levelData.rerollCost);
-            EventBus.FireLogMessage($"Market yeniden atıldı. (-{levelData.rerollCost} Altın)");
+            _runState.AddGold(-cost);
+            _runState.rerollCountThisTurn++;
+            EventBus.FireLogMessage($"Market yeniden atıldı. (-{cost} Altın)");
             GenerateMarket();
             return null;
         }

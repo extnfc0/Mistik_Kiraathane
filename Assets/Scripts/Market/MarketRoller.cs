@@ -54,5 +54,18 @@ namespace MistikKiraathane.Market
 
             return candidates[Random.Range(0, candidates.Count)];
         }
+
+        /// <summary>
+        /// Returns the cheapest buff of the given rarity. Used for first-market affordability guarantee.
+        /// </summary>
+        public BuffData GetCheapestBuffByRarity(BuffRarity rarity)
+        {
+            var candidates = _allBuffs.FindAll(b => b.rarity == rarity);
+            if (candidates.Count == 0) return null;
+            BuffData cheapest = candidates[0];
+            foreach (var b in candidates)
+                if (b.price < cheapest.price) cheapest = b;
+            return cheapest;
+        }
     }
 }

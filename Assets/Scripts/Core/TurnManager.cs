@@ -51,6 +51,9 @@ namespace MistikKiraathane.Core
             // Refresh AP
             _runState.RefreshAP();
 
+            // Reset reroll counter for new turn
+            _runState.rerollCountThisTurn = 0;
+
             // Reset dice turn state
             foreach (var dice in _runState.allDice)
             {
@@ -183,9 +186,10 @@ namespace MistikKiraathane.Core
         /// </summary>
         private void AwardGold(bool passedTarget)
         {
-            // Base gold
-            _runState.AddGold(GameConstants.GoldPerTurn);
-            EventBus.FireLogMessage($"+{GameConstants.GoldPerTurn} Altın (tur ödülü)");
+            // Scaled gold reward: 20 at Turn 1, +2 per turn
+            int turnGold = GameConstants.GetGoldRewardForTurn(_runState.currentTurn);
+            _runState.AddGold(turnGold);
+            EventBus.FireLogMessage($"+{turnGold} Altın (tur ödülü)");
 
             // Efficiency bonus: single roll success
             if (passedTarget && _currentTurnState.rollCount == 1)

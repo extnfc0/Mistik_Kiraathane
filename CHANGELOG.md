@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.1.2 — Economy Quick Patch
+Date: 2026-05-09
+
+### Added/Changed
+- Starting gold increased to 30.
+- Turn gold reward now scales by turn: Turn 1 = 20, +2 per additional turn (formula centralized in GameConstants.GetGoldRewardForTurn).
+- Boss reward increased to 30 gold.
+- Dice prices adjusted: D6=15, D8=30, D12=50, D20=90.
+- Buff prices reduced across all rarities (Common 15-20, Rare 26-40, Legendary 45-65).
+- Market level-up costs reduced: Level 1->2 = 15, Level 2->3 = 25, Level 3->4 = 40.
+- Reroll cost now escalates per use within a turn and resets each turn (base by market level: 1/2/3/4).
+- Turn 1 market guarantees at least 2 Common buffs and at least 1 affordable buff.
+
+### Notes
+- Turn-based gold and reroll scaling is temporary (v0.1.2). Will be replaced with act-based logic in v0.2.1.
+- No gameplay code outside economy and market was changed.
+
+---
+
 ## v0.1.1 — Design Notes + Roadmap Lock
 Date: 2026-05-09
 

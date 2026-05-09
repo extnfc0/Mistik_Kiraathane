@@ -1,5 +1,21 @@
 # Mistik Kiraathane
 
+## v0.1.2 — Economy Quick Patch
+Date: 2026-05-09
+Status: Current build
+
+Includes everything from v0.1.1, plus:
+- Starting gold = 30
+- Turn gold reward scales (Turn 1 = 20, +2/turn); temporary until act system
+- Boss reward = 30 gold
+- Dice prices: D6=15, D8=30, D12=50, D20=90
+- Buff prices reduced (Common 15-20, Rare 26-40, Legendary 45-65)
+- Market level-up costs: 15 / 25 / 40
+- Reroll cost escalates per use within a turn, resets each turn
+- Turn 1 market guarantees 2 Common buffs and 1 affordable buff
+
+---
+
 ## v0.1.1 — Design Notes + Roadmap Lock
 Date: 2026-05-09
 Status: Documentation milestone

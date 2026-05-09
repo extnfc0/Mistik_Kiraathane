@@ -47,6 +47,14 @@ v0.1 is a playable proof of concept. The loop works. The feel needs work.
 
 ---
 
+## 2.1 v0.1.2 Economy Implementation Note
+
+v0.1.2 implemented turn-based scaling for gold rewards and reroll costs as a temporary measure.
+The full act-based economy (gold curve resets per act, reroll resets per act) will replace these in v0.2.1.
+Formulas are centralized in GameConstants.GetGoldRewardForTurn so the swap will be a single-file change.
+
+---
+
 ## 3. Economy Direction
 
 Problems:
