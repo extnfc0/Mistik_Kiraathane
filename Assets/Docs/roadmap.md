@@ -1,0 +1,121 @@
+# Mistik Kiraathane Roadmap
+
+---
+
+## v0.1 — Core Loop Playtest Build
+**Status: Done**
+
+Includes:
+- Runtime boot
+- Modular Playtest UI
+- Dice / market / inventory / equip
+- AP / phase gating
+- Roll / end turn loop
+- Log
+- Docs: milestone map, QA checklist
+
+---
+
+## v0.1.1 — Design Notes + Roadmap Lock
+**Status: Current documentation milestone**
+
+Goals:
+- Lock design decisions from user answers
+- Create design_notes.md
+- Create roadmap.md
+- Update CHANGELOG.md and VERSION.md
+- No gameplay code changes
+
+---
+
+## v0.1.2 — Economy Quick Patch
+**Status: Planned**
+
+Goals:
+- Starting gold adjustment
+- Buff price reduction (~40% from current feel)
+- Dice price adjustment (separate from buff prices)
+- Turn gold reward adjustment
+- Boss reward updated to +30 gold
+- First market guaranteed cheap / common buff
+- Reroll starts at 1 gold per act, increases by +1 per reroll within act
+
+---
+
+## v0.2 — Buff Expansion Design
+**Status: Planned**
+
+Goals:
+- Decide whether Uncommon rarity is officially added
+- Expand buff pool design to 25 total (15 existing + 10 new)
+- New buff breakdown: 4 Common, 3 Uncommon, 2 Rare, 1 Legendary
+- Define buff type distribution: 50% numerical, 30% behavior-changing, 20% hybrid
+- Prepare all buffs for future face system integration
+
+---
+
+## v0.2.1 — Act / Economy Progression
+**Status: Planned**
+
+Goals:
+- Endless mode act loop
+- 7 normal turns + 1 boss turn per act
+- Act counter display
+- Act transition: health refresh, AP refill, market level persists, economy curve resets
+- Reroll cost escalates within act (resets each act)
+- Boss reward and act reward flow
+
+---
+
+## v0.3 — Face System Prototype
+**Status: Planned**
+
+Goals:
+- Real face slots per die
+- D6-first prototype preferred
+- Each face holds max 1 buff
+- Same buff can appear on multiple faces of same die
+- Face-trigger buffs (activate on exact rolled face)
+- Relation-trigger buff prototype (neighbor, opposite, non-roll)
+- Capacity + face system together
+- Playtest UI face display
+- Full D20 polish not required yet, but architecture must support it
+
+---
+
+## v0.4 — Face System Expansion
+**Status: Planned**
+
+Goals:
+- Extend face system to D8 / D12 / D20
+- Face tags: Odd, Even, Low, High, Max
+- Attachment types: Normal, Cursed (Lanetli), Polished (Cilali), Golden (Altin), Sticky (Yapiskan)
+- Sell and remove rules per attachment type
+- More face-aware buffs added to pool
+
+---
+
+## v0.5 — Boss + Greed Systems
+**Status: Planned**
+
+Goals:
+- Boss as single-turn act-end bar mechanic
+- Zabita Baskini clarity and polish
+- Sealed buff visibility
+- Boss failure handling (potentially run-ending; protection buffs may save run)
+- Greed prototype: debt / interest, cursed buffs, market gambling (escalating rerolls), boss deal
+
+---
+
+## Later (No version assigned yet)
+
+- Final UI replacement (replace Playtest UI with production UI)
+- Full balance pass
+- Real art and audio
+- Save system
+- More bosses (per act)
+- More acts (toward Act 6 + endless)
+- Endless mode scaling
+- D20 access reward / discount system
+- Buff combo / set bonus system
+- Debt reset and carry mechanics

@@ -1,7 +1,20 @@
-# Mistik Kıraathane
+# Mistik Kiraathane
+
+## v0.1.1 — Design Notes + Roadmap Lock
+Date: 2026-05-09
+Status: Documentation milestone
+
+Includes everything from v0.1, plus:
+- Assets/Docs/design_notes.md: full locked design document
+- Assets/Docs/roadmap.md: versioned milestone roadmap
+- CHANGELOG.md and VERSION.md updated
+
+No gameplay code changed in this milestone.
+
+---
 
 ## v0.1 — Core Loop Playtest Build
-
+Date: 2026-05-08
 Status: Playable prototype
 
 Includes:
@@ -22,8 +35,8 @@ Includes:
 
 Not fully verified yet:
 - All 15 buff effects
-- Zabıta boss
+- Zabita boss
 - Legendary special flows
-- Falcının Küresi choice UI
+- Falcinin Kuresi choice UI
 - Full balance
 - Final UI polish
