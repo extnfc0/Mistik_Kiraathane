@@ -1,8 +1,27 @@
 # Mistik Kiraathane
 
+## v0.3.2 — Clarity & Readability Patch
+Date: 2026-05-14
+Status: Current milestone — UI + LOG CLEANUP.
+
+Structured buff display, readable equip flow, compatible-face highlight, log noise reduction. No gameplay math changed. No BuffData schema changed.
+
+Includes:
+- BuffDisplayHelper.cs (new): type, attach, trigger, effect, risk, restriction, compact-tag helpers
+- Market rows: structured 3-line format with [Face]/[Passive] tags and one-line effect
+- Inventory selected state: 5-line panel with Eylem + Durum status guidance
+- Equip buttons: ZAR'A TAK / YUZE TAK / YUZDEN KALDIR
+- Inventory rows: [Face: Any/Odd/Max...] instead of raw enum; [Passive] instead of ZAR LEVELI
+- Face grid: compatible-face tint when face-aware buff selected; compact label (tags + state only)
+- DamageLogEntry: +0 steps suppressed from rendered log
+- PlaytestUIRoot: turn separator log line at turn start (turn > 1)
+- QA checklist: v0.3.2 matrix (C1–C6, 42 test steps)
+
+---
+
 ## v0.3.1.1 — Face System Log/Docs Cleanup
 Date: 2026-05-14
-Status: Current milestone — DOCS + LOG FIX.
+Status: Superseded by v0.3.2.
 
 Cleans up log and documentation issues found in v0.3.1 static verification.
 

@@ -36,40 +36,41 @@ namespace MistikKiraathane.UI
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(4f, -32f), new Vector2(-4f, 0f));
 
-            // Selection info: die / face / buff on 3 lines
+            // Selection info: die / face / buff / action / status on 5 lines
             _selectionText = PlaytestUIHelpers.CreateText("SelText", parent,
-                "Zar: -\nYuz: -\nBuff: -", PlaytestUIStyles.FontNormal, Color.cyan);
+                "Zar: -\nYuz: -\nBuff: -\nEylem: -\nDurum: -",
+                PlaytestUIStyles.FontMicro, Color.cyan);
             PlaytestUIHelpers.SetAnchors(_selectionText.gameObject,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(4f, -80f), new Vector2(-4f, -34f));
+                new Vector2(4f, -136f), new Vector2(-4f, -34f));
 
             // Die-level passive equip button
             _equipBtn = PlaytestUIHelpers.CreateButton("EquipBtn", parent,
-                "[ EQUIP: PASSIVE BUFF -> ZAR ]", () => _onEquip?.Invoke(),
+                "[ ZAR'A TAK ]", () => _onEquip?.Invoke(),
                 PlaytestUIStyles.BtnEquip);
             PlaytestUIHelpers.SetAnchors(_equipBtn.gameObject,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(4f, -134f), new Vector2(-4f, -82f));
+                new Vector2(4f, -190f), new Vector2(-4f, -138f));
 
             // Face equip button
             _equipToFaceBtn = PlaytestUIHelpers.CreateButton("EquipFaceBtn", parent,
-                "[ FACE EQUIP: BUFF -> SECILI YUZ ]", () => _onEquipToFace?.Invoke(),
+                "[ YUZE TAK ]", () => _onEquipToFace?.Invoke(),
                 new Color(0.1f, 0.45f, 0.45f));
             PlaytestUIHelpers.SetAnchors(_equipToFaceBtn.gameObject,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(4f, -188f), new Vector2(-4f, -136f));
+                new Vector2(4f, -244f), new Vector2(-4f, -192f));
 
             // Remove from face button
             _removeFromFaceBtn = PlaytestUIHelpers.CreateButton("RemoveFaceBtn", parent,
-                "[ REMOVE BUFF FROM SECILI YUZ ]", () => _onRemoveFromFace?.Invoke(),
+                "[ YUZDEN KALDIR ]", () => _onRemoveFromFace?.Invoke(),
                 new Color(0.5f, 0.15f, 0.1f));
             PlaytestUIHelpers.SetAnchors(_removeFromFaceBtn.gameObject,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(4f, -242f), new Vector2(-4f, -190f));
+                new Vector2(4f, -298f), new Vector2(-4f, -246f));
 
             _inventoryContent = PlaytestUIHelpers.CreateScrollArea("InvScroll", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, -246f));
+                new Vector2(0f, 0f), new Vector2(0f, -302f));
         }
 
         internal void Refresh(DiceInstance selectedDice, BuffInstance selectedBuff, DieFaceSlot selectedFace)
@@ -82,12 +83,77 @@ namespace MistikKiraathane.UI
         private void RefreshSelection(DiceInstance selectedDice, BuffInstance selectedBuff, DieFaceSlot selectedFace)
         {
             if (_selectionText == null) return;
-            string dn = selectedDice?.diceData?.displayName ?? "(yok)";
-            string fn = selectedFace != null
-                ? $"[{selectedFace.faceValue}] {selectedFace.TagsToDisplayString()}"
-                : "(yok)";
-            string bn = selectedBuff?.buffData?.displayName ?? "(yok)";
-            _selectionText.text = $"Zar: {dn}\nYuz: {fn}\nBuff: {bn}";
+
+            bool inMarket = _gm?.turnManager?.CurrentPhase == GamePhase.MarketPhase
+                            && _gm?.CurrentRun?.isRunActive == true;
+
+            // Line 1: Die + capacity
+            string dieStr = selectedDice == null ? "(yok)"
+                : $"{selectedDice.diceData.displayName}  [Cap: {selectedDice.currentUsedCapacity}/{selectedDice.diceData.capacity}]";
+
+            // Line 2: Face + state
+            string faceStr;
+            if (selectedFace == null)
+                faceStr = "(yok)";
+            else
+            {
+                string faceState = selectedFace.isLocked ? "KILITLI"
+                    : (selectedFace.attachedBuff != null ? selectedFace.attachedBuff.buffData.displayName : "BOSH");
+                faceStr = $"[{selectedFace.faceValue}] {selectedFace.TagsToDisplayString()}  {faceState}";
+            }
+
+            // Line 3: Buff + type label
+            string buffStr = selectedBuff == null ? "(yok)"
+                : $"{selectedBuff.buffData.displayName}  [{BuffDisplayHelper.GetTypeLabel(selectedBuff.buffData)}]";
+
+            // Lines 4-5: Action + Status
+            string eylem = "—";
+            string durum  = "—";
+
+            if (!inMarket)
+            {
+                durum = "Market fazinda degil.";
+            }
+            else if (selectedBuff == null && selectedDice == null)
+            {
+                durum = "Bir zar ve buff secin.";
+            }
+            else if (selectedBuff == null)
+            {
+                durum = "Bir buff secin.";
+            }
+            else if (selectedDice == null)
+            {
+                durum = "Bir zar secin.";
+            }
+            else if (!selectedBuff.buffData.isFaceAware)
+            {
+                eylem = "ZAR'A TAK";
+                bool capacityFull = selectedDice.currentUsedCapacity + selectedBuff.buffData.capacityCost
+                                    > selectedDice.diceData.capacity;
+                durum = capacityFull
+                    ? "Gecersiz — Zar kapasitesi dolu."
+                    : "Gecerli — ZAR'A TAK kullan.";
+            }
+            else
+            {
+                eylem = "YUZE TAK";
+                if (selectedFace == null)
+                    durum = "Sol panelden bir yuz secin.";
+                else if (selectedFace.isLocked)
+                    durum = "Gecersiz — Yuz kilitli.";
+                else if (selectedFace.attachedBuff != null)
+                    durum = "Gecersiz — Yuz dolu.";
+                else if (!IsFaceCompatible(selectedFace, selectedBuff.buffData.faceAttachRule))
+                    durum = $"Gecersiz — Buff [{BuffDisplayHelper.GetAttachLabel(selectedBuff.buffData)}] gerektirir.";
+                else if (selectedDice.currentUsedCapacity + selectedBuff.buffData.capacityCost
+                         > selectedDice.diceData.capacity)
+                    durum = "Gecersiz — Zar kapasitesi dolu.";
+                else
+                    durum = "Gecerli — YUZE TAK kullan.";
+            }
+
+            _selectionText.text = $"Zar: {dieStr}\nYuz: {faceStr}\nBuff: {buffStr}\nEylem: {eylem}\nDurum: {durum}";
         }
 
         private void RefreshButtons(DiceInstance selectedDice, BuffInstance selectedBuff, DieFaceSlot selectedFace)
@@ -95,14 +161,12 @@ namespace MistikKiraathane.UI
             bool inMarket = _gm?.turnManager?.CurrentPhase == GamePhase.MarketPhase
                             && _gm?.CurrentRun?.isRunActive == true;
 
-            // Passive equip: needs die + non-face-aware buff
             bool passiveOk = inMarket
                 && selectedBuff != null
                 && selectedDice != null
                 && !selectedBuff.buffData.isFaceAware;
             if (_equipBtn != null) _equipBtn.interactable = passiveOk;
 
-            // Face equip: needs die + face + face-aware buff
             bool faceEquipOk = inMarket
                 && selectedBuff != null
                 && selectedDice != null
@@ -110,7 +174,6 @@ namespace MistikKiraathane.UI
                 && selectedBuff.buffData.isFaceAware;
             if (_equipToFaceBtn != null) _equipToFaceBtn.interactable = faceEquipOk;
 
-            // Remove from face: needs die + face with attached buff
             bool removeFaceOk = inMarket
                 && selectedDice != null
                 && selectedFace != null
@@ -138,17 +201,32 @@ namespace MistikKiraathane.UI
                     () => _onSelectBuff?.Invoke(bc),
                     sel ? new Color(0.5f, 0.45f, 0.05f) : PlaytestUIStyles.BtnSelect);
 
-                string invDesc = string.IsNullOrEmpty(buff.buffData.description)
-                    ? "Aciklama yok." : buff.buffData.description;
-                string faceTag = buff.buffData.isFaceAware
-                    ? $" [YÜZE TAK: {buff.buffData.faceAttachRule}]"
-                    : " [ZAR LEVELI]";
-                string lbl = $"[{buff.buffData.rarity}] {buff.buffData.displayName} | Cap:{buff.buffData.capacityCost}{faceTag}\n" +
-                             $"Etki: {invDesc}";
+                string shortEffect = string.IsNullOrEmpty(buff.buffData.description)
+                    ? "Aciklama yok." : BuffDisplayHelper.GetShortEffect(buff.buffData);
+                string fullAttach  = BuffDisplayHelper.GetAttachLabel(buff.buffData);
+                string shortAttach = fullAttach.Replace(" Face", "");
+                string attachTag   = buff.buffData.isFaceAware
+                    ? $" [Face: {shortAttach}]" : " [Passive]";
+                string lbl = $"[{buff.buffData.rarity}] {buff.buffData.displayName} | Cap:{buff.buffData.capacityCost}{attachTag}\n" +
+                             shortEffect;
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro,
                     sel ? Color.yellow : PlaytestUIStyles.RarityColor(buff.buffData.rarity),
                     -1f);
+            }
+        }
+
+        private static bool IsFaceCompatible(DieFaceSlot face, FaceAttachRule rule)
+        {
+            switch (rule)
+            {
+                case FaceAttachRule.AnyFace:     return true;
+                case FaceAttachRule.OddFaceOnly: return face.HasTag(FaceTag.Odd);
+                case FaceAttachRule.EvenFaceOnly:return face.HasTag(FaceTag.Even);
+                case FaceAttachRule.MaxFaceOnly: return face.HasTag(FaceTag.Max);
+                case FaceAttachRule.LowFaceOnly: return face.HasTag(FaceTag.Low);
+                case FaceAttachRule.HighFaceOnly:return face.HasTag(FaceTag.High);
+                default:                         return true;
             }
         }
     }

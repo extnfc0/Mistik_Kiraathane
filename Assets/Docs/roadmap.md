@@ -156,6 +156,23 @@ Completed in this milestone:
 
 ---
 
+## v0.3.2 — Clarity & Readability Patch
+**Status: Done**
+
+Goals:
+- Structured buff display helper (type, attach rule, trigger, effect, risk labels)
+- Market row compact structured format
+- Inventory selected state panel (5 lines: die, face, buff, action, status)
+- Equip button clarity: ZAR'A TAK / YUZE TAK / YUZDEN KALDIR
+- Compatible-face visual highlight in face grid
+- Roll log noise reduction (+0 steps suppressed)
+- Turn separator in log
+- QA checklist v0.3.2 matrix added
+
+No gameplay math changed. No BuffData schema changed.
+
+---
+
 ## v0.3.1 — Face System Prototype Implementation
 **Status: Done**
 

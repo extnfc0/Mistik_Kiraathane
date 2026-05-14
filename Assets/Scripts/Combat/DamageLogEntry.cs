@@ -43,6 +43,7 @@ namespace MistikKiraathane.Combat
             lines.Add($"--- {diceName}{echoTag} atılıyor ---");
             foreach (var step in steps)
             {
+                if (step.operationText == "+0") continue;
                 lines.Add($"  {step}");
             }
             lines.Add($"  Final hasar: {finalDamage}");

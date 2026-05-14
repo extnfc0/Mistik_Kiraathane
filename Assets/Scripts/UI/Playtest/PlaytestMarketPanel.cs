@@ -43,11 +43,15 @@ namespace MistikKiraathane.UI
                 Color rowBg = slot.isSold ? new Color(0.1f, 0.1f, 0.1f) : new Color(0.12f, 0.12f, 0.18f);
                 var   row   = PlaytestUIHelpers.MakeHRow(_marketContent, rowBg, PlaytestUIStyles.RowMarket);
 
-                string desc = string.IsNullOrEmpty(slot.buffData.description)
-                    ? "Açıklama yok." : slot.buffData.description;
-                string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}\n" +
-                             $"{slot.slotPrice}g | Cap:{slot.buffData.capacityCost}\n" +
-                             $"Etki: {desc}";
+                string compactTags = BuffDisplayHelper.GetCompactTags(slot.buffData);
+                string shortEffect = string.IsNullOrEmpty(slot.buffData.description)
+                    ? "Aciklama yok." : BuffDisplayHelper.GetShortEffect(slot.buffData);
+                string line2 = $"{slot.slotPrice}g  Cap:{slot.buffData.capacityCost}";
+                string restriction = BuffDisplayHelper.GetRestrictionLabel(slot.buffData);
+                if (!string.IsNullOrEmpty(restriction)) line2 += $"  [{restriction}]";
+                string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}  {compactTags}\n" +
+                             $"{line2}\n" +
+                             shortEffect;
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(slot.buffData.rarity), -1f);
 

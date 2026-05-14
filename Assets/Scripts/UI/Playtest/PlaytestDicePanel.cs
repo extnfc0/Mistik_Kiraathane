@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using MistikKiraathane.Core;
 using MistikKiraathane.Dice;
+using MistikKiraathane.Buffs;
 
 namespace MistikKiraathane.UI
 {
@@ -34,7 +35,7 @@ namespace MistikKiraathane.UI
                 new Vector2(0f, 300f), new Vector2(0f, -36f));
         }
 
-        internal void Refresh(DiceInstance selected, DieFaceSlot selectedFace)
+        internal void Refresh(DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)
         {
             if (_diceContent == null) return;
             PlaytestUIHelpers.ClearChildren(_diceContent);
@@ -45,9 +46,8 @@ namespace MistikKiraathane.UI
             foreach (var d in run.allDice)
                 BuildDiceRow(d, selected);
 
-            // Show face grid below dice list if a die is selected
             if (selected != null)
-                BuildFaceGrid(selected, selectedFace);
+                BuildFaceGrid(selected, selectedFace, selectedBuff);
         }
 
         private void BuildDiceRow(DiceInstance dice, DiceInstance selected)
@@ -82,9 +82,10 @@ namespace MistikKiraathane.UI
             rollBtn.interactable = isRollPhase && canRoll;
         }
 
-        private void BuildFaceGrid(DiceInstance dice, DieFaceSlot selectedFace)
+        private void BuildFaceGrid(DiceInstance dice, DieFaceSlot selectedFace, BuffInstance selectedBuff)
         {
-            // Separator header
+            bool highlightActive = selectedBuff != null && selectedBuff.buffData.isFaceAware;
+
             var sepRow = PlaytestUIHelpers.MakeHRow(_diceContent, new Color(0.05f, 0.12f, 0.2f), 24f);
             PlaytestUIHelpers.AddLblCell(sepRow.transform,
                 $"YUZLER — {dice.diceData.displayName}",
@@ -94,12 +95,22 @@ namespace MistikKiraathane.UI
 
             foreach (var face in dice.faces)
             {
-                bool isSel  = face == selectedFace;
-                Color rowBg = isSel
-                    ? new Color(0.1f, 0.3f, 0.2f)
-                    : (face.isLocked ? new Color(0.2f, 0.05f, 0.05f)
-                       : (face.attachedBuff != null ? new Color(0.1f, 0.15f, 0.25f)
-                          : new Color(0.1f, 0.1f, 0.12f)));
+                bool isSel      = face == selectedFace;
+                bool compatible = highlightActive && IsFaceCompatible(face, selectedBuff.buffData.faceAttachRule);
+
+                Color rowBg;
+                if (isSel)
+                    rowBg = new Color(0.1f, 0.3f, 0.2f);
+                else if (face.isLocked)
+                    rowBg = new Color(0.2f, 0.05f, 0.05f);
+                else if (face.attachedBuff != null)
+                    rowBg = new Color(0.1f, 0.15f, 0.25f);
+                else if (highlightActive)
+                    rowBg = compatible
+                        ? new Color(0.05f, 0.2f, 0.22f)
+                        : new Color(0.06f, 0.06f, 0.08f);
+                else
+                    rowBg = new Color(0.1f, 0.1f, 0.12f);
 
                 var row = PlaytestUIHelpers.MakeHRow(_diceContent, rowBg, 58f);
                 DieFaceSlot fc = face;
@@ -124,13 +135,30 @@ namespace MistikKiraathane.UI
                 else
                 {
                     state    = "BOSH";
-                    lblColor = new Color(0.6f, 0.6f, 0.6f);
+                    lblColor = highlightActive
+                        ? (compatible ? new Color(0.5f, 1f, 0.8f) : new Color(0.4f, 0.4f, 0.45f))
+                        : new Color(0.6f, 0.6f, 0.6f);
                 }
 
+                // Compact label: tags line + state line (face value already shown in button)
                 string tags = face.TagsToDisplayString();
-                string info = $"[{face.faceValue}] {tags}\n{state}";
+                string info = $"{tags}\n{state}";
                 PlaytestUIHelpers.AddLblCell(row.transform, info,
                     PlaytestUIStyles.FontMicro, lblColor, -1f);
+            }
+        }
+
+        private static bool IsFaceCompatible(DieFaceSlot face, FaceAttachRule rule)
+        {
+            switch (rule)
+            {
+                case FaceAttachRule.AnyFace:     return true;
+                case FaceAttachRule.OddFaceOnly: return face.HasTag(FaceTag.Odd);
+                case FaceAttachRule.EvenFaceOnly:return face.HasTag(FaceTag.Even);
+                case FaceAttachRule.MaxFaceOnly: return face.HasTag(FaceTag.Max);
+                case FaceAttachRule.LowFaceOnly: return face.HasTag(FaceTag.Low);
+                case FaceAttachRule.HighFaceOnly:return face.HasTag(FaceTag.High);
+                default:                         return true;
             }
         }
     }

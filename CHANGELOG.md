@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.3.2 — Clarity & Readability Patch
+Date: 2026-05-14
+
+### Added
+- BuffDisplayHelper.cs: static helper with GetTypeLabel, GetAttachLabel, GetTriggerLabel, GetShortEffect, GetRiskLabel, GetRestrictionLabel, GetCompactTags. No BuffData schema changes.
+
+### Changed
+- Market rows: structured 3-line format. Line 1 shows rarity + compact tags ([Face]/[Passive], attach rule, [RISK], [D20]). Line 2 shows price and capacity. Line 3 shows one-line effect summary. "Etki:" prefix removed.
+- Inventory selected state panel: expanded from 3 to 5 lines. Now shows die + capacity fill, face + state, buff + type label, action hint (Eylem), and reason/status (Durum).
+- Inventory equip buttons: renamed to [ ZAR'A TAK ], [ YUZE TAK ], [ YUZDEN KALDIR ].
+- Inventory row labels: [YÜZE TAK: AnyFace] → [Face: Any]; [ZAR LEVELI] → [Passive]. No raw enum names.
+- Face grid: compatible-face highlight when face-aware buff is selected (teal = compatible, dark = incompatible, neutral when passive). Face label simplified — face value removed from text (shown in button only).
+- DamageLogEntry.GetLogLines(): "+0" no-op steps suppressed from player-facing log output. Underlying DamageStep objects preserved.
+- PlaytestUIRoot: turn separator "=== TUR N ===" fired at turn start for turn > 1.
+
+### Unchanged
+- BuffData fields and Create() factory.
+- RuntimeDataInitializer.
+- DamageResolver damage pipeline.
+- DiceManager equip/remove validation.
+- All BuffEffect scripts.
+- Economy, dice prices, market logic.
+
+---
+
 ## v0.3.1.1 — Face System Log/Docs Cleanup
 Date: 2026-05-14
 

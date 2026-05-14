@@ -388,6 +388,106 @@ Console errors:
   (Paste any red console lines here, or "None")
 
 Files likely involved:
+
+---
+
+## v0.3.2 — Clarity & Readability Test Matrix
+
+> Run after any UI or log change. Confirm gameplay behavior is unchanged.
+
+### C1. Market Row Readability
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C1.1 | Open market | Every buff row shows `[Face]` or `[Passive]` tag. | |
+| C1.2 | Inspect face-aware buff row | Shows readable attach rule: `[Any Face]`, `[Odd Face]`, `[Max Face]`, etc. No raw enum names. | |
+| C1.3 | Inspect Kibrit Kutusu row | Shows `[RISK]` tag. | |
+| C1.4 | Inspect Rehin Bileklik row | Shows `[RISK]` tag. | |
+| C1.5 | Inspect D20 legendary buffs | Shows `[D20]` tag. | |
+| C1.6 | Inspect any buff row | No text reads "AnyFace", "OddFaceOnly", "MaxFaceOnly", or "ZAR LEVELI". | |
+| C1.7 | Inspect any buff row | No "Etki:" prefix visible. Effect is one line only. | |
+| C1.8 | Buy a buff | Buy button still works. Gold decrements correctly. | |
+
+**Section result:** _____ / 8 passed
+
+---
+
+### C2. Inventory Selected State Panel
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C2.1 | No die/buff selected | Status line shows "Bir zar ve buff secin." | |
+| C2.2 | Select die only | Status shows "Bir buff secin." | |
+| C2.3 | Select passive buff + die | Eylem shows "ZAR'A TAK". Status shows "Gecerli — ZAR'A TAK kullan." | |
+| C2.4 | Select face-aware buff, no face | Status shows "Sol panelden bir yuz secin." | |
+| C2.5 | Select face-aware buff + incompatible face | Status shows "Gecersiz — Buff [X] gerektirir." | |
+| C2.6 | Select face-aware buff + occupied face | Status shows "Gecersiz — Yuz dolu." | |
+| C2.7 | Select face-aware buff + valid face | Status shows "Gecerli — YUZE TAK kullan." | |
+| C2.8 | Select any die | Die row shows capacity as `[Cap: X/Y]`. | |
+| C2.9 | Not in market phase | Status shows "Market fazinda degil." | |
+
+**Section result:** _____ / 9 passed
+
+---
+
+### C3. Equip Button Labels
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C3.1 | View inventory panel buttons | Buttons read `[ ZAR'A TAK ]`, `[ YUZE TAK ]`, `[ YUZDEN KALDIR ]`. | |
+| C3.2 | Passive buff equip | `[ ZAR'A TAK ]` enabled for passive + die selected. Equips correctly. | |
+| C3.3 | Face-aware buff equip | `[ YUZE TAK ]` enabled for face-aware + die + face selected. Equips correctly. | |
+| C3.4 | Remove from face | `[ YUZDEN KALDIR ]` enabled when face has buff. Removes correctly. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### C4. Face Grid Compatible-Face Highlight
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C4.1 | Select Cay Bardagi Kirigi (OddFaceOnly) | Odd faces get teal tint. Even faces get darker tint. | |
+| C4.2 | Select Iskambil As (MaxFaceOnly) | Max face gets teal tint. All others darker. | |
+| C4.3 | Select Kibrit Kutusu (AnyFace) | All unlocked faces get teal tint. | |
+| C4.4 | Select Telve Buyusu (AnyFace) | All unlocked faces get teal tint. | |
+| C4.5 | Select a passive buff | No compatibility tinting. All faces neutral color. | |
+| C4.6 | No buff selected | No compatibility tinting. | |
+| C4.7 | Face grid label | Button shows `[3]`, text shows `Odd Mid` then state. No duplicate `[3]` in text. | |
+| C4.8 | Face selection | Clicking a face still selects it correctly. Equip flow unchanged. | |
+
+**Section result:** _____ / 8 passed
+
+---
+
+### C5. Roll Log Noise
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C5.1 | Roll die with 1 face-aware buff (face miss) | Log shows NO "+0" step for the buff miss. | |
+| C5.2 | Roll die with 3 face-aware buffs, 2 miss | Log shows at most 4 lines for this roll (face line, separator, triggered buff, final damage). | |
+| C5.3 | Roll die with face-aware buff that triggers | Triggered buff step still appears in log. | |
+| C5.4 | Roll die with passive buff | Passive buff step still appears in log (passive buffs always apply). | |
+| C5.5 | Final damage line | "Final hasar: N" line still appears after each roll. | |
+| C5.6 | Turn 2 start | Log shows `=== TUR 2 ===` separator before market phase. | |
+| C5.7 | Turn 3 start | Log shows `=== TUR 3 ===` separator. | |
+
+**Section result:** _____ / 7 passed
+
+---
+
+### C6. Gameplay Regression (run after C1–C5)
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| C6.1 | Buy buff -> equip passive -> roll | Buff bonus applies correctly. Damage math unchanged. | |
+| C6.2 | Buy face-aware buff -> attach to face -> roll correct face | Buff triggers. Correct bonus applied. | |
+| C6.3 | Roll wrong face for face-aware buff | Buff does NOT trigger. No bonus. No economy penalty. | |
+| C6.4 | Kibrit Kutusu face-attached, turn fails | -5 gold penalty only fires if buff triggered. | |
+| C6.5 | All 4 market actions | Buy, Reroll, Level Up all still work. Phase gating unchanged. | |
+| C6.6 | End turn | Turn passes/fails correctly vs target. Gold/health update correctly. | |
+
+**Section result:** _____ / 6 passed
   (e.g. Assets/Scripts/Buffs/BuffEffect_TelveBuyusu.cs)
 
 Do NOT touch:

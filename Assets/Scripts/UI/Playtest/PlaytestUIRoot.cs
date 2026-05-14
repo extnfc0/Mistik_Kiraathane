@@ -42,7 +42,7 @@ namespace MistikKiraathane.UI
             EventBus.OnGoldChanged     += (_, __) => RefreshAll();
             EventBus.OnHealthChanged   += (_, __) => RefreshAll();
             EventBus.OnPhaseChanged    += OnPhaseChanged;
-            EventBus.OnTurnStart       += _ => RefreshAll();
+            EventBus.OnTurnStart       += OnTurnStarted;
             EventBus.OnTurnEnd         += _ => RefreshAll();
             EventBus.OnDiceRolled      += (_, __) => RefreshAll();
             EventBus.OnLogMessage      += OnLogMessage;
@@ -73,6 +73,13 @@ namespace MistikKiraathane.UI
             RefreshAll();
         }
 
+        private void OnTurnStarted(int turnNumber)
+        {
+            if (turnNumber > 1)
+                EventBus.FireLogMessage($"=== TUR {turnNumber} ===");
+            RefreshAll();
+        }
+
         private void OnLogMessage(string msg)
         {
             _logPanel?.AppendLog(msg);
@@ -81,7 +88,7 @@ namespace MistikKiraathane.UI
         public void RefreshAll()
         {
             _statusPanel?.Refresh();
-            _dicePanel?.Refresh(_selectedDice, _selectedFace);
+            _dicePanel?.Refresh(_selectedDice, _selectedFace, _selectedBuff);
             _diceShopPanel?.Refresh();
             _marketPanel?.Refresh();
             _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
