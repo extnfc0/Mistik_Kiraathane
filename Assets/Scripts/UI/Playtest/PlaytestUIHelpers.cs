@@ -169,6 +169,23 @@ namespace MistikKiraathane.UI
             }
         }
 
+        internal static Image AddIconCell(Transform row, Sprite sprite, float size)
+        {
+            var go = new GameObject("Icon");
+            go.transform.SetParent(row, false);
+            var img = go.AddComponent<Image>();
+            img.sprite         = sprite;
+            img.preserveAspect = true;
+            img.color          = Color.white;
+            var le = go.AddComponent<LayoutElement>();
+            le.minWidth       = size;
+            le.preferredWidth = size;
+            le.minHeight      = size;
+            le.preferredHeight = size;
+            le.flexibleWidth  = 0f;
+            return img;
+        }
+
         internal static void AddEmptyRow(Transform parent, string text)
         {
             var go = new GameObject("Empty");

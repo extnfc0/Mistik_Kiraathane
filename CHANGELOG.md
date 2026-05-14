@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.3.3 — Visual Placeholder & Asset Pipeline
+Date: 2026-05-14
+
+### Added
+- PlaytestIconProvider.cs: static runtime icon provider. Generates solid-color Texture2D Sprites at runtime. No binary assets. No Inspector setup required.
+- Buff icons keyed by (rarity, isFaceAware, hasRisk): Common=gray, Uncommon=green, Rare=blue, Legendary=gold; risk=red shift, face-aware=teal shift.
+- Dice icons keyed by maxValue: D6=slate-blue, D8=teal, D12=purple, D20=gold.
+- Fallback icons (GetFallbackBuffIcon, GetFallbackDiceIcon) always return a valid Sprite.
+- AddIconCell() helper in PlaytestUIHelpers: adds a fixed-size Image cell to HorizontalLayoutGroup rows.
+- Assets/Docs/asset_manifest.md: full placeholder pipeline documentation, buff table, dice table, replacement rules.
+- Assets/Art/Placeholders/ folder structure (Buffs/, Dice/, UI/) reserved for future PNG assets.
+- QA checklist: v0.3.3 test matrix (V1–V5, 37 test steps).
+
+### Changed
+- PlaytestMarketPanel: each buff slot row shows buff icon at left (supplemental; text unchanged).
+- PlaytestInventoryPanel: each inventory row shows buff icon between select button and label (supplemental).
+- PlaytestDicePanel: each dice row shows dice icon between select button and info text; occupied face rows show buff icon next to buff name.
+
+### Unchanged
+- All BuffData fields and Create() factory.
+- RuntimeDataInitializer gameplay data.
+- DamageResolver pipeline.
+- DiceManager equip/remove validation.
+- All BuffEffect scripts.
+- Economy, gold curve, market logic, face equip logic.
+
+---
+
 ## v0.3.2 — Clarity & Readability Patch
 Date: 2026-05-14
 

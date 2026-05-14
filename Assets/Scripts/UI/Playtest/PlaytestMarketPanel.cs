@@ -52,6 +52,8 @@ namespace MistikKiraathane.UI
                 string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}  {compactTags}\n" +
                              $"{line2}\n" +
                              shortEffect;
+                PlaytestUIHelpers.AddIconCell(row.transform,
+                    PlaytestIconProvider.GetBuffIcon(slot.buffData), 36f);
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(slot.buffData.rarity), -1f);
 

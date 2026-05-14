@@ -602,4 +602,93 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+---
+
+## v0.3.3 — Visual Placeholder & Asset Pipeline Test Matrix
+
+> Run after implementing v0.3.3. Verify icons appear and nothing regresses.
+> Icons are supplemental; text readability must be preserved.
+
+### V1. Market Icon Display
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| V1.1 | Open game in MarketPhase | Every buff row in market shows a small colored square icon at the left. | |
+| V1.2 | Inspect Common buff icon | Icon is gray/dark (Common color). | |
+| V1.3 | Inspect Uncommon buff icon | Icon is green-ish. | |
+| V1.4 | Inspect Rare buff icon | Icon is blue-ish. | |
+| V1.5 | Inspect Legendary buff icon | Icon is gold/amber. | |
+| V1.6 | Inspect Kibrit Kutusu icon | Icon has red-orange shift (risk modifier). | |
+| V1.7 | Inspect face-aware buff icon | Icon has slight teal/blue shift vs passive of same rarity. | |
+| V1.8 | Text still visible | Buff name, rarity, price, cap, effect text all present to the right of icon. | |
+| V1.9 | Buy button unchanged | [AL Xg] button still works. Gold decrements correctly. | |
+
+**Section result:** _____ / 9 passed
+
+---
+
+### V2. Inventory Icon Display
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| V2.1 | Buy buff, check inventory | Buff row shows icon between [SEC] button and text label. | |
+| V2.2 | Icon color matches rarity | Same color scheme as market icons. | |
+| V2.3 | Select buff | Row highlights. Selection state unchanged. Equip flow unchanged. | |
+| V2.4 | Text still visible | Rarity, name, cap, attach tag, effect line all present. | |
+| V2.5 | Equip passive buff | [ ZAR'A TAK ] equips correctly. | |
+| V2.6 | Equip to face | [ YUZE TAK ] equips correctly. | |
+
+**Section result:** _____ / 6 passed
+
+---
+
+### V3. Dice Row Icon Display
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| V3.1 | Check dice panel | Each dice row shows a small colored square icon between [SEC] button and info text. | |
+| V3.2 | D6 icon color | Slate blue. | |
+| V3.3 | D8 icon color (if owned) | Teal/dark green. | |
+| V3.4 | D12 icon color (if owned) | Purple. | |
+| V3.5 | D20 icon color (if owned) | Gold/amber. | |
+| V3.6 | Dice info text still visible | AP, Cap, equipped buff names all present. | |
+| V3.7 | Roll button unchanged | [ROLL XAP] still fires roll. AP decrements. | |
+| V3.8 | Die selection unchanged | [SEC] still highlights row. Face grid appears below. | |
+
+**Section result:** _____ / 8 passed
+
+---
+
+### V4. Face Grid Icon Display
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| V4.1 | Select die, view face grid | Face grid appears. Empty faces have no icon (or icon absent). | |
+| V4.2 | Equip a face-aware buff to a face | That face row now shows a small colored icon next to the buff name. | |
+| V4.3 | Icon color for face buff | Matches buff's rarity+faceAware color. | |
+| V4.4 | Face row still readable | Face value button, tags, buff name text all still present. | |
+| V4.5 | Face selection unchanged | Clicking face still selects it. Equip flow unchanged. | |
+| V4.6 | Compatible-face highlight | Teal/dark tint still works when face-aware buff selected. | |
+| V4.7 | D20 face grid usable | All 20 face rows readable with icons on occupied faces. | |
+
+**Section result:** _____ / 7 passed
+
+---
+
+### V5. Fallback & Stability
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| V5.1 | No red errors on Play | Console shows 0 red errors. | |
+| V5.2 | No runtime NullReferenceException | Play through market → equip → roll → end turn. No exceptions. | |
+| V5.3 | Icon generation not laggy | First UI refresh takes < 1s. Subsequent refreshes are fast. | |
+| V5.4 | Refresh/reroll market | Reroll market several times. Icons appear consistently. No errors. | |
+| V5.5 | New Run | Press NEW RUN. UI refreshes. Icons still appear correctly. | |
+| V5.6 | Gameplay math unchanged | Roll results, damage totals, gold rewards identical to pre-v0.3.3. | |
+| V5.7 | asset_manifest.md exists | File present at Assets/Docs/asset_manifest.md. | |
+
+**Section result:** _____ / 7 passed
+
+---
+
 *End of qa_checklist.md*

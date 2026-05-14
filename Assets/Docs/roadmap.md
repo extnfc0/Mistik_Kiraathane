@@ -195,6 +195,33 @@ Implemented:
 
 ---
 
+## v0.3.3 — Visual Placeholder & Asset Pipeline
+**Status: Done**
+
+Goals:
+- Add lightweight placeholder icon pipeline for buffs, dice, and faces.
+- Improve recognition in Playtest UI without changing gameplay.
+- Document the visual asset strategy for future real-art replacement.
+
+Completed:
+- Created PlaytestIconProvider.cs: runtime Sprite generation from solid-color Texture2D.
+- Icons keyed by (rarity, isFaceAware, hasRisk) for buffs; by maxValue for dice.
+- All icons cached; no regeneration per frame.
+- Fallback icons always return valid Sprite (never null).
+- Market rows: buff icon displayed at left of each slot.
+- Inventory rows: buff icon displayed between [SEC] button and label.
+- Dice rows: dice icon displayed between [SEC] button and info text.
+- Face grid: buff icon displayed on occupied face rows.
+- Added AddIconCell() helper to PlaytestUIHelpers.
+- Created Assets/Docs/asset_manifest.md: full placeholder pipeline documentation.
+- Created Assets/Art/Placeholders/ folder structure (empty, reserved for future PNGs).
+- Updated QA checklist with v0.3.3 test matrix (V1–V5).
+
+No gameplay math changed. No BuffData schema changed. No economy values changed.
+Text-only fallback preserved in all panels.
+
+---
+
 ## v0.4 — Face System Expansion
 **Status: Planned**
 

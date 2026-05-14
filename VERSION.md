@@ -1,8 +1,27 @@
 # Mistik Kiraathane
 
+## v0.3.3 — Visual Placeholder & Asset Pipeline
+Date: 2026-05-14
+Status: Current milestone — PLACEHOLDER ICON PIPELINE.
+
+Adds runtime-generated placeholder icons to buff, dice, and face rows in Playtest UI. No gameplay math changed. No BuffData schema changed.
+
+Includes:
+- PlaytestIconProvider.cs (new): runtime Texture2D/Sprite generation; rarity/type color table; cache; fallback
+- Market rows: buff icon at left (supplemental; text unchanged)
+- Inventory rows: buff icon between select button and label
+- Dice rows: dice icon between select button and info text
+- Face grid: buff icon on occupied face rows
+- PlaytestUIHelpers: AddIconCell() helper added
+- Assets/Docs/asset_manifest.md: full placeholder pipeline documentation
+- Assets/Art/Placeholders/ folder structure reserved for future PNGs
+- QA checklist: v0.3.3 matrix (V1–V5, 37 test steps)
+
+---
+
 ## v0.3.2 — Clarity & Readability Patch
 Date: 2026-05-14
-Status: Current milestone — UI + LOG CLEANUP.
+Status: Superseded by v0.3.3.
 
 Structured buff display, readable equip flow, compatible-face highlight, log noise reduction. No gameplay math changed. No BuffData schema changed.
 
