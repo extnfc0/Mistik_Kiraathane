@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.1.2 — Detail Card / Inspector UI Patch
+Date: 2026-05-15
+
+### Added
+- PlaytestDetailPanel.cs: new panel class. Builds a scrollable text card in the right column (anchors 0.35..0.65). Refresh() accepts inspected market buff, inspected GP offer, inspected owned GP, selected die, selected face, and selected inventory buff. Priority order: inspectedMarketBuff > selectedBuff > inspectedOwnedGP > inspectedGPOffer > selectedFace > selectedDice > empty. ShowBuff uses BuffDisplayHelper for type/trigger/attach/risk/restriction fields plus full description. ShowDie lists all face slots with their tags and attached buff. ShowFace shows tags, state, and attached buff summary. ShowGP shows rarity, price, sell value (if owned), and full description.
+
+### Changed
+- PlaytestTurnControlsPanel.cs: CtrlSection anchor min-Y changed from 0.60 to 0.65 (top 35% of right panel).
+- PlaytestLogPanel.cs: LogSection anchor max-Y changed from 0.60 to 0.35 (bottom 35% of right panel).
+- PlaytestUIRoot.cs: added _inspectedMarketBuff, _inspectedGPOffer, _inspectedOwnedGP fields; added _detailPanel; added InspectMarketBuff / InspectGPOffer / InspectOwnedGP callbacks; OnRunStarted clears all inspect state; RefreshAll passes all six params to _detailPanel.Refresh(); BuildUI creates detailRegion (0.35..0.65) in right panel; market and GP panel Build calls updated with new callbacks.
+- PlaytestMarketPanel.cs: Build signature adds Action<BuffData> onInspect param. Row label reduced to 2 lines (rarity/name/tags + price/cap; shortEffect removed). Row height reduced from 130f to 80f. [?] inspect button (32px, dark blue) added per buff row.
+- PlaytestGlobalPassivePanel.cs: Build signature adds Action<GlobalPassiveData> onInspectOffer and Action<GlobalPassiveInstance> onInspectOwned params. Offer row label reduced (description removed; only rarity/name + price). [?] inspect button added to offer rows and owned slot rows.
+- PlaytestInventoryPanel.cs: inventory row label reduced to 1 line (rarity/name/cap/attach tag; shortEffect removed). Row height reduced from 100f to 60f.
+
+### Unchanged
+- All gameplay code (combat, economy, passives, face system, boss).
+- BuffDisplayHelper (all existing methods used, no changes).
+- PlaytestDicePanel, PlaytestDiceShopPanel, PlaytestStatusPanel (not touched).
+
+---
+
 ## v0.4.1.1 — Market Reroll Nerf
 Date: 2026-05-15
 

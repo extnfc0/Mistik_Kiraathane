@@ -193,7 +193,7 @@ namespace MistikKiraathane.UI
             {
                 bool  sel   = buff == selectedBuff;
                 Color rowBg = sel ? new Color(0.25f, 0.25f, 0.05f) : new Color(0.14f, 0.14f, 0.14f);
-                var   row   = PlaytestUIHelpers.MakeHRow(_inventoryContent, rowBg, PlaytestUIStyles.RowInventory);
+                var   row   = PlaytestUIHelpers.MakeHRow(_inventoryContent, rowBg, 60f);
                 BuffInstance bc = buff;
 
                 string selLabel = sel ? "< SECILI" : "[SEC]";
@@ -203,14 +203,11 @@ namespace MistikKiraathane.UI
                 PlaytestUIHelpers.AddIconCell(row.transform,
                     PlaytestIconProvider.GetBuffIcon(buff.buffData), 24f);
 
-                string shortEffect = string.IsNullOrEmpty(buff.buffData.description)
-                    ? "Aciklama yok." : BuffDisplayHelper.GetShortEffect(buff.buffData);
                 string fullAttach  = BuffDisplayHelper.GetAttachLabel(buff.buffData);
                 string shortAttach = fullAttach.Replace(" Face", "");
                 string attachTag   = buff.buffData.isFaceAware
                     ? $" [Face: {shortAttach}]" : " [Passive]";
-                string lbl = $"[{buff.buffData.rarity}] {buff.buffData.displayName} | Cap:{buff.buffData.capacityCost}{attachTag}\n" +
-                             shortEffect;
+                string lbl = $"[{buff.buffData.rarity}] {buff.buffData.displayName} | Cap:{buff.buffData.capacityCost}{attachTag}";
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro,
                     sel ? Color.yellow : PlaytestUIStyles.RarityColor(buff.buffData.rarity),

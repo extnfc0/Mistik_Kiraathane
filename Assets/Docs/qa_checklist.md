@@ -806,4 +806,85 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+## v0.4.1.2 — Detail Card / Inspector UI Tests
+
+### DC1 — Detail Panel Layout
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC1.1 | Start game, enter Play mode | Right panel has 3 visible sections: Controls (top ~35%), Detail (middle ~30%), Log (bottom ~35%). | |
+| DC1.2 | Check detail panel at startup | Detail panel shows placeholder "(Bir öğe seçin veya [?] ile inceleyin)" in gray. | |
+| DC1.3 | Check controls section | All 5 buttons visible (Enter Roll Phase, End Turn, Pass Turn, New Run, Start Boss). | |
+| DC1.4 | Check log section | Log section is smaller but still scrollable with previous log lines. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### DC2 — Market Buff Inspection
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC2.1 | View market rows | Each row shows 2 lines (rarity+name+tags on line 1, price+cap on line 2). No shortEffect line in rows. | |
+| DC2.2 | Check [?] button on market rows | Each non-sold buff row has a dark-blue [?] button. | |
+| DC2.3 | Click [?] on any market buff | Detail panel shows: name, rarity, Tür, Tetik, Bağlantı, Cap, Fiyat, full Turkish description. | |
+| DC2.4 | Click [?] on a different market buff | Detail panel updates to the new buff's info. | |
+| DC2.5 | Click [?] on a Rare buff | Detail panel text uses Rare color (light blue). | |
+
+**Section result:** _____ / 5 passed
+
+---
+
+### DC3 — Inventory Buff Inspection
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC3.1 | Buy a buff, view inventory rows | Inventory rows show 1 line (rarity+name+cap+attach tag). Row height is compact (~60px). | |
+| DC3.2 | Click [SEC] on an inventory buff | Detail panel shows that buff's full info (name, type, trigger, attach, cap, price, description). | |
+| DC3.3 | Click [SEC] on a different buff | Detail panel updates to the newly selected buff. | |
+| DC3.4 | Click [SEC] on a face-aware buff | Detail panel shows correct Bağlantı (e.g. "Odd Face", "Max Face") and Tür = "Face / Damage". | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### DC4 — Die and Face Inspection
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC4.1 | Click a die (no buff or GP inspected) | Detail panel shows die info: name, type, sides, min, capacity, price, and face slot list. | |
+| DC4.2 | Verify face list in die detail | Each face line: [value] tags (Low/Mid/High/Odd/Even/Max) and state (boş / DOLU / KİLİTLİ). | |
+| DC4.3 | Click a face slot | Detail panel shows face: value, tags, durum. | |
+| DC4.4 | Click face with attached buff | Detail panel face view shows buff name, type label, and short effect. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### DC5 — Global Passive Inspection
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC5.1 | View GP offer rows | Offer rows show 2 lines (rarity+name on line 1, price on line 2). No description in row. | |
+| DC5.2 | Click [?] on a GP offer | Detail panel shows: name, rarity, Fiyat, full description. No sell value for offers. | |
+| DC5.3 | Buy a GP; click [?] on owned GP slot | Detail panel shows: name, rarity, Fiyat, Satış value, full description. | |
+| DC5.4 | Click [?] on market buff then click GP [?] | Detail panel switches cleanly to GP info; market buff inspect state is cleared. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### DC6 — Priority and State Clearing
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DC6.1 | Click [?] on market buff, then click [SEC] on inventory buff | Detail shows market buff (inspectedMarketBuff priority 1 beats selectedBuff priority 2). | |
+| DC6.2 | Click [?] on a GP offer while market buff is inspected | Detail switches to GP; market buff inspect is cleared (only one inspect active at a time). | |
+| DC6.3 | Click New Run | Inspect state clears; detail panel resets to placeholder text. | |
+| DC6.4 | Full gameplay run with detail panel open | Roll, end turn, boss — all function as before; no regressions. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
 *End of qa_checklist.md*

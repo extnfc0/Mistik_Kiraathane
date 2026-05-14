@@ -266,6 +266,33 @@ Delayed to v0.4.2+:
 
 ---
 
+## v0.4.1.1 — Market Reroll Nerf
+**Status: Done**
+
+Implemented:
+- Reroll cost formula changed to `base + (rerollCount × 2)`.
+- Rehin Bileklik + Reroll Coupon no longer stack: single combined -1 discount, min cost 1.
+- Description strings updated for both items.
+- global_passive_design.md Reroll Coupon entry updated.
+
+---
+
+## v0.4.1.2 — Detail Card / Inspector UI Patch
+**Status: Done**
+
+Implemented:
+- PlaytestDetailPanel.cs (new): scrollable detail card in the right panel (y=0.35..0.65).
+- Right panel split from 2 sections to 3: Controls (0.65..1.0), Detail (0.35..0.65), Log (0..0.35).
+- Detail priority: inspected market buff > selected inventory buff > inspected owned GP > inspected GP offer > selected face > selected die > empty.
+- [?] inspect buttons added to market buff rows, GP offer rows, GP owned slot rows.
+- Market rows simplified from 3 lines to 2 lines (shortEffect removed; visible in detail panel).
+- Inventory rows simplified from 2 lines to 1 line (shortEffect removed).
+- GP offer rows simplified (description removed; visible in detail panel).
+- Inspect state (market buff, GP offer, owned GP) cleared on new run.
+- No gameplay changes.
+
+---
+
 ## v0.5 — Boss + Greed Systems
 **Status: Planned**
 

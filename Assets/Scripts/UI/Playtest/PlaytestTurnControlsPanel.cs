@@ -17,9 +17,9 @@ namespace MistikKiraathane.UI
         {
             _gm = gm;
 
-            // Controls occupy top 40% of the right panel
+            // Controls occupy top 35% of the right panel
             var ctrlSection = PlaytestUIHelpers.CreateRegion("CtrlSection", parent,
-                new Vector2(0f, 0.6f), new Vector2(1f, 1f),
+                new Vector2(0f, 0.65f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(-2f, 0f),
                 new Color(0f, 0f, 0f, 0f));
 

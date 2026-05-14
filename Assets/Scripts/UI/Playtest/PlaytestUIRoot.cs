@@ -13,12 +13,18 @@ namespace MistikKiraathane.UI
         private BuffInstance _selectedBuff;
         private DieFaceSlot  _selectedFace;
 
+        // Inspect state — set by [?] buttons; cleared on new run
+        private BuffData             _inspectedMarketBuff;
+        private GlobalPassiveData    _inspectedGPOffer;
+        private GlobalPassiveInstance _inspectedOwnedGP;
+
         private PlaytestStatusPanel         _statusPanel;
         private PlaytestDicePanel           _dicePanel;
         private PlaytestDiceShopPanel       _diceShopPanel;
         private PlaytestMarketPanel         _marketPanel;
         private PlaytestGlobalPassivePanel  _globalPassivePanel;
         private PlaytestInventoryPanel      _inventoryPanel;
+        private PlaytestDetailPanel         _detailPanel;
         private PlaytestTurnControlsPanel   _turnControlsPanel;
         private PlaytestLogPanel            _logPanel;
 
@@ -51,9 +57,12 @@ namespace MistikKiraathane.UI
 
         private void OnRunStarted()
         {
-            _selectedDice = null;
-            _selectedBuff = null;
-            _selectedFace = null;
+            _selectedDice        = null;
+            _selectedBuff        = null;
+            _selectedFace        = null;
+            _inspectedMarketBuff = null;
+            _inspectedGPOffer    = null;
+            _inspectedOwnedGP    = null;
             RefreshAll();
         }
 
@@ -94,6 +103,9 @@ namespace MistikKiraathane.UI
             _marketPanel?.Refresh();
             _globalPassivePanel?.Refresh();
             _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
+            _detailPanel?.Refresh(
+                _inspectedMarketBuff, _inspectedGPOffer, _inspectedOwnedGP,
+                _selectedDice, _selectedFace, _selectedBuff);
             _turnControlsPanel?.Refresh();
         }
 
@@ -115,6 +127,30 @@ namespace MistikKiraathane.UI
         private void SelectFace(DieFaceSlot f)
         {
             _selectedFace = f;
+            RefreshAll();
+        }
+
+        private void InspectMarketBuff(BuffData b)
+        {
+            _inspectedMarketBuff = b;
+            _inspectedGPOffer    = null;
+            _inspectedOwnedGP    = null;
+            RefreshAll();
+        }
+
+        private void InspectGPOffer(GlobalPassiveData d)
+        {
+            _inspectedGPOffer    = d;
+            _inspectedMarketBuff = null;
+            _inspectedOwnedGP    = null;
+            RefreshAll();
+        }
+
+        private void InspectOwnedGP(GlobalPassiveInstance gp)
+        {
+            _inspectedOwnedGP    = gp;
+            _inspectedMarketBuff = null;
+            _inspectedGPOffer    = null;
             RefreshAll();
         }
 
@@ -201,7 +237,7 @@ namespace MistikKiraathane.UI
                 PlaytestUIStyles.BgMarket);
 
             _marketPanel = new PlaytestMarketPanel();
-            _marketPanel.Build(marketRegion.transform, _gm, RefreshAll);
+            _marketPanel.Build(marketRegion.transform, _gm, RefreshAll, InspectMarketBuff);
 
             // 4) CENTER MID — GLOBAL PASSIVE PANEL (y = 0.30 .. 0.50)
             var gpRegion = PlaytestUIHelpers.CreateRegion("GPPanel", transform,
@@ -210,7 +246,7 @@ namespace MistikKiraathane.UI
                 new Color(0.09f, 0.08f, 0.16f, 1f));
 
             _globalPassivePanel = new PlaytestGlobalPassivePanel();
-            _globalPassivePanel.Build(gpRegion.transform, _gm, RefreshAll);
+            _globalPassivePanel.Build(gpRegion.transform, _gm, RefreshAll, InspectGPOffer, InspectOwnedGP);
 
             // 5) CENTER BOTTOM — INVENTORY PANEL (y = 0.0 .. 0.30)
             var invRegion = PlaytestUIHelpers.CreateRegion("InvPanel", transform,
@@ -230,6 +266,13 @@ namespace MistikKiraathane.UI
 
             _turnControlsPanel = new PlaytestTurnControlsPanel();
             _turnControlsPanel.Build(rightPanel.transform, _gm, OnNewRun, RefreshAll);
+
+            var detailRegion = PlaytestUIHelpers.CreateRegion("DetailPanel", rightPanel.transform,
+                new Vector2(0f, 0.35f), new Vector2(1f, 0.65f),
+                new Vector2(2f, 2f), new Vector2(-2f, -2f),
+                new Color(0.08f, 0.08f, 0.14f, 1f));
+            _detailPanel = new PlaytestDetailPanel();
+            _detailPanel.Build(detailRegion.transform);
 
             _logPanel = new PlaytestLogPanel();
             _logPanel.Build(rightPanel.transform);

@@ -12,9 +12,9 @@ namespace MistikKiraathane.UI
 
         internal void Build(Transform parent)
         {
-            // Log occupies bottom 60% of the right panel
+            // Log occupies bottom 35% of the right panel
             var logSection = PlaytestUIHelpers.CreateRegion("LogSection", parent,
-                new Vector2(0f, 0f), new Vector2(1f, 0.6f),
+                new Vector2(0f, 0f), new Vector2(1f, 0.35f),
                 new Vector2(2f, 2f), new Vector2(-2f, 0f),
                 new Color(0f, 0f, 0f, 0f));
 

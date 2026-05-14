@@ -1,5 +1,26 @@
 # Mistik Kiraathane
 
+## v0.4.1.2 — Detail Card / Inspector UI Patch
+Date: 2026-05-15
+Status: Current milestone — UI PATCH.
+
+Adds a shared detail card to the right panel. Clicking [?] on any market buff, GP offer, or owned GP shows its full description, stats, and risk info. Selecting a die, face, or inventory buff also populates the detail panel automatically.
+
+Includes:
+- PlaytestDetailPanel.cs (new): scrollable detail card; priority-ordered display logic
+- Right panel split into 3 sections: Controls (65..100%), Detail (35..65%), Log (0..35%)
+- [?] inspect buttons on market buff rows, GP offer rows, GP owned slot rows
+- Market rows: simplified to 2 lines (removed shortEffect from row)
+- Inventory rows: simplified to 1 line (removed shortEffect from row)
+- GP offer rows: description removed from row (now in detail panel)
+- Inspect state cleared on new run
+- qa_checklist.md: v0.4.1.2 inspection test section added
+- roadmap.md: v0.4.1.1 and v0.4.1.2 entries added
+
+No gameplay code changed. No balance changed.
+
+---
+
 ## v0.4.1.1 — Market Reroll Nerf
 Date: 2026-05-15
 Status: Current milestone — BALANCE PATCH.

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using MistikKiraathane.Buffs;
 using MistikKiraathane.Core;
 
 namespace MistikKiraathane.UI
@@ -9,11 +10,13 @@ namespace MistikKiraathane.UI
         private Transform _marketContent;
         private GameManager _gm;
         private Action _onRefresh;
+        private Action<BuffData> _onInspect;
 
-        internal void Build(Transform parent, GameManager gm, Action onRefresh)
+        internal void Build(Transform parent, GameManager gm, Action onRefresh, Action<BuffData> onInspect)
         {
             _gm        = gm;
             _onRefresh = onRefresh;
+            _onInspect = onInspect;
 
             PlaytestUIHelpers.CreateText("MarketTitle", parent,
                 "■ MARKET", PlaytestUIStyles.FontTitle, Color.yellow)
@@ -41,21 +44,22 @@ namespace MistikKiraathane.UI
                 if (slot.buffData == null) continue;
                 int   ci    = i;
                 Color rowBg = slot.isSold ? new Color(0.1f, 0.1f, 0.1f) : new Color(0.12f, 0.12f, 0.18f);
-                var   row   = PlaytestUIHelpers.MakeHRow(_marketContent, rowBg, PlaytestUIStyles.RowMarket);
+                var   row   = PlaytestUIHelpers.MakeHRow(_marketContent, rowBg, 80f);
 
-                string compactTags = BuffDisplayHelper.GetCompactTags(slot.buffData);
-                string shortEffect = string.IsNullOrEmpty(slot.buffData.description)
-                    ? "Aciklama yok." : BuffDisplayHelper.GetShortEffect(slot.buffData);
-                string line2 = $"{slot.slotPrice}g  Cap:{slot.buffData.capacityCost}";
-                string restriction = BuffDisplayHelper.GetRestrictionLabel(slot.buffData);
+                string compactTags  = BuffDisplayHelper.GetCompactTags(slot.buffData);
+                string line2        = $"{slot.slotPrice}g  Cap:{slot.buffData.capacityCost}";
+                string restriction  = BuffDisplayHelper.GetRestrictionLabel(slot.buffData);
                 if (!string.IsNullOrEmpty(restriction)) line2 += $"  [{restriction}]";
-                string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}  {compactTags}\n" +
-                             $"{line2}\n" +
-                             shortEffect;
+                string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}  {compactTags}\n{line2}";
                 PlaytestUIHelpers.AddIconCell(row.transform,
                     PlaytestIconProvider.GetBuffIcon(slot.buffData), 28f);
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(slot.buffData.rarity), -1f);
+
+                var inspBuff = slot.buffData;
+                PlaytestUIHelpers.AddBtnCell(row.transform, "[?]", 32f,
+                    () => _onInspect?.Invoke(inspBuff),
+                    new Color(0.2f, 0.2f, 0.4f));
 
                 if (slot.isSold)
                 {

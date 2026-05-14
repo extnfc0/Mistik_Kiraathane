@@ -10,11 +10,16 @@ namespace MistikKiraathane.UI
         private Transform _content;
         private GameManager _gm;
         private Action _onRefresh;
+        private Action<GlobalPassiveData>     _onInspectOffer;
+        private Action<GlobalPassiveInstance> _onInspectOwned;
 
-        internal void Build(Transform parent, GameManager gm, Action onRefresh)
+        internal void Build(Transform parent, GameManager gm, Action onRefresh,
+            Action<GlobalPassiveData> onInspectOffer, Action<GlobalPassiveInstance> onInspectOwned)
         {
-            _gm        = gm;
-            _onRefresh = onRefresh;
+            _gm             = gm;
+            _onRefresh      = onRefresh;
+            _onInspectOffer = onInspectOffer;
+            _onInspectOwned = onInspectOwned;
 
             PlaytestUIHelpers.CreateText("GPTitle", parent,
                 "■ KÜRESEL PASİF", PlaytestUIStyles.FontTitle, new Color(0.75f, 0.55f, 1f))
@@ -57,11 +62,15 @@ namespace MistikKiraathane.UI
                     var row = PlaytestUIHelpers.MakeHRow(_content,
                         new Color(0.10f, 0.10f, 0.18f), 44f);
 
-                    string lbl = $"[{offer.rarity}] {offer.displayName}\n{offer.price}g — {offer.description}";
+                    string lbl = $"[{offer.rarity}] {offer.displayName}\n{offer.price}g";
                     PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                         PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(offer.rarity), -1f);
 
                     var capturedOffer = offer;
+                    PlaytestUIHelpers.AddBtnCell(row.transform, "[?]", 32f,
+                        () => _onInspectOffer?.Invoke(capturedOffer),
+                        new Color(0.2f, 0.2f, 0.4f));
+
                     var buyBtn = PlaytestUIHelpers.AddBtnCell(row.transform,
                         $"[AL\n{offer.price}g]", 80f,
                         () => {
@@ -94,6 +103,11 @@ namespace MistikKiraathane.UI
                     string lbl = $"[{gp.data.rarity}] {gp.data.displayName}";
                     PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                         PlaytestUIStyles.FontSmall, PlaytestUIStyles.RarityColor(gp.data.rarity), -1f);
+
+                    var capturedGP = gp;
+                    PlaytestUIHelpers.AddBtnCell(row.transform, "[?]", 32f,
+                        () => _onInspectOwned?.Invoke(capturedGP),
+                        new Color(0.2f, 0.2f, 0.4f));
 
                     int capturedIdx = i;
                     var sellBtn = PlaytestUIHelpers.AddBtnCell(row.transform,
