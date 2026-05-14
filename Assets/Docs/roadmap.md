@@ -277,6 +277,21 @@ Implemented:
 
 ---
 
+## v0.4.1.4 — Drawer Detail & Equip Flow Fix
+**Status: Done**
+
+Implemented:
+- BuffDisplayHelper: GetValidDiceLabel() and GetAttachInstruction() added.
+- PlaytestDetailPanel.ShowBuff(): Geçerli Zar + Yerleştirme lines added.
+- PlaytestDicePanel: GetCompatHint() per dice row when buff selected.
+- PlaytestUIRoot: _drawerDetailPanel (second detail panel) in right 35% of drawer body.
+- BuildDrawerRoot(): contentArea (left 65%) + drawerDetailRegion (right 35%); LOG page full-width.
+- PlaytestInventoryPanel: Durum reordered to buff-first guidance.
+
+No gameplay changes.
+
+---
+
 ## v0.4.1.3 — Playtest UI Drawer Layout
 **Status: Done**
 

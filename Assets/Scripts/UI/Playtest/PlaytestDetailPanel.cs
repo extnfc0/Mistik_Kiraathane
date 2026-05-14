@@ -90,6 +90,8 @@ namespace MistikKiraathane.UI
             sb.AppendLine($"Cap: {data.capacityCost}   Fiyat: {data.price}g");
             if (!string.IsNullOrEmpty(restriction)) sb.AppendLine($"Kısıt: {restriction}");
             if (!string.IsNullOrEmpty(risk))        sb.AppendLine($"Risk: {risk}");
+            sb.AppendLine($"Geçerli Zar: {BuffDisplayHelper.GetValidDiceLabel(data)}");
+            sb.AppendLine($"Yerleştirme: {BuffDisplayHelper.GetAttachInstruction(data)}");
             sb.AppendLine();
             sb.Append(data.description ?? "—");
             _bodyText.text  = sb.ToString();

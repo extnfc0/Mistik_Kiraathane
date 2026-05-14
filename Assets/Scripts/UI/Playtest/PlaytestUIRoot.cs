@@ -43,6 +43,7 @@ namespace MistikKiraathane.UI
         private PlaytestGlobalPassivePanel _globalPassivePanel;
         private PlaytestDiceShopPanel      _diceShopPanel;
         private PlaytestLogPanel           _fullLog;
+        private PlaytestDetailPanel        _drawerDetailPanel;
 
         // ── Initialize ────────────────────────────────────────────────────────
 
@@ -118,6 +119,9 @@ namespace MistikKiraathane.UI
             _statusPanel?.Refresh();
             _dicePanel?.Refresh(_selectedDice, _selectedFace, _selectedBuff);
             _detailPanel?.Refresh(
+                _inspectedMarketBuff, _inspectedGPOffer, _inspectedOwnedGP,
+                _selectedDice, _selectedFace, _selectedBuff);
+            _drawerDetailPanel?.Refresh(
                 _inspectedMarketBuff, _inspectedGPOffer, _inspectedOwnedGP,
                 _selectedDice, _selectedFace, _selectedBuff);
             _turnControlsPanel?.Refresh();
@@ -396,15 +400,30 @@ namespace MistikKiraathane.UI
                 new Vector2(1f, 0f), new Vector2(1f, 1f),
                 new Vector2(-60f, 4f), new Vector2(-4f, -4f));
 
-            // Content area — fills drawer below header
-            var contentArea = PlaytestUIHelpers.CreateRegion("DrawerContent", _drawerRoot.transform,
+            // Body area — fills below header
+            var bodyGo = PlaytestUIHelpers.CreateRegion("DrawerBody", _drawerRoot.transform,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
                 new Vector2(0f, 0f), new Vector2(0f, -52f),
                 new Color(0f, 0f, 0f, 0f));
 
-            // Create pages (all start inactive)
-            for (int i = 1; i < _drawerPages.Length; i++)
+            // Left 65%: drawer page content (pages 1-4)
+            var contentArea = PlaytestUIHelpers.CreateRegion("DrawerContent", bodyGo.transform,
+                new Vector2(0f, 0f), new Vector2(0.65f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Color(0f, 0f, 0f, 0f));
+
+            // Right 35%: drawer-local detail card
+            var drawerDetailRegion = PlaytestUIHelpers.CreateRegion("DrawerDetail", bodyGo.transform,
+                new Vector2(0.65f, 0f), new Vector2(1f, 1f),
+                new Vector2(2f, 2f), new Vector2(-2f, -2f),
+                new Color(0.08f, 0.08f, 0.14f, 1f));
+            _drawerDetailPanel = new PlaytestDetailPanel();
+            _drawerDetailPanel.Build(drawerDetailRegion.transform);
+
+            // Create pages 1-4 in contentArea (left 65%); Log page uses full body width
+            for (int i = 1; i < (int)DrawerPage.Log; i++)
                 BuildDrawerPage(i, "Page" + (DrawerPage)i, contentArea.transform);
+            BuildDrawerPage((int)DrawerPage.Log, "Page" + DrawerPage.Log, bodyGo.transform);
 
             // Build panels inside their pages
             _marketPanel = new PlaytestMarketPanel();

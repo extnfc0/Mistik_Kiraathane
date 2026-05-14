@@ -44,13 +44,13 @@ namespace MistikKiraathane.UI
             { PlaytestUIHelpers.AddEmptyRow(_diceContent, "Zar yok."); return; }
 
             foreach (var d in run.allDice)
-                BuildDiceRow(d, selected);
+                BuildDiceRow(d, selected, selectedFace, selectedBuff);
 
             if (selected != null)
                 BuildFaceGrid(selected, selectedFace, selectedBuff);
         }
 
-        private void BuildDiceRow(DiceInstance dice, DiceInstance selected)
+        private void BuildDiceRow(DiceInstance dice, DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)
         {
             bool sel    = dice == selected;
             Color rowBg = sel ? new Color(0.1f, 0.25f, 0.1f) : new Color(0.14f, 0.14f, 0.14f);
@@ -70,6 +70,9 @@ namespace MistikKiraathane.UI
             string info = $"{dice.diceData.displayName}\n" +
                           $"AP:{dice.diceData.apCost} | Cap:{dice.currentUsedCapacity}/{dice.diceData.capacity}\n" +
                           equippedStr;
+            string hint = GetCompatHint(dice, selectedBuff, selectedFace, sel);
+            if (!string.IsNullOrEmpty(hint))
+                info += $"\n{hint}";
             PlaytestUIHelpers.AddLblCell(row.transform, info,
                 PlaytestUIStyles.FontMicro, sel ? Color.green : Color.white, -1f);
 
@@ -147,6 +150,20 @@ namespace MistikKiraathane.UI
                 PlaytestUIHelpers.AddLblCell(row.transform, info,
                     PlaytestUIStyles.FontMicro, lblColor, -1f);
             }
+        }
+
+        private static string GetCompatHint(DiceInstance dice, BuffInstance buff, DieFaceSlot selectedFace, bool isSelectedDie)
+        {
+            if (buff == null) return "";
+            var bd = buff.buffData;
+            if (!bd.CanFitOnDice(dice.diceData.diceType))
+                return bd.d20Only ? "[D20 Gerekli]" : "[Zar Tipi Yetersiz]";
+            bool capOk = dice.currentUsedCapacity + bd.capacityCost <= dice.diceData.capacity;
+            if (!capOk) return "[Kapasite Dolu]";
+            if (!bd.isFaceAware) return "[Zar: Uygun ✓]";
+            if (!isSelectedDie || selectedFace == null) return "[Yüz Seçin]";
+            bool faceOk = IsFaceCompatible(selectedFace, bd.faceAttachRule);
+            return faceOk ? "[Yüz: Uygun ✓]" : "[Yanlış Yüz Tipi]";
         }
 
         private static bool IsFaceCompatible(DieFaceSlot face, FaceAttachRule rule)

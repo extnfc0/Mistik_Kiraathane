@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.1.4 — Drawer Detail & Equip Flow Fix
+Date: 2026-05-15
+
+### Added
+- PlaytestDetailPanel.ShowBuff() now displays two new lines: "Geçerli Zar" (valid dice types) and "Yerleştirme" (step-by-step equip instruction). Powered by new BuffDisplayHelper helpers.
+- BuffDisplayHelper.GetValidDiceLabel(): returns "Any Die", "D8+", "D12+", or "D20 Only" based on BuffData.minDiceType and d20Only.
+- BuffDisplayHelper.GetAttachInstruction(): returns a Turkish step-by-step equip instruction tailored to isFaceAware and faceAttachRule.
+- PlaytestDicePanel: dice rows now display a compat hint when a buff is selected (e.g. "[Zar: Uygun ✓]", "[D20 Gerekli]", "[Kapasite Dolu]", "[Yüz Seçin]", "[Yüz: Uygun ✓]", "[Yanlış Yüz Tipi]"). Powered by new GetCompatHint() static method using BuffData.CanFitOnDice().
+- PlaytestUIRoot: second PlaytestDetailPanel instance (_drawerDetailPanel) built in the right 35% of the drawer body. Receives same Refresh() data as the always-visible main detail panel.
+
+### Changed
+- PlaytestUIRoot.BuildDrawerRoot(): contentArea split into left 65% for drawer pages and right 35% for _drawerDetailPanel. LOG page built in full-width bodyGo so it covers the split when open.
+- PlaytestUIRoot.RefreshAll(): also refreshes _drawerDetailPanel.
+- PlaytestInventoryPanel.RefreshSelection(): Durum guidance now buff-first. When no buff is selected: "Önce bir buff seçin." When buff selected but no die: "Uygun bir zar seçin." (passive) or "Uygun bir zar ve yüz seçin." (face-aware). Removed the "Bir zar ve buff secin." case (both null now falls into buff-null branch).
+
+### Unchanged
+- All gameplay logic (combat, economy, buffs, face system, global passives, boss).
+- PlaytestDetailPanel priority order: inspectedMarketBuff > selectedBuff > inspectedOwnedGP > inspectedGPOffer > selectedFace > selectedDice > empty.
+
+---
+
 ## v0.4.1.3 — Playtest UI Drawer Layout
 Date: 2026-05-15
 

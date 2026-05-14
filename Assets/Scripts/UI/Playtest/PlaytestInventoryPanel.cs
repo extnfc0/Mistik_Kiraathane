@@ -114,17 +114,15 @@ namespace MistikKiraathane.UI
             {
                 durum = "Market fazinda degil.";
             }
-            else if (selectedBuff == null && selectedDice == null)
-            {
-                durum = "Bir zar ve buff secin.";
-            }
             else if (selectedBuff == null)
             {
-                durum = "Bir buff secin.";
+                durum = "Önce bir buff seçin.";
             }
             else if (selectedDice == null)
             {
-                durum = "Bir zar secin.";
+                durum = selectedBuff.buffData.isFaceAware
+                    ? "Uygun bir zar ve yüz seçin."
+                    : "Uygun bir zar seçin.";
             }
             else if (!selectedBuff.buffData.isFaceAware)
             {

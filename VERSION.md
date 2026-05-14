@@ -1,5 +1,24 @@
 # Mistik Kiraathane
 
+## v0.4.1.4 — Drawer Detail & Equip Flow Fix
+Date: 2026-05-15
+Status: Current milestone — UI PATCH.
+
+Fixes three usability gaps in the drawer UI: detail card was hidden behind open drawers; buff detail was missing valid dice and equip instruction; equip flow had no buff-first guidance.
+
+Includes:
+- BuffDisplayHelper.GetValidDiceLabel(): "Any Die" / "D8+" / "D12+" / "D20 Only" from BuffData.minDiceType + d20Only
+- BuffDisplayHelper.GetAttachInstruction(): Turkish step-by-step equip instruction per faceAttachRule
+- PlaytestDetailPanel.ShowBuff(): two new lines — Geçerli Zar + Yerleştirme
+- PlaytestDicePanel: compat hints on dice rows when buff selected (GetCompatHint uses CanFitOnDice, capacity, faceAttachRule)
+- PlaytestUIRoot._drawerDetailPanel: second PlaytestDetailPanel in right 35% of drawer body; refreshed alongside main detailPanel
+- BuildDrawerRoot(): body split into left 65% contentArea + right 35% drawerDetailRegion; LOG page full-width in bodyGo
+- PlaytestInventoryPanel Durum: buff-first guidance ("Önce bir buff seçin." when nothing selected)
+
+No gameplay logic changed.
+
+---
+
 ## v0.4.1.3 — Playtest UI Drawer Layout
 Date: 2026-05-15
 Status: Current milestone — UI LAYOUT.

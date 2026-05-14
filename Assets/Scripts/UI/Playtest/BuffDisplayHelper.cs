@@ -1,4 +1,5 @@
 using MistikKiraathane.Buffs;
+using MistikKiraathane.Dice;
 
 namespace MistikKiraathane.UI
 {
@@ -112,6 +113,35 @@ namespace MistikKiraathane.UI
         {
             if (data == null) return "";
             return data.d20Only ? "D20 Only" : "";
+        }
+
+        internal static string GetValidDiceLabel(BuffData data)
+        {
+            if (data == null) return "";
+            if (data.d20Only) return "D20 Only";
+            switch (data.minDiceType)
+            {
+                case DiceType.D8:  return "D8+";
+                case DiceType.D12: return "D12+";
+                case DiceType.D20: return "D20 Only";
+                default:           return "Any Die";
+            }
+        }
+
+        internal static string GetAttachInstruction(BuffData data)
+        {
+            if (data == null) return "";
+            if (!data.isFaceAware) return "Bir zar seçin, ardından ZAR'A TAK kullanın.";
+            switch (data.faceAttachRule)
+            {
+                case FaceAttachRule.AnyFace:     return "Bir zar ve boş yüz seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.OddFaceOnly: return "Bir zar ve Tek sayı yüzü seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.EvenFaceOnly:return "Bir zar ve Çift sayı yüzü seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.MaxFaceOnly: return "Bir zar ve Maks yüzü seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.LowFaceOnly: return "Bir zar ve Düşük yüzü seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.HighFaceOnly:return "Bir zar ve Yüksek yüzü seçin, ardından YUZE TAK kullanın.";
+                default:                         return "Bir zar ve uygun yüz seçin, ardından YUZE TAK kullanın.";
+            }
         }
 
         internal static string GetCompactTags(BuffData data)
