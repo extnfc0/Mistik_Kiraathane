@@ -58,15 +58,17 @@ namespace MistikKiraathane.Core
                 // --- COMMON (4 buffs) ---
                 BuffData.Create(
                     "TelveBuyusu", "Telve Büyüsü",
-                    "Bu zar atışına +2 ekler.",
+                    "Bu zar atısına +2 ekler. Yüze takılırsa yalnızca o yüz atılınca tetiklenir.",
                     3, 15, BuffRarity.Common, DiceType.D6, false,
-                    BuffTiming.PostRollAdditive, "TelveBuyusu"
+                    BuffTiming.PostRollAdditive, "TelveBuyusu",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.AnyFace
                 ),
                 BuffData.Create(
-                    "CayBardagiKirigi", "Çay Bardağı Kırığı",
-                    "Ham atış tek sayıysa +3 ekstra hasar. Çift sayıda etkisiz.",
+                    "CayBardagiKirigi", "Çay Bardagı Kirigi",
+                    "Tek sayı yüzüne takılır. O yüz atılınca +3.",
                     3, 15, BuffRarity.Common, DiceType.D6, false,
-                    BuffTiming.PostRollAdditive, "CayBardagiKirigi"
+                    BuffTiming.PostRollAdditive, "CayBardagiKirigi",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.OddFaceOnly
                 ),
                 BuffData.Create(
                     "TavlaPionu", "Tavla Pionu",
@@ -128,9 +130,10 @@ namespace MistikKiraathane.Core
                 ),
                 BuffData.Create(
                     "PeygamberDevesi", "Peygamber Devesi",
-                    "Kritik atış (maks değer) = tüm zarlar 0 AP ile yeniden atılır.",
+                    "Maks yüzüne takılır. O yüz atılınca tüm zarlar 0 AP ile echo atar.",
                     15, 50, BuffRarity.Legendary, DiceType.D12, false,
-                    BuffTiming.CriticalTrigger, "PeygamberDevesi"
+                    BuffTiming.CriticalTrigger, "PeygamberDevesi",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.MaxFaceOnly
                 ),
                 BuffData.Create(
                     "YildizFali", "Yıldız Falı",
@@ -154,9 +157,10 @@ namespace MistikKiraathane.Core
                 // --- v0.2.2 EXPANSION: COMMON (4 new buffs) ---
                 BuffData.Create(
                     "IskambilAs", "Iskambil As",
-                    "Herkes once bir as gelmesini diler. Bazen gelir. — Maksimum deger alinirsa +5.",
+                    "Maks yüzüne takılır. O yüz atılınca +5.",
                     3, 16, BuffRarity.Common, DiceType.D6, false,
-                    BuffTiming.PostRollAdditive, "IskambilAs"
+                    BuffTiming.PostRollAdditive, "IskambilAs",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.MaxFaceOnly
                 ),
                 BuffData.Create(
                     "CayTabagi", "Cay Tabagi",
@@ -172,9 +176,10 @@ namespace MistikKiraathane.Core
                 ),
                 BuffData.Create(
                     "KibritKutusu", "Kibrit Kutusu",
-                    "Bir tutsturur, sonra biter. — Bu zara +6. Tur basarisiz olursa -5 altin.",
+                    "Herhangi bir yüze takılır. O yüz atılınca +6. Tur basarisiz olursa -5 altin.",
                     3, 14, BuffRarity.Common, DiceType.D6, false,
-                    BuffTiming.PostRollAdditive, "KibritKutusu"
+                    BuffTiming.PostRollAdditive, "KibritKutusu",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.AnyFace
                 ),
 
                 // --- v0.2.2 EXPANSION: UNCOMMON (3 new buffs) ---
@@ -192,9 +197,10 @@ namespace MistikKiraathane.Core
                 ),
                 BuffData.Create(
                     "AynaKirigi", "Ayna Kirigi",
-                    "Kirik bir ayna. — Cift sayi: sonraki zar +5. Tek sayi: sonraki zar -1.",
+                    "Herhangi bir yüze takılır. Çift yüz atılınca sonraki zar +5. Tek yüz atılınca sonraki zar -1.",
                     7, 25, BuffRarity.Uncommon, DiceType.D6, false,
-                    BuffTiming.PostRollAdditive, "AynaKirigi"
+                    BuffTiming.PostRollAdditive, "AynaKirigi",
+                    isFaceAware: true, faceAttachRule: FaceAttachRule.AnyFace
                 ),
 
                 // --- v0.2.2 EXPANSION: RARE (2 new buffs) ---

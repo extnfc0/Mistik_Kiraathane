@@ -6,7 +6,8 @@ namespace MistikKiraathane.Dice
 {
     /// <summary>
     /// Runtime instance of a die. Each die the player owns is a DiceInstance.
-    /// Contains equipped buffs, capacity tracking, and per-turn state.
+    /// Contains equipped buffs, face slots, capacity tracking, and per-turn state.
+    /// Face slots are generated automatically from die max value on construction.
     /// </summary>
     [Serializable]
     public class DiceInstance
@@ -14,12 +15,12 @@ namespace MistikKiraathane.Dice
         public string uniqueId;
         public DiceData diceData;
         public List<BuffInstance> equippedBuffs = new List<BuffInstance>();
+        public List<DieFaceSlot> faces = new List<DieFaceSlot>();
         public int currentUsedCapacity;
         public bool isLockedThisTurn;
         public bool hasBeenRolledThisTurn;
-        public int rollOrderThisTurn = -1; // -1 = not rolled this turn
+        public int rollOrderThisTurn = -1;
 
-        // The final damage this die produced this turn
         public int lastRollFinalDamage;
         public int lastRollFinalBaseValue;
 
@@ -31,40 +32,69 @@ namespace MistikKiraathane.Dice
             currentUsedCapacity = 0;
             isLockedThisTurn = false;
             hasBeenRolledThisTurn = false;
+            GenerateFaces();
+        }
+
+        public int RemainingCapacity => diceData.capacity - currentUsedCapacity;
+
+        // ── Face slot management ──────────────────────────────────────────
+
+        private void GenerateFaces()
+        {
+            faces = new List<DieFaceSlot>();
+            int max = diceData.maxValue;
+            for (int v = 1; v <= max; v++)
+                faces.Add(new DieFaceSlot(v, max));
         }
 
         /// <summary>
-        /// Remaining capacity on this die.
+        /// Defensive: ensures face slots exist (handles dice created before v0.3.1).
         /// </summary>
-        public int RemainingCapacity => diceData.capacity - currentUsedCapacity;
+        public void EnsureFacesInitialized()
+        {
+            if (faces == null || faces.Count == 0)
+                GenerateFaces();
+        }
 
         /// <summary>
-        /// Checks if a buff can be equipped on this die.
+        /// Returns the face slot for a given face value, or null if not found.
+        /// </summary>
+        public DieFaceSlot GetFace(int value)
+        {
+            if (faces == null) return null;
+            return faces.Find(f => f.faceValue == value);
+        }
+
+        // ── Buff equip / unequip ──────────────────────────────────────────
+
+        /// <summary>
+        /// Checks if a buff can be equipped on this die (die-level checks only).
         /// Returns an error message if not, null if OK.
         /// </summary>
         public string CanEquipBuff(BuffInstance buff)
         {
             if (buff == null)
-                return "Buff bulunamadı.";
+                return "Buff bulunamadi.";
 
             if (buff.isEquipped)
-                return $"{buff.buffData.displayName} zaten başka bir zara takılı.";
+                return $"{buff.buffData.displayName} zaten baska bir zara takili.";
 
             if (!buff.buffData.CanFitOnDice(diceData.diceType))
             {
                 if (buff.buffData.d20Only)
                     return $"{buff.buffData.displayName} sadece D20 zarına takılabilir.";
-                return $"{buff.buffData.displayName} en az {buff.buffData.minDiceType} zarı gerektirir.";
+                return $"{buff.buffData.displayName} en az {buff.buffData.minDiceType} zari gerektirir.";
             }
 
             if (currentUsedCapacity + buff.buffData.capacityCost > diceData.capacity)
-                return $"Bu buff bu zara sığmıyor: {currentUsedCapacity + buff.buffData.capacityCost}/{diceData.capacity} kapasite";
+                return $"Bu buff bu zara sigmıyor: {currentUsedCapacity + buff.buffData.capacityCost}/{diceData.capacity} kapasite";
 
-            return null; // OK to equip
+            return null;
         }
 
         /// <summary>
         /// Equips a buff onto this die. Returns true if successful.
+        /// Used for both die-level passive buffs and face-attached buffs.
         /// </summary>
         public bool EquipBuff(BuffInstance buff)
         {
@@ -79,7 +109,7 @@ namespace MistikKiraathane.Dice
         }
 
         /// <summary>
-        /// Removes a buff from this die. Returns the buff to inventory.
+        /// Removes a buff from this die. Returns the buff to inventory state.
         /// </summary>
         public bool RemoveBuff(BuffInstance buff)
         {
@@ -105,9 +135,7 @@ namespace MistikKiraathane.Dice
             lastRollFinalBaseValue = 0;
 
             foreach (var buff in equippedBuffs)
-            {
                 buff.isSealedThisTurn = false;
-            }
         }
     }
 }

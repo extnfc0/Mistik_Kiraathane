@@ -157,21 +157,24 @@ Completed in this milestone:
 ---
 
 ## v0.3.1 — Face System Prototype Implementation
-**Status: Planned**
+**Status: Done**
 
-Goals:
-- Add FaceTag enum
-- Add DieFaceSlot data structure
-- Add face list to DiceInstance
-- Generate face slots automatically at dice creation
-- Add attachment validation method
-- Add EquipBuffToFace method
-- Update capacity calculation for face-attached buffs
-- Update RollContext to include rolled face slot
-- Convert 6 face-aware buffs (Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi)
-- Update Playtest UI to show face grid
-- Keep passive buffs working
-- Pass all 17 acceptance criteria from face_system_design.md
+Implemented:
+- FaceTag enum (Odd, Even, Low, Mid, High, Max, Min)
+- FaceAttachRule enum (AnyFace, OddFaceOnly, EvenFaceOnly, MaxFaceOnly, LowFaceOnly, HighFaceOnly)
+- DieFaceSlot class (faceValue, tags, attachedBuff, isLocked, lockedReason; auto-generates tags)
+- DiceInstance: faces list, GenerateFaces(), EnsureFacesInitialized(), GetFace()
+- BuffData: isFaceAware, faceAttachRule fields; updated Create() factory
+- BuffInstance: attachedFaceValue field (-1 = die-level, >= 1 = face-attached)
+- RollContext: rolledFace field (set by DamageResolver after raw roll)
+- DamageResolver: sets ctx.rolledFace, logs rolled face and face buff info
+- DiceManager: CanEquipBuffToFace (8-check validation), EquipBuffToFace, RemoveBuffFromFace; face-aware Kibrit/Ayna logic
+- 6 buffs converted to face-aware: Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi
+- Passive buffs (14) remain die-level; old equip flow preserved
+- RuntimeDataInitializer: isFaceAware + faceAttachRule set for all 6 converted buffs
+- PlaytestDicePanel: face grid below selected die, face selection
+- PlaytestInventoryPanel: face equip button, remove from face button, 3-line selection display
+- PlaytestUIRoot: selectedFace state, SelectFace callback, face equip/remove callbacks
 
 ---
 

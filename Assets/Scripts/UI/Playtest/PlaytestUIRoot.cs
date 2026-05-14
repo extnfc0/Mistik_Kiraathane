@@ -11,6 +11,7 @@ namespace MistikKiraathane.UI
         private GameManager _gm;
         private DiceInstance _selectedDice;
         private BuffInstance _selectedBuff;
+        private DieFaceSlot  _selectedFace;
 
         private PlaytestStatusPanel       _statusPanel;
         private PlaytestDicePanel         _dicePanel;
@@ -51,6 +52,7 @@ namespace MistikKiraathane.UI
         {
             _selectedDice = null;
             _selectedBuff = null;
+            _selectedFace = null;
             RefreshAll();
         }
 
@@ -59,10 +61,10 @@ namespace MistikKiraathane.UI
             switch (phase)
             {
                 case GamePhase.RollPhase:
-                    EventBus.FireLogMessage("[Faz] Atış Fazına geçildi. Build kilitlendi.");
+                    EventBus.FireLogMessage("[Faz] Atis Fazina geçildi. Build kilitlendi.");
                     break;
                 case GamePhase.MarketPhase:
-                    EventBus.FireLogMessage("[Faz] Market Fazı başladı.");
+                    EventBus.FireLogMessage("[Faz] Market Fazi basladi.");
                     break;
                 case GamePhase.TurnEnd:
                     EventBus.FireLogMessage("[Faz] Tur çözümleniyor.");
@@ -79,10 +81,10 @@ namespace MistikKiraathane.UI
         public void RefreshAll()
         {
             _statusPanel?.Refresh();
-            _dicePanel?.Refresh(_selectedDice);
+            _dicePanel?.Refresh(_selectedDice, _selectedFace);
             _diceShopPanel?.Refresh();
             _marketPanel?.Refresh();
-            _inventoryPanel?.Refresh(_selectedDice, _selectedBuff);
+            _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
             _turnControlsPanel?.Refresh();
         }
 
@@ -91,6 +93,7 @@ namespace MistikKiraathane.UI
         private void SelectDie(DiceInstance d)
         {
             _selectedDice = d;
+            _selectedFace = null; // reset face when changing die
             RefreshAll();
         }
 
@@ -100,14 +103,48 @@ namespace MistikKiraathane.UI
             RefreshAll();
         }
 
+        private void SelectFace(DieFaceSlot f)
+        {
+            _selectedFace = f;
+            RefreshAll();
+        }
+
         private void OnEquipClicked()
         {
             if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
-            { EventBus.FireLogMessage("Equip sadece Market Fazında kullanılabilir."); return; }
+            { EventBus.FireLogMessage("Equip: Market Phase only."); return; }
             if (_selectedBuff == null || _selectedDice == null)
-            { EventBus.FireLogMessage("Önce bir zar ve buff seçmelisin."); return; }
+            { EventBus.FireLogMessage("Select a die and buff first."); return; }
+            if (_selectedBuff.buffData.isFaceAware)
+            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} must be attached to a face, not a die. Use the face equip button."); return; }
             var e = _gm.diceManager.EquipBuff(_selectedBuff, _selectedDice);
             if (e == null) _selectedBuff = null;
+            RefreshAll();
+        }
+
+        private void OnEquipToFaceClicked()
+        {
+            if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
+            { EventBus.FireLogMessage("Face equip: Market Phase only."); return; }
+            if (_selectedBuff == null)
+            { EventBus.FireLogMessage("Select a buff first."); return; }
+            if (!_selectedBuff.buffData.isFaceAware)
+            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} is passive. Use the die equip button instead."); return; }
+            if (_selectedDice == null || _selectedFace == null)
+            { EventBus.FireLogMessage("Select a die and a face first."); return; }
+            var e = _gm.diceManager.EquipBuffToFace(_selectedBuff, _selectedDice, _selectedFace);
+            if (e == null) { _selectedBuff = null; _selectedFace = null; }
+            RefreshAll();
+        }
+
+        private void OnRemoveFromFaceClicked()
+        {
+            if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
+            { EventBus.FireLogMessage("Face remove: Market Phase only."); return; }
+            if (_selectedDice == null || _selectedFace == null)
+            { EventBus.FireLogMessage("Select a die and face first."); return; }
+            _gm.diceManager.RemoveBuffFromFace(_selectedDice, _selectedFace);
+            _selectedFace = null;
             RefreshAll();
         }
 
@@ -115,6 +152,7 @@ namespace MistikKiraathane.UI
         {
             _selectedDice = null;
             _selectedBuff = null;
+            _selectedFace = null;
             _gm?.StartNewRun();
             RefreshAll();
         }
@@ -126,7 +164,7 @@ namespace MistikKiraathane.UI
             var rootImg = gameObject.GetComponent<Image>() ?? gameObject.AddComponent<Image>();
             rootImg.color = PlaytestUIStyles.BgRoot;
 
-            // 1) TOP STATUS BAR — 90px, full width, pinned to top
+            // 1) TOP STATUS BAR
             var topBar = PlaytestUIHelpers.CreateRegion("TopBar", transform,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -90f), new Vector2(0f, 0f),
@@ -135,19 +173,19 @@ namespace MistikKiraathane.UI
             _statusPanel = new PlaytestStatusPanel();
             _statusPanel.Build(topBar.transform, _gm);
 
-            // 2) LEFT — DICE PANEL + DICE SHOP  (0–25%, below top bar)
+            // 2) LEFT — DICE PANEL + DICE SHOP
             var leftPanel = PlaytestUIHelpers.CreateRegion("DicePanel", transform,
                 new Vector2(0f, 0f), new Vector2(0.25f, 1f),
                 new Vector2(0f, 0f), new Vector2(-2f, -92f),
                 PlaytestUIStyles.BgLeft);
 
             _dicePanel = new PlaytestDicePanel();
-            _dicePanel.Build(leftPanel.transform, _gm, SelectDie, RefreshAll);
+            _dicePanel.Build(leftPanel.transform, _gm, SelectDie, SelectFace, RefreshAll);
 
             _diceShopPanel = new PlaytestDiceShopPanel();
             _diceShopPanel.Build(leftPanel.transform, _gm, RefreshAll);
 
-            // 3) CENTER TOP — MARKET PANEL  (25–65%, top bar to 55% height)
+            // 3) CENTER TOP — MARKET PANEL
             var marketRegion = PlaytestUIHelpers.CreateRegion("MarketPanel", transform,
                 new Vector2(0.25f, 0.45f), new Vector2(0.65f, 1f),
                 new Vector2(2f, 0f), new Vector2(-2f, -92f),
@@ -156,16 +194,17 @@ namespace MistikKiraathane.UI
             _marketPanel = new PlaytestMarketPanel();
             _marketPanel.Build(marketRegion.transform, _gm, RefreshAll);
 
-            // 4) CENTER BOTTOM — INVENTORY PANEL  (25–65%, 0 to 45%)
+            // 4) CENTER BOTTOM — INVENTORY PANEL
             var invRegion = PlaytestUIHelpers.CreateRegion("InvPanel", transform,
                 new Vector2(0.25f, 0f), new Vector2(0.65f, 0.45f),
                 new Vector2(2f, 2f), new Vector2(-2f, -2f),
                 PlaytestUIStyles.BgInventory);
 
             _inventoryPanel = new PlaytestInventoryPanel();
-            _inventoryPanel.Build(invRegion.transform, _gm, SelectBuff, OnEquipClicked);
+            _inventoryPanel.Build(invRegion.transform, _gm, SelectBuff,
+                OnEquipClicked, OnEquipToFaceClicked, OnRemoveFromFaceClicked);
 
-            // 5) RIGHT — CONTROLS + LOG  (65–100%, below top bar)
+            // 5) RIGHT — CONTROLS + LOG
             var rightPanel = PlaytestUIHelpers.CreateRegion("RightPanel", transform,
                 new Vector2(0.65f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(0f, -92f),

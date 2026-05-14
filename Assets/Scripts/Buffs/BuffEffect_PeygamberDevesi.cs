@@ -5,11 +5,10 @@ using MistikKiraathane.Core;
 namespace MistikKiraathane.Buffs
 {
     /// <summary>
-    /// Buff #12: Peygamber Devesi
-    /// If the roll is critical (equals die's effective max value), all dice
-    /// on the board are triggered again for 0 AP (echo roll).
-    /// Echo chains are limited to 1 per turn (no infinite loops).
-    /// Critical max value is the max after Rakı Cesareti.
+    /// Peygamber Devesi — Critical (max) roll triggers echo chain for 0 AP.
+    /// Face-aware: must be attached to Max face. Echo triggers only when Max face rolls.
+    /// Die-level (legacy): triggers when rawRoll equals effectiveMax.
+    /// Echo chains are limited to 1 per turn.
     /// Timing: CriticalTrigger
     /// </summary>
     public class BuffEffect_PeygamberDevesi : BuffEffect
@@ -17,34 +16,43 @@ namespace MistikKiraathane.Buffs
         public override bool OnCriticalTrigger(DiceInstance dice, int finalValue, int effectiveMax,
             RollContext ctx, TurnState turnState, DamageLogEntry log)
         {
-            // Check for critical: roll equals effective max
-            if (finalValue < effectiveMax)
+            // Face-aware: only trigger when attached max face is rolled
+            if (Instance.attachedFaceValue != -1)
             {
-                log.AddStep(new DamageStep(
-                    "Peygamber Devesi", finalValue, finalValue,
-                    "Kritik değil", $"Değer ({finalValue}) ≠ maks ({effectiveMax}) — echo tetiklenmedi."
-                ));
-                return false;
+                if (Instance.attachedFaceValue != finalValue)
+                {
+                    log.AddStep(new DamageStep(
+                        "Peygamber Devesi", finalValue, finalValue,
+                        "Face miss", $"Max face [{Instance.attachedFaceValue}] not rolled (rolled {finalValue}) — echo not triggered."));
+                    return false;
+                }
+            }
+            else
+            {
+                // Die-level legacy: must equal effective max
+                if (finalValue < effectiveMax)
+                {
+                    log.AddStep(new DamageStep(
+                        "Peygamber Devesi", finalValue, finalValue,
+                        "Not critical", $"Value ({finalValue}) != max ({effectiveMax}) — echo not triggered."));
+                    return false;
+                }
             }
 
-            // Check if echo has already been used this turn
             if (turnState.echoChainUsedThisTurn)
             {
                 log.AddStep(new DamageStep(
                     "Peygamber Devesi", finalValue, finalValue,
-                    "Echo zaten kullanıldı", "Bu tur zaten bir echo zinciri tetiklendi — sonsuz döngü engellendi."
-                ));
+                    "Echo already used", "Echo chain already triggered this turn — blocked."));
                 return false;
             }
 
-            // Trigger echo chain
             turnState.echoChainUsedThisTurn = true;
             log.AddStep(new DamageStep(
                 "Peygamber Devesi", finalValue, finalValue,
-                "KRİTİK! Echo tetiklendi!", $"Değer ({finalValue}) = maks ({effectiveMax}) — tüm zarlar yeniden atılacak (0 AP)."
-            ));
+                "CRITICAL! Echo triggered!", $"Value ({finalValue}) = max ({effectiveMax}) — all dice echo at 0 AP."));
 
-            EventBus.FireLogMessage($"⚡ KRİTİK! {dice.diceData.displayName} maksimum attı ({effectiveMax})! Tüm zarlar echo atışı yapacak!");
+            EventBus.FireLogMessage($"CRITICAL! {dice.diceData.displayName} max rolled ({effectiveMax})! All dice will echo!");
             return true;
         }
     }

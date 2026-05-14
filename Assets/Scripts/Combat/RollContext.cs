@@ -10,6 +10,7 @@ namespace MistikKiraathane.Combat
     /// <summary>
     /// Input context for a single die roll through the DamageResolver.
     /// Contains everything the resolver needs to calculate damage.
+    /// rolledFace is set by DamageResolver after the raw roll is determined.
     /// </summary>
     [Serializable]
     public class RollContext
@@ -26,17 +27,23 @@ namespace MistikKiraathane.Combat
         public int randomSeed;
         public List<DiceRollResult> previousRollsThisTurn;
         public int rolledDiceCountBeforeThisRoll;
-        public List<DiceInstance> allDice; // for neighbor calculation
-        public int playerHealth; // for Cay Tabagi health check
-        public int effectiveMax; // updated by DamageResolver after PreRoll step
+        public List<DiceInstance> allDice;
+        public int playerHealth;
+        public int effectiveMax;
+
+        /// <summary>
+        /// Set by DamageResolver after raw roll. Identifies which face was rolled.
+        /// Null if face slots are not yet initialized on the die.
+        /// </summary>
+        public DieFaceSlot rolledFace;
 
         public RollContext()
         {
-            equippedBuffs = new List<BuffInstance>();
-            sealedBuffIds = new List<string>();
-            pendingModifiers = new List<PendingModifier>();
-            previousRollsThisTurn = new List<DiceRollResult>();
-            allDice = new List<DiceInstance>();
+            equippedBuffs            = new List<BuffInstance>();
+            sealedBuffIds            = new List<string>();
+            pendingModifiers         = new List<PendingModifier>();
+            previousRollsThisTurn    = new List<DiceRollResult>();
+            allDice                  = new List<DiceInstance>();
         }
     }
 }

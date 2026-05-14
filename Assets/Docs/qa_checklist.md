@@ -414,4 +414,92 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+## v0.3.1 — Face System Test Matrix
+
+> Run after implementing v0.3.1. All rows must pass before tagging.
+
+### Face Data
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| F1 | New D6 die created | Has exactly 6 face slots. faceValue 1-6. | |
+| F2 | New D8 die created | Has exactly 8 face slots. faceValue 1-8. | |
+| F3 | New D12 die created | Has exactly 12 face slots. faceValue 1-12. | |
+| F4 | New D20 die created | Has exactly 20 face slots. faceValue 1-20. | |
+| F5 | D6 face 1 tags | Has Min, Odd, Low. | |
+| F6 | D6 face 6 tags | Has Max, Even, High. | |
+| F7 | D6 face 3 tags | Has Odd, Mid. | |
+| F8 | D20 face 7 tags | Has Odd, Low. | |
+| F9 | D20 face 14 tags | Has Even, High. | |
+| F10 | D20 face 20 tags | Has Max, Even, High. | |
+
+### UI: Face Grid
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| U1 | Select a die in Market Phase | Face grid appears below dice rows in left panel. | |
+| U2 | Face grid shows correct count | D6 shows 6 face rows. D20 shows 20 face rows. | |
+| U3 | Face row content | Shows face value, tags, and BOSH or buff name. | |
+| U4 | Select a face | Clicking [F] row highlights it. Selected face shows in inventory panel. | |
+| U5 | Deselect die | Selecting a different die resets selected face. | |
+| U6 | Inventory panel selection line | Shows Zar / Yuz / Buff correctly. | |
+
+### Equip: Face-Aware Buffs
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| E1 | Buy Telve Buyusu, select die, select any face, click FACE EQUIP | Buff appears on face row. Face shows buff name. | |
+| E2 | Buy Cay Bardagi Kirigi, try to equip to Even face | Blocked. Log says "requires an Odd face." | |
+| E3 | Buy Cay Bardagi Kirigi, equip to Odd face | Succeeds. Face shows buff. | |
+| E4 | Buy Iskambil As, try to equip to non-Max face | Blocked. Log says "requires the Max face." | |
+| E5 | Buy Iskambil As, equip to Max face | Succeeds. | |
+| E6 | Try to equip a second buff to already-occupied face | Blocked. Log says "already occupied." | |
+| E7 | Try to equip face-aware buff via die-level equip button | Blocked. Log says "must be attached to a face." | |
+| E8 | Try to equip passive buff via face equip button | Blocked. Log says "is passive." | |
+| E9 | Equip two face-aware buffs to different faces of same die | Both succeed. Capacity updates correctly. | |
+| E10 | Remove from selected face | Buff returns to inventory. Face shows BOSH. | |
+
+### Roll: Face Trigger
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| R1 | Telve Buyusu on face 3, roll and get 3 | Log shows "Face buff: Telve Buyusu". +2 applied. | |
+| R2 | Telve Buyusu on face 3, roll and get 5 | Log shows "Face empty." or "Face [3] not rolled". No +2. | |
+| R3 | Cay Bardagi Kirigi on face 1, roll 1 | +3 applied. | |
+| R4 | Cay Bardagi Kirigi on face 1, roll a different value | No +3. | |
+| R5 | Iskambil As on Max face, roll max | +5 applied. | |
+| R6 | Iskambil As on Max face, roll non-max | No +5. | |
+| R7 | Kibrit Kutusu on face 4, roll 4 | +6 applied. kibritKutusuUsedThisTurn set. | |
+| R8 | Kibrit Kutusu on face 4, roll non-4, fail turn | No gold penalty (buff did not fire). | |
+| R9 | Kibrit Kutusu on face 4, roll 4, fail turn | -5 gold penalty applied at turn end. | |
+| R10 | Ayna Kirigi on Even face, roll that face | Next die +5 pending. | |
+| R11 | Ayna Kirigi on Odd face, roll that face | Next die -1 pending. | |
+| R12 | Ayna Kirigi on Even face, roll different face | No modifier generated. | |
+| R13 | Peygamber Devesi on Max face, roll max | Echo chain triggers. | |
+| R14 | Peygamber Devesi on Max face, roll non-max | No echo. | |
+| R15 | Roll log entry | "ZAR rolled face [N]. Face buff: X." or "Face empty." visible in log. | |
+
+### Passive Buff Regression
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| P1 | Buy Bozuk Para, equip to die (die-level) | Uses old passive equip button. Succeeds. | |
+| P2 | Bozuk Para equipped die-level, roll it | +1 AP refunded once per turn. | |
+| P3 | Kira Makbuzu, TenekeTabla equipped die-level | Still work as before. | |
+| P4 | Domino Sonu, Rehin Bileklik equipped | Still work as before. | |
+| P5 | DumanHalkasi, KehribarTespih equipped | Still work as before. | |
+| P6 | TavlaPionu neighbor modifier | Still generates pending modifiers. | |
+
+### General Regression
+
+| # | Test | Expected | P/F |
+|---|------|----------|-----|
+| G1 | Press Play | 0 compile errors, 0 runtime errors. | |
+| G2 | Full basic loop | Market -> equip -> roll -> end turn works. | |
+| G3 | Market still works | Buy, reroll, level up function. | |
+| G4 | Uncommon rarity | Shows in market, equips correctly. | |
+| G5 | Gold/AP/health | Not changed by face system. | |
+
+---
+
 *End of qa_checklist.md*

@@ -10,6 +10,7 @@ namespace MistikKiraathane.Dice
 {
     /// <summary>
     /// Manages all dice operations: rolling, buying, equipping/removing buffs.
+    /// Supports both die-level passive equip and face-level equip.
     /// Validates AP costs and delegates to DamageResolver for roll calculation.
     /// </summary>
     public class DiceManager : MonoBehaviour
@@ -18,10 +19,8 @@ namespace MistikKiraathane.Dice
         private TurnState _turnState;
         private DamageResolver _resolver;
 
-        // Callback for when rolling is complete (including async Falcının Küresi)
         public event Action<DiceInstance, DiceRollResult> OnRollComplete;
 
-        // For Falcının Küresi async handling
         private bool _waitingForPlayerChoice;
         private Action<bool> _pendingChoiceCallback;
 
@@ -36,14 +35,12 @@ namespace MistikKiraathane.Dice
             _turnState = turnState;
         }
 
-        /// <summary>
-        /// Check if a die can be rolled (AP check, lock check).
-        /// Returns error message or null if OK.
-        /// </summary>
+        // ── Roll ─────────────────────────────────────────────────────────────
+
         public string CanRollDice(DiceInstance dice, bool isEcho = false)
         {
-            if (dice == null) return "Zar bulunamadı.";
-            if (dice.diceData == null) return "Zar verisi bulunamadı.";
+            if (dice == null) return "Zar bulunamadi.";
+            if (dice.diceData == null) return "Zar verisi bulunamadi.";
             if (dice.isLockedThisTurn) return $"{dice.diceData.displayName} bu tur kilitli.";
 
             if (!isEcho)
@@ -55,7 +52,6 @@ namespace MistikKiraathane.Dice
                 }
 
                 int apCost = dice.diceData.apCost;
-                // Check Teneke Tabla discount (check-only, does not set flag)
                 if (_turnState != null && !_turnState.tenekeTablaUsedDiceIds.Contains(dice.uniqueId))
                 {
                     foreach (var b in dice.equippedBuffs)
@@ -68,13 +64,9 @@ namespace MistikKiraathane.Dice
                     return $"AP yetersiz. {dice.diceData.displayName} icin {apCost} AP gerekir, mevcut AP: {_runState.currentAP}";
             }
 
-            return null; // OK
+            return null;
         }
 
-        /// <summary>
-        /// Roll a die. Spends AP, resolves damage through the pipeline.
-        /// Returns the roll result, or null if the roll was blocked.
-        /// </summary>
         public void RollDice(DiceInstance dice, bool isEcho = false)
         {
             string error = CanRollDice(dice, isEcho);
@@ -84,7 +76,6 @@ namespace MistikKiraathane.Dice
                 return;
             }
 
-            // Spend AP (Teneke Tabla may reduce cost by 1 for first roll from this die)
             if (!isEcho)
             {
                 int effectiveAPCost = dice.diceData.apCost;
@@ -108,7 +99,7 @@ namespace MistikKiraathane.Dice
                 }
             }
 
-            // Convert Ayna Kirigi pending modifier to a real pending modifier for this die
+            // Apply any pending next-roll modifier from Ayna Kirigi
             if (_turnState.pendingNextRollBonus != 0)
             {
                 _turnState.pendingModifiers.Add(new PendingModifier(
@@ -121,29 +112,26 @@ namespace MistikKiraathane.Dice
                 _turnState.pendingNextRollSource = "";
             }
 
-            // Build roll context
             var ctx = new RollContext
             {
-                diceInstance = dice,
-                isEchoRoll = isEcho,
-                isFreeRoll = isEcho,
-                currentTurn = _turnState.turnNumber,
-                currentAP = _runState.currentAP,
-                playerHealth = _runState.health,
-                effectiveMax = dice.diceData.maxValue,
-                equippedBuffs = new List<BuffInstance>(dice.equippedBuffs),
-                sealedBuffIds = _runState.currentBoss != null ? _runState.currentBoss.sealedBuffIds : new List<string>(),
-                pendingModifiers = new List<PendingModifier>(_turnState.pendingModifiers),
-                bossState = _runState.currentBoss,
-                previousRollsThisTurn = new List<DiceRollResult>(_turnState.rollResults),
+                diceInstance                 = dice,
+                isEchoRoll                   = isEcho,
+                isFreeRoll                   = isEcho,
+                currentTurn                  = _turnState.turnNumber,
+                currentAP                    = _runState.currentAP,
+                playerHealth                 = _runState.health,
+                effectiveMax                 = dice.diceData.maxValue,
+                equippedBuffs                = new List<BuffInstance>(dice.equippedBuffs),
+                sealedBuffIds                = _runState.currentBoss != null ? _runState.currentBoss.sealedBuffIds : new List<string>(),
+                pendingModifiers             = new List<PendingModifier>(_turnState.pendingModifiers),
+                bossState                    = _runState.currentBoss,
+                previousRollsThisTurn        = new List<DiceRollResult>(_turnState.rollResults),
                 rolledDiceCountBeforeThisRoll = _turnState.rollCount,
-                allDice = _runState.allDice
+                allDice                      = _runState.allDice
             };
 
-            // Check for Falcının Küresi — use event-based callback
             Action<int, int, Action<bool>> playerChoiceCb = null;
             bool hasFalcininKuresi = false;
-
             foreach (var buff in dice.equippedBuffs)
             {
                 if (buff.buffData.effectClassId == "FalcininKuresi" &&
@@ -159,34 +147,30 @@ namespace MistikKiraathane.Dice
             {
                 playerChoiceCb = (rollVal, maxVal, respond) =>
                 {
-                    // Fire event for UI to handle
                     var request = new PlayerChoiceRequest
                     {
-                        diceId = dice.uniqueId,
-                        diceName = dice.diceData.displayName,
-                        rollValue = rollVal,
+                        diceId       = dice.uniqueId,
+                        diceName     = dice.diceData.displayName,
+                        rollValue    = rollVal,
                         effectiveMax = maxVal,
-                        buffName = "Falcının Küresi",
-                        callback = respond
+                        buffName     = "Falcinin Kuresi",
+                        callback     = respond
                     };
                     EventBus.FirePlayerChoiceRequested(request);
                 };
             }
 
-            // Resolve damage with async callback
-            _resolver.ResolveAsync(ctx, _turnState, (result) => 
+            _resolver.ResolveAsync(ctx, _turnState, (result) =>
             {
-                // Mark die as rolled
-                dice.hasBeenRolledThisTurn = true;
-                dice.rollOrderThisTurn = _turnState.rollCount;
-                dice.lastRollFinalDamage = result.finalDamage;
-                dice.lastRollFinalBaseValue = result.finalBaseValue;
+                dice.hasBeenRolledThisTurn   = true;
+                dice.rollOrderThisTurn       = _turnState.rollCount;
+                dice.lastRollFinalDamage     = result.finalDamage;
+                dice.lastRollFinalBaseValue  = result.finalBaseValue;
 
-                // Record roll and add damage
                 _turnState.RecordRoll(result);
                 _turnState.AddDamage(result.finalDamage);
 
-                // Bozuk Para: refund 1 AP once per turn globally
+                // Bozuk Para: AP refund once per turn
                 if (!_turnState.bozukParaTriggeredThisTurn)
                 {
                     foreach (var b in dice.equippedBuffs)
@@ -206,22 +190,38 @@ namespace MistikKiraathane.Dice
                     }
                 }
 
-                // Kibrit Kutusu: mark as used this turn for end-of-turn penalty check
+                // Kibrit Kutusu: mark used only if the buff actually fired this roll.
+                // Face-aware: fires only when attached face was rolled.
                 if (!_turnState.kibritKutusuUsedThisTurn)
                 {
                     foreach (var b in dice.equippedBuffs)
                     {
                         if (b.buffData.effectClassId == "KibritKutusu" && !b.isSealedThisTurn && !b.isSpent)
-                        { _turnState.kibritKutusuUsedThisTurn = true; break; }
+                        {
+                            bool fired = b.attachedFaceValue == -1
+                                || b.attachedFaceValue == result.chosenRawRoll;
+                            if (fired)
+                            {
+                                _turnState.kibritKutusuUsedThisTurn = true;
+                                break;
+                            }
+                        }
                     }
                 }
 
-                // Ayna Kirigi: generate pending modifier for next die based on even/odd
+                // Ayna Kirigi: generate pending modifier for next die.
+                // Face-aware: fires only when attached face was rolled.
+                // Parity is determined by attached face value (face-aware) or rolled value (die-level).
                 foreach (var b in dice.equippedBuffs)
                 {
                     if (b.buffData.effectClassId == "AynaKirigi" && !b.isSealedThisTurn && !b.isSpent)
                     {
-                        if (result.chosenRawRoll % 2 == 0)
+                        bool faceAttached = b.attachedFaceValue != -1;
+                        bool faceMatch    = !faceAttached || b.attachedFaceValue == result.chosenRawRoll;
+                        if (!faceMatch) continue;
+
+                        int parityRef = faceAttached ? b.attachedFaceValue : result.chosenRawRoll;
+                        if (parityRef % 2 == 0)
                         {
                             _turnState.pendingNextRollBonus += 5;
                             _turnState.pendingNextRollSource = "Ayna Kirigi";
@@ -240,7 +240,6 @@ namespace MistikKiraathane.Dice
                 EventBus.FireDiceRolled(dice, result);
                 OnRollComplete?.Invoke(dice, result);
 
-                // Check if echo chain was triggered
                 if (_turnState.echoChainActive)
                 {
                     _turnState.echoChainActive = false;
@@ -249,57 +248,49 @@ namespace MistikKiraathane.Dice
             }, playerChoiceCb);
         }
 
-        /// <summary>
-        /// Perform echo rolls for all dice (Peygamber Devesi trigger).
-        /// Echo rolls cost 0 AP and do not trigger additional echo chains.
-        /// </summary>
         private void PerformEchoRolls()
         {
-            EventBus.FireLogMessage("=== ECHO ZINCIRI BAŞLADI ===");
+            EventBus.FireLogMessage("=== ECHO ZINCIRI BASLADI ===");
 
             foreach (var dice in _runState.allDice)
             {
-                // Echo all dice (they get re-rolled for free)
                 var echoCTX = new RollContext
                 {
-                    diceInstance = dice,
-                    isEchoRoll = true,
-                    isFreeRoll = true,
-                    currentTurn = _turnState.turnNumber,
-                    currentAP = _runState.currentAP,
-                    equippedBuffs = new List<BuffInstance>(dice.equippedBuffs),
-                    sealedBuffIds = _runState.currentBoss != null ? _runState.currentBoss.sealedBuffIds : new List<string>(),
-                    pendingModifiers = new List<PendingModifier>(_turnState.pendingModifiers),
-                    bossState = _runState.currentBoss,
-                    previousRollsThisTurn = new List<DiceRollResult>(_turnState.rollResults),
+                    diceInstance                 = dice,
+                    isEchoRoll                   = true,
+                    isFreeRoll                   = true,
+                    currentTurn                  = _turnState.turnNumber,
+                    currentAP                    = _runState.currentAP,
+                    equippedBuffs                = new List<BuffInstance>(dice.equippedBuffs),
+                    sealedBuffIds                = _runState.currentBoss != null ? _runState.currentBoss.sealedBuffIds : new List<string>(),
+                    pendingModifiers             = new List<PendingModifier>(_turnState.pendingModifiers),
+                    bossState                    = _runState.currentBoss,
+                    previousRollsThisTurn        = new List<DiceRollResult>(_turnState.rollResults),
                     rolledDiceCountBeforeThisRoll = _turnState.rollCount,
-                    allDice = _runState.allDice
+                    allDice                      = _runState.allDice
                 };
 
-                _resolver.ResolveAsync(echoCTX, _turnState, (echoResult) => 
+                _resolver.ResolveAsync(echoCTX, _turnState, (echoResult) =>
                 {
                     dice.lastRollFinalDamage += echoResult.finalDamage;
                     _turnState.RecordRoll(echoResult);
                     _turnState.AddDamage(echoResult.finalDamage);
-
                     EventBus.FireDiceRolled(dice, echoResult);
                 });
             }
 
-            EventBus.FireLogMessage($"=== ECHO ZINCIRI BITTI. Toplam tur hasarı: {_turnState.totalDamage} ===");
+            EventBus.FireLogMessage($"=== ECHO ZINCIRI BITTI. Toplam tur hasari: {_turnState.totalDamage} ===");
         }
 
-        /// <summary>
-        /// Buy a new die. Validates gold and max dice count.
-        /// Returns error message or null if successful.
-        /// </summary>
+        // ── Buy / Sell ────────────────────────────────────────────────────────
+
         public string BuyDice(DiceData diceData)
         {
             if (_runState.allDice.Count >= GameConstants.MaxDiceCount)
-                return $"Maksimum zar sayısına ulaşıldı ({GameConstants.MaxDiceCount}).";
+                return $"Maksimum zar sayisina ulasildi ({GameConstants.MaxDiceCount}).";
 
             if (_runState.gold < diceData.purchaseCost)
-                return $"Yetersiz altın. {diceData.displayName} için {diceData.purchaseCost} Altın gerekli, mevcut: {_runState.gold}";
+                return $"Yetersiz altin. {diceData.displayName} icin {diceData.purchaseCost} Altin gerekli, mevcut: {_runState.gold}";
 
             _runState.AddGold(-diceData.purchaseCost);
             var newDice = new DiceInstance(diceData);
@@ -308,18 +299,27 @@ namespace MistikKiraathane.Dice
             Debug.Log($"[DICE DEBUG] Bought die: {diceData.displayName}");
             Debug.Log($"[DICE DEBUG] Total owned dice after purchase: {_runState.allDice.Count}");
 
-            EventBus.FireLogMessage($"{diceData.displayName} satın alındı! (-{diceData.purchaseCost} Altın)");
+            EventBus.FireLogMessage($"{diceData.displayName} satin alindi! (-{diceData.purchaseCost} Altin)");
             EventBus.FireDiceBought(newDice);
             EventBus.FireDiceListChanged();
             return null;
         }
 
+        // ── Die-level buff equip (passive buffs) ─────────────────────────────
+
         /// <summary>
-        /// Equip a buff from inventory onto a die.
-        /// Returns error message or null if successful.
+        /// Equips a passive buff onto a die at the die level.
+        /// Face-aware buffs are blocked here with an explanation.
         /// </summary>
         public string EquipBuff(BuffInstance buff, DiceInstance dice)
         {
+            if (buff != null && buff.buffData.isFaceAware)
+            {
+                string msg = $"{buff.buffData.displayName} must be attached to a face, not a die.";
+                EventBus.FireLogMessage(msg);
+                return msg;
+            }
+
             string error = dice.CanEquipBuff(buff);
             if (error != null)
             {
@@ -327,31 +327,145 @@ namespace MistikKiraathane.Dice
                 return error;
             }
 
-            // Remove from inventory
             _runState.inventory.Remove(buff);
-
-            // Equip
             dice.EquipBuff(buff);
 
-            EventBus.FireLogMessage($"{buff.buffData.displayName} → {dice.diceData.displayName} zarına takıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireLogMessage($"{buff.buffData.displayName} -> {dice.diceData.displayName} zarına takıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
             EventBus.FireBuffEquipped(buff, dice);
             return null;
         }
 
         /// <summary>
-        /// Remove a buff from a die and return it to inventory.
+        /// Removes a die-level buff and returns it to inventory.
         /// </summary>
         public string RemoveBuff(BuffInstance buff, DiceInstance dice)
         {
             if (!dice.RemoveBuff(buff))
-            {
-                return "Buff bu zardan çıkarılamadı.";
-            }
+                return "Buff bu zardan cikarilmadi.";
 
             _runState.inventory.Add(buff);
 
-            EventBus.FireLogMessage($"{buff.buffData.displayName} ← {dice.diceData.displayName} zarından çıkarıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireLogMessage($"{buff.buffData.displayName} <- {dice.diceData.displayName} zarından çıkarıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
             EventBus.FireBuffRemoved(buff, dice);
+            return null;
+        }
+
+        // ── Face-level buff equip ─────────────────────────────────────────────
+
+        /// <summary>
+        /// Validates all 8 conditions for attaching a buff to a specific face.
+        /// Returns null if valid, or an error string explaining the failure.
+        /// </summary>
+        public string CanEquipBuffToFace(BuffInstance buff, DiceInstance dice, DieFaceSlot face)
+        {
+            if (buff == null)  return "No buff selected.";
+            if (dice == null)  return "No die selected.";
+            if (face == null)  return "No face selected.";
+
+            if (!buff.buffData.isFaceAware)
+                return $"{buff.buffData.displayName} is passive and attaches to die, not face.";
+
+            // Die-level checks (capacity, die type, already-equipped)
+            string baseError = dice.CanEquipBuff(buff);
+            if (baseError != null) return baseError;
+
+            if (face.isLocked)
+                return $"Face {face.faceValue} is locked: {face.lockedReason ?? "locked face"}.";
+
+            if (face.attachedBuff != null)
+                return $"Face {face.faceValue} is already occupied by {face.attachedBuff.buffData.displayName}.";
+
+            string tagError = CheckFaceTagRequirement(buff.buffData, face);
+            if (tagError != null) return tagError;
+
+            return null;
+        }
+
+        /// <summary>
+        /// Attaches a face-aware buff from inventory onto a specific die face.
+        /// Returns null on success, error string on failure.
+        /// </summary>
+        public string EquipBuffToFace(BuffInstance buff, DiceInstance dice, DieFaceSlot face)
+        {
+            string error = CanEquipBuffToFace(buff, dice, face);
+            if (error != null)
+            {
+                EventBus.FireLogMessage($"Cannot equip to face: {error}");
+                return error;
+            }
+
+            // Remove from inventory
+            _runState.inventory.Remove(buff);
+
+            // Set face slot
+            face.attachedBuff    = buff;
+            buff.attachedFaceValue = face.faceValue;
+
+            // Register with die (handles capacity + equippedBuffs list)
+            dice.EquipBuff(buff);
+
+            EventBus.FireLogMessage($"{buff.buffData.displayName} -> {dice.diceData.displayName} face [{face.faceValue}] ({face.TagsToDisplayString()}). Cap: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireBuffEquipped(buff, dice);
+            return null;
+        }
+
+        /// <summary>
+        /// Removes the buff attached to a specific face and returns it to inventory.
+        /// Returns null on success, error string on failure.
+        /// </summary>
+        public string RemoveBuffFromFace(DiceInstance dice, DieFaceSlot face)
+        {
+            if (dice == null) return "No die selected.";
+            if (face == null) return "No face selected.";
+            if (face.attachedBuff == null) return $"Face {face.faceValue} has no buff to remove.";
+
+            var buff = face.attachedBuff;
+
+            // Clear face slot
+            face.attachedBuff    = null;
+            buff.attachedFaceValue = -1;
+
+            // Unregister from die
+            dice.RemoveBuff(buff);
+
+            // Return to inventory
+            _runState.inventory.Add(buff);
+
+            EventBus.FireLogMessage($"{buff.buffData.displayName} <- {dice.diceData.displayName} face [{face.faceValue}] removed. Cap: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireBuffRemoved(buff, dice);
+            return null;
+        }
+
+        // ── Helpers ───────────────────────────────────────────────────────────
+
+        private string CheckFaceTagRequirement(BuffData buffData, DieFaceSlot face)
+        {
+            switch (buffData.faceAttachRule)
+            {
+                case FaceAttachRule.OddFaceOnly:
+                    if (!face.HasTag(FaceTag.Odd))
+                        return $"Cannot equip: {buffData.displayName} requires an Odd face.";
+                    break;
+                case FaceAttachRule.EvenFaceOnly:
+                    if (!face.HasTag(FaceTag.Even))
+                        return $"Cannot equip: {buffData.displayName} requires an Even face.";
+                    break;
+                case FaceAttachRule.MaxFaceOnly:
+                    if (!face.HasTag(FaceTag.Max))
+                        return $"Cannot equip: {buffData.displayName} requires the Max face.";
+                    break;
+                case FaceAttachRule.LowFaceOnly:
+                    if (!face.HasTag(FaceTag.Low))
+                        return $"Cannot equip: {buffData.displayName} requires a Low face.";
+                    break;
+                case FaceAttachRule.HighFaceOnly:
+                    if (!face.HasTag(FaceTag.High))
+                        return $"Cannot equip: {buffData.displayName} requires a High face.";
+                    break;
+                case FaceAttachRule.AnyFace:
+                default:
+                    break;
+            }
             return null;
         }
     }

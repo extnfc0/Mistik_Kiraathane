@@ -1,8 +1,31 @@
 # Mistik Kiraathane
 
+## v0.3.1 — Face System Prototype Implementation
+Date: 2026-05-14
+Status: Current milestone — GAMEPLAY CODE + DOCS.
+
+Implements the face system designed in v0.3. Dice now have real face slots. Face-aware buffs attach to specific faces and trigger only when their face is rolled.
+
+Includes:
+- FaceTag enum and FaceAttachRule enum
+- DieFaceSlot class with auto-assigned tags
+- DiceInstance extended with face slots (auto-generated, defensive EnsureFacesInitialized)
+- BuffData extended with isFaceAware and faceAttachRule
+- BuffInstance extended with attachedFaceValue
+- RollContext extended with rolledFace
+- DamageResolver: face log per roll
+- DiceManager: CanEquipBuffToFace, EquipBuffToFace, RemoveBuffFromFace; face-aware Kibrit/Ayna logic
+- 6 face-aware buffs: Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi
+- 14 passive buffs unchanged
+- PlaytestDicePanel: face grid with face selection
+- PlaytestInventoryPanel: face equip/remove buttons
+- QA checklist: v0.3.1 face system test matrix added
+
+---
+
 ## v0.3 — Face System Prototype Design
 Date: 2026-05-14
-Status: Current milestone — DOCUMENTATION ONLY. No gameplay code implemented.
+Status: Superseded by v0.3.1
 
 This is a design and documentation milestone. The face system data model, equip flow, UI requirements, tag rules, buff conversion set, and acceptance criteria are defined in Assets/Docs/face_system_design.md. Implementation begins in v0.3.1.
 

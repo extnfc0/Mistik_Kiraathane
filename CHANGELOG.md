@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.3.1 — Face System Prototype Implementation
+Date: 2026-05-14
+
+### Added
+- FaceTag enum: Odd, Even, Low, Mid, High, Max, Min.
+- FaceAttachRule enum: AnyFace, OddFaceOnly, EvenFaceOnly, MaxFaceOnly, LowFaceOnly, HighFaceOnly.
+- DieFaceSlot class: faceValue, tags (auto-assigned from face value and die max), attachedBuff, isLocked, lockedReason.
+- DiceInstance: List<DieFaceSlot> faces. Generated automatically in constructor. EnsureFacesInitialized() defensive method.
+- BuffData: isFaceAware and faceAttachRule fields. Create() factory updated with optional parameters (backward compatible).
+- BuffInstance: attachedFaceValue field (-1 = die-level passive, >= 1 = face-attached).
+- RollContext: rolledFace field (DieFaceSlot). Set by DamageResolver after raw roll.
+- DiceManager: CanEquipBuffToFace (8-check validation), EquipBuffToFace, RemoveBuffFromFace methods.
+- DamageResolver: logs "ZAR rolled face [N]. Face buff: X." or "Face empty." per roll.
+- PlaytestDicePanel: face grid for selected die (face boxes, face selection, tags, buff state).
+- PlaytestInventoryPanel: face equip button, remove from face button, 3-line selection display (die / face / buff).
+- PlaytestUIRoot: _selectedFace state, SelectFace callback, OnEquipToFaceClicked, OnRemoveFromFaceClicked.
+
+### Changed
+- 6 buffs converted to face-aware: Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi.
+- Face-aware buffs trigger only when their attached face is rolled. Die-level mode (attachedFaceValue == -1) preserves old behavior.
+- Kibrit Kutusu: kibritKutusuUsedThisTurn set only when buff fires (face match check).
+- Ayna Kirigi: pending modifier generated only when attached face rolls; parity based on attached face value.
+- RuntimeDataInitializer: 6 buff Create() calls updated with isFaceAware and faceAttachRule.
+
+### Unchanged
+- 14 passive/die-level buffs: old equip flow preserved.
+- Capacity system: face-attached buffs count via existing EquipBuff/RemoveBuff path.
+- Economy values, dice prices, market logic, act system: untouched.
+- DamageResolver pipeline architecture: unchanged; only added rolledFace context and face log.
+
+---
+
 ## v0.3 — Face System Prototype Design
 Date: 2026-05-14
 

@@ -13,29 +13,25 @@ namespace MistikKiraathane.Combat
     /// All buff effects are called in strict timing order.
     /// Produces a DiceRollResult with full transparency for the combat log.
     ///
-    /// PIPELINE ORDER (corrected):
-    /// 1. Boss seal check
-    /// 2. PreRoll modifiers (Rakı Cesareti max increase)
-    /// 3. Raw roll (Random.Range using effective max)
-    /// 4. Duman Halkası advantage roll (roll twice, pick higher)
-    /// 5. Falcının Küresi choice request (via callback)
-    /// 6. Roll override/copy (Hacivat'ın Gölgesi, Yıldız Falı)
-    /// 7. Additive effects (Telve Büyüsü, Çay Bardağı Kırığı)
-    /// 8. Pending neighbor modifiers applied to this die
-    /// 9. Neighbor effects generated (Tavla Pionu, Okeyin Laneti)
-    /// 10. Multipliers (Kehribar Tespih, Mangal Közü)
-    /// 11. Critical/echo triggers (Peygamber Devesi)
+    /// PIPELINE ORDER:
+    /// 1.  Boss seal check
+    /// 2.  PreRoll modifiers (Raki Cesareti max increase)
+    /// 3.  Raw roll
+    /// 4.  Duman Halkasi advantage roll
+    /// 5.  Falcinin Kuresi choice request (async callback)
+    /// 6.  Roll override/copy (Hacivatın Golgesi, Yildiz Fali)
+    /// 7.  Additive effects — face-aware buffs check rolled face here
+    /// 8.  Pending neighbor modifiers applied to this die
+    /// 9.  Neighbor effects generated (Tavla Pionu, Okeyin Laneti)
+    /// 10. Multipliers (Kehribar Tespih, Mangal Kozu)
+    /// 11. Critical/echo triggers (Peygamber Devesi) — face-aware check here
     /// 12. Add to turn total
-    /// 13. Turn-end globals (Çift Altı Büyüsü, Cinli Nargile) — called separately at turn end
+    /// 13. Turn-end globals — called separately at turn end
     /// </summary>
     public class DamageResolver
     {
-        // Cache of buff effects keyed by BuffInstance.uniqueId
         private Dictionary<string, BuffEffect> _effectCache = new Dictionary<string, BuffEffect>();
 
-        /// <summary>
-        /// Get or create the BuffEffect for a given BuffInstance.
-        /// </summary>
         public BuffEffect GetEffect(BuffInstance buff)
         {
             if (_effectCache.TryGetValue(buff.uniqueId, out var effect))
@@ -47,9 +43,6 @@ namespace MistikKiraathane.Combat
             return effect;
         }
 
-        /// <summary>
-        /// Clear the effect cache (call on new run).
-        /// </summary>
         public void ClearCache()
         {
             _effectCache.Clear();
@@ -57,37 +50,33 @@ namespace MistikKiraathane.Combat
 
         /// <summary>
         /// Resolve a single die roll through the full pipeline.
-        /// Returns the complete DiceRollResult.
-        ///
-        /// playerChoiceCallback: If non-null, called when Falcının Küresi needs player input.
-        /// The callback receives (currentRoll, effectiveMax, Action&lt;bool&gt; respond).
-        /// If null, Falcının Küresi auto-accepts.
+        /// playerChoiceCallback: called when Falcinin Kuresi needs player input.
+        /// If null, Falcinin Kuresi auto-accepts.
         /// </summary>
         public void ResolveAsync(RollContext ctx, TurnState turnState, Action<DiceRollResult> onComplete,
             Action<int, int, Action<bool>> playerChoiceCallback = null)
         {
             var dice = ctx.diceInstance;
             var result = new DiceRollResult();
-            result.diceId = dice.uniqueId;
+            result.diceId   = dice.uniqueId;
             result.diceName = dice.diceData.displayName;
-            result.isEcho = ctx.isEchoRoll;
+            result.isEcho   = ctx.isEchoRoll;
 
             var log = new DamageLogEntry(dice.uniqueId, dice.diceData.displayName,
                 ctx.currentTurn, ctx.isEchoRoll);
 
             string echoTag = ctx.isEchoRoll ? " [ECHO]" : "";
             int apCost = ctx.isEchoRoll ? 0 : dice.diceData.apCost;
-            EventBus.FireLogMessage($"{dice.diceData.displayName}{echoTag} atılıyor. AP: {ctx.currentAP} → {ctx.currentAP - apCost}");
+            EventBus.FireLogMessage($"{dice.diceData.displayName}{echoTag} atiliyor. AP: {ctx.currentAP} -> {ctx.currentAP - apCost}");
 
-            // Separate buffs by timing, filtering sealed
-            var preRollBuffs = new List<BuffEffect>();
-            var rollModBuffs = new List<BuffEffect>();
+            var preRollBuffs     = new List<BuffEffect>();
+            var rollModBuffs     = new List<BuffEffect>();
             var rollOverrideBuffs = new List<BuffEffect>();
-            var additiveBuffs = new List<BuffEffect>();
-            var neighborBuffs = new List<BuffEffect>();
-            var multiplierBuffs = new List<BuffEffect>();
-            var criticalBuffs = new List<BuffEffect>();
-            var utilityBuffs = new List<BuffEffect>();
+            var additiveBuffs    = new List<BuffEffect>();
+            var neighborBuffs    = new List<BuffEffect>();
+            var multiplierBuffs  = new List<BuffEffect>();
+            var criticalBuffs    = new List<BuffEffect>();
+            var utilityBuffs     = new List<BuffEffect>();
 
             foreach (var buff in ctx.equippedBuffs)
             {
@@ -96,8 +85,8 @@ namespace MistikKiraathane.Combat
                 {
                     result.skippedBuffs.Add(buff.buffData.displayName);
                     log.AddStep(new DamageStep(buff.buffData.displayName, 0, 0,
-                        "MÜHÜRLÜ", $"{buff.buffData.displayName} mühürlü olduğu için çalışmadı."));
-                    EventBus.FireBuffSkipped(buff, "Mühürlü");
+                        "MUHURLU", $"{buff.buffData.displayName} muhurlu oldugu icin calismadi."));
+                    EventBus.FireBuffSkipped(buff, "Muhurlu");
                     continue;
                 }
 
@@ -112,60 +101,39 @@ namespace MistikKiraathane.Combat
 
                 switch (buff.buffData.timing)
                 {
-                    case BuffTiming.PreRoll:
-                        preRollBuffs.Add(effect);
-                        break;
-                    case BuffTiming.RollModifier:
-                        rollModBuffs.Add(effect);
-                        break;
-                    case BuffTiming.RollOverride:
-                        rollOverrideBuffs.Add(effect);
-                        break;
-                    case BuffTiming.PostRollAdditive:
-                        additiveBuffs.Add(effect);
-                        break;
-                    case BuffTiming.NeighborModifier:
-                        neighborBuffs.Add(effect);
-                        break;
-                    case BuffTiming.PostRollMultiplier:
-                        multiplierBuffs.Add(effect);
-                        break;
-                    case BuffTiming.CriticalTrigger:
-                        criticalBuffs.Add(effect);
-                        break;
-                    case BuffTiming.Utility:
-                        utilityBuffs.Add(effect);
-                        break;
-                    // Defensive, Economy, TurnEndGlobal handled separately
+                    case BuffTiming.PreRoll:          preRollBuffs.Add(effect);      break;
+                    case BuffTiming.RollModifier:     rollModBuffs.Add(effect);      break;
+                    case BuffTiming.RollOverride:     rollOverrideBuffs.Add(effect); break;
+                    case BuffTiming.PostRollAdditive: additiveBuffs.Add(effect);     break;
+                    case BuffTiming.NeighborModifier: neighborBuffs.Add(effect);     break;
+                    case BuffTiming.PostRollMultiplier: multiplierBuffs.Add(effect); break;
+                    case BuffTiming.CriticalTrigger:  criticalBuffs.Add(effect);     break;
+                    case BuffTiming.Utility:          utilityBuffs.Add(effect);      break;
                 }
 
                 result.triggeredBuffs.Add(buff.buffData.displayName);
                 EventBus.FireBuffTriggered(buff);
             }
 
-            // ====== Step 2: PreRoll modifiers (Rakı Cesareti) ======
+            // ====== Step 2: PreRoll modifiers ======
             int effectiveMax = dice.diceData.maxValue;
             foreach (var effect in preRollBuffs)
-            {
                 effectiveMax = effect.OnPreRoll(dice, effectiveMax, ctx, log);
-            }
             result.effectiveMax = effectiveMax;
-            ctx.effectiveMax = effectiveMax; // allow post-roll buff effects to read effective max
+            ctx.effectiveMax = effectiveMax;
 
             // ====== Step 3: Raw roll ======
             int rawRoll = UnityEngine.Random.Range(1, effectiveMax + 1);
             var rawRolls = new List<int> { rawRoll };
 
-            // ====== Step 4: Duman Halkası advantage roll ======
+            // ====== Step 4: Advantage roll (Duman Halkasi) ======
             int chosenRawRoll = rawRoll;
             foreach (var effect in rollModBuffs)
-            {
                 chosenRawRoll = effect.OnRollModifier(dice, rawRolls, effectiveMax, ctx, log);
-            }
-            result.rawRolls = rawRolls;
+            result.rawRolls      = rawRolls;
             result.chosenRawRoll = chosenRawRoll;
 
-            // ====== Step 5: Falcının Küresi ======
+            // ====== Step 5: Falcinin Kuresi ======
             int baseValue = chosenRawRoll;
             bool hasFalcininKuresi = false;
             BuffEffect falcininEffect = null;
@@ -182,15 +150,25 @@ namespace MistikKiraathane.Combat
 
             Action resumeResolve = () =>
             {
-                // ====== Step 6: Roll override/copy (Hacivat'ın Gölgesi, Yıldız Falı) ======
+                // Identify and log the rolled face slot
+                dice.EnsureFacesInitialized();
+                ctx.rolledFace = dice.GetFace(chosenRawRoll);
+
+                if (ctx.rolledFace != null)
+                {
+                    string faceInfo = ctx.rolledFace.attachedBuff != null
+                        ? $"Face buff: {ctx.rolledFace.attachedBuff.buffData.displayName}"
+                        : "Face empty.";
+                    EventBus.FireLogMessage($"{dice.diceData.displayName} rolled face [{chosenRawRoll}]. {faceInfo}");
+                }
+
+                // ====== Step 6: Roll override ======
                 result.baseValue = baseValue;
                 foreach (var effect in rollOverrideBuffs)
                 {
                     int overrideVal = effect.OnRollOverride(dice, baseValue, ctx, turnState, log);
-                    if (overrideVal >= 0) // -1 means no override
-                    {
+                    if (overrideVal >= 0)
                         baseValue = overrideVal;
-                    }
                 }
                 result.finalBaseValue = baseValue;
 
@@ -201,7 +179,7 @@ namespace MistikKiraathane.Combat
                 {
                     int bonus = effect.OnPostRollAdditive(dice, chosenRawRoll, currentValue, ctx, log);
                     totalAdditive += bonus;
-                    currentValue += bonus;
+                    currentValue  += bonus;
                 }
                 result.additiveBonus = totalAdditive;
 
@@ -213,20 +191,16 @@ namespace MistikKiraathane.Combat
                     pending.applied = true;
                     log.AddStep(new DamageStep(
                         pending.sourceName, currentValue - pending.bonusAmount, currentValue,
-                        $"+{pending.bonusAmount}", $"Komşu etkisi uygulandı: +{pending.bonusAmount}"
+                        $"+{pending.bonusAmount}", $"Komsu etkisi uygulandi: +{pending.bonusAmount}"
                     ));
                     totalAdditive += pending.bonusAmount;
                 }
 
-                // ====== Step 9: Generate neighbor modifiers FROM this die ======
+                // ====== Step 9: Neighbor modifiers FROM this die ======
                 int selfPenalty = 0;
                 foreach (var effect in neighborBuffs)
-                {
-                    int penalty = effect.OnNeighborModifier(dice, currentValue, ctx, turnState, log);
-                    selfPenalty += penalty; // negative = penalty
-                }
+                    selfPenalty += effect.OnNeighborModifier(dice, currentValue, ctx, turnState, log);
 
-                // Apply self penalty
                 if (selfPenalty < 0)
                 {
                     int before = currentValue;
@@ -234,13 +208,10 @@ namespace MistikKiraathane.Combat
                     result.penalty = before - currentValue;
                 }
 
-                // ====== Step 10: Multipliers (Kehribar Tespih, Mangal Közü) ======
+                // ====== Step 10: Multipliers ======
                 foreach (var effect in multiplierBuffs)
-                {
                     currentValue = effect.OnPostRollMultiplier(dice, currentValue, ctx, turnState, log);
-                }
 
-                // Ensure non-negative
                 if (currentValue < 0) currentValue = 0;
                 result.finalDamage = currentValue;
 
@@ -251,25 +222,18 @@ namespace MistikKiraathane.Combat
                 foreach (var effect in criticalBuffs)
                 {
                     if (effect.OnCriticalTrigger(dice, chosenRawRoll, effectiveMax, ctx, turnState, log))
-                    {
                         triggerEcho = true;
-                    }
                 }
 
                 // ====== Step 12: Finalize ======
                 log.finalDamage = result.finalDamage;
                 result.logSteps = log.steps;
 
-                // Log all steps
                 foreach (var line in log.GetLogLines())
-                {
                     EventBus.FireLogMessage(line);
-                }
 
                 if (triggerEcho)
-                {
                     turnState.echoChainActive = true;
-                }
 
                 onComplete?.Invoke(result);
             };
@@ -277,7 +241,6 @@ namespace MistikKiraathane.Combat
             if (hasFalcininKuresi && playerChoiceCallback != null)
             {
                 turnState.falcininKuresiUsedThisTurn = true;
-                // Pre-generate the reroll value in case player rejects
                 int rerollValue = UnityEngine.Random.Range(1, effectiveMax + 1);
 
                 playerChoiceCallback(baseValue, effectiveMax, (accepted) =>
@@ -292,33 +255,26 @@ namespace MistikKiraathane.Combat
                     }
                     resumeResolve();
                 });
-                return; // End early, wait for callback
+                return;
             }
             else if (hasFalcininKuresi && playerChoiceCallback == null)
             {
-                // No callback provided — auto-accept
                 turnState.falcininKuresiUsedThisTurn = true;
-                log.AddStep(new DamageStep("Falcının Küresi", baseValue, baseValue,
-                    "Otomatik kabul", "Oyuncu seçimi yok — değer kabul edildi."));
+                log.AddStep(new DamageStep("Falcinin Kuresi", baseValue, baseValue,
+                    "Otomatik kabul", "Oyuncu secimi yok — deger kabul edildi."));
             }
 
             resumeResolve();
-
         }
 
-
-
         /// <summary>
-        /// Apply turn-end global effects (Çift Altı Büyüsü, Cinli Nargile).
-        /// Called once at the end of the turn AFTER all dice have been rolled.
-        /// Modifies totalDamage in place and returns the new total.
+        /// Apply turn-end global effects after all dice have been rolled.
         /// </summary>
         public int ApplyTurnEndGlobals(int totalDamage, TurnState turnState, List<DiceInstance> allDice)
         {
             var log = new DamageLogEntry("TURN_END", "Tur Sonu", turnState.turnNumber, false);
             int modified = totalDamage;
 
-            // Collect all TurnEndGlobal buffs from all dice
             foreach (var dice in allDice)
             {
                 foreach (var buff in dice.equippedBuffs)
@@ -334,13 +290,10 @@ namespace MistikKiraathane.Combat
                 }
             }
 
-            // Log turn-end effects
             if (modified != totalDamage)
             {
                 foreach (var line in log.GetLogLines())
-                {
                     EventBus.FireLogMessage(line);
-                }
             }
 
             return modified;
@@ -348,7 +301,6 @@ namespace MistikKiraathane.Combat
 
         /// <summary>
         /// Check defensive buffs to see if health loss should be blocked.
-        /// Returns true if health loss is blocked.
         /// </summary>
         public bool CheckDefensiveBuffs(RunState runState)
         {
@@ -367,9 +319,6 @@ namespace MistikKiraathane.Combat
                         return true;
                 }
             }
-
-            // Also check inventory (Nazar Boncuğu doesn't need to be equipped per spec,
-            // but spec says "equipped" — we'll check equipped only)
             return false;
         }
     }

@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace MistikKiraathane.Buffs
 {
-    /// <summary>
-    /// ScriptableObject data definition for a buff.
-    /// Created at runtime by RuntimeDataInitializer, or as .asset files in the editor.
-    /// </summary>
     [CreateAssetMenu(fileName = "NewBuff", menuName = "MistikKiraathane/BuffData")]
     public class BuffData : ScriptableObject
     {
@@ -31,31 +27,36 @@ namespace MistikKiraathane.Buffs
         [Header("Stacking")]
         public bool canStack = false;
 
+        [Header("Face System")]
+        public bool isFaceAware;
+        public FaceAttachRule faceAttachRule;
+
         /// <summary>
         /// Creates a BuffData instance programmatically.
+        /// isFaceAware and faceAttachRule default to passive/AnyFace for backward compatibility.
         /// </summary>
         public static BuffData Create(string id, string displayName, string description,
             int capacityCost, int price, BuffRarity rarity, Dice.DiceType minDiceType,
-            bool d20Only, BuffTiming timing, string effectClassId)
+            bool d20Only, BuffTiming timing, string effectClassId,
+            bool isFaceAware = false, FaceAttachRule faceAttachRule = FaceAttachRule.AnyFace)
         {
             var data = CreateInstance<BuffData>();
-            data.id = id;
-            data.displayName = displayName;
-            data.description = description;
-            data.capacityCost = capacityCost;
-            data.price = price;
-            data.rarity = rarity;
-            data.minDiceType = minDiceType;
-            data.d20Only = d20Only;
-            data.timing = timing;
-            data.effectClassId = effectClassId;
-            data.name = $"BuffData_{id}";
+            data.id             = id;
+            data.displayName    = displayName;
+            data.description    = description;
+            data.capacityCost   = capacityCost;
+            data.price          = price;
+            data.rarity         = rarity;
+            data.minDiceType    = minDiceType;
+            data.d20Only        = d20Only;
+            data.timing         = timing;
+            data.effectClassId  = effectClassId;
+            data.isFaceAware    = isFaceAware;
+            data.faceAttachRule = faceAttachRule;
+            data.name           = $"BuffData_{id}";
             return data;
         }
 
-        /// <summary>
-        /// Checks if a given dice type can equip this buff.
-        /// </summary>
         public bool CanFitOnDice(Dice.DiceType diceType)
         {
             if (d20Only) return diceType == Dice.DiceType.D20;

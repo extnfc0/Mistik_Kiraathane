@@ -4,9 +4,9 @@ using MistikKiraathane.Combat;
 namespace MistikKiraathane.Buffs
 {
     /// <summary>
-    /// Buff #2: Çay Bardağı Kırığı
-    /// If the raw roll is odd, add +3 bonus damage. If even, no effect.
-    /// Uses raw roll (before any modifications) for odd/even check.
+    /// Cay Bardagi Kirigi — Odd roll: +3. Even roll: +0.
+    /// Face-aware: must be attached to an Odd face. Triggers only when that face is rolled.
+    /// Die-level (legacy): checks raw roll parity on every roll from this die.
     /// Timing: PostRollAdditive
     /// </summary>
     public class BuffEffect_CayBardagiKirigi : BuffEffect
@@ -14,23 +14,38 @@ namespace MistikKiraathane.Buffs
         public override int OnPostRollAdditive(DiceInstance dice, int rawRoll, int currentValue,
             RollContext ctx, DamageLogEntry log)
         {
-            if (rawRoll % 2 != 0) // Odd
+            if (Instance.attachedFaceValue != -1)
             {
-                int bonus = 3;
+                // Face-aware: only trigger when attached odd face is rolled
+                if (Instance.attachedFaceValue != rawRoll)
+                {
+                    log.AddStep(new DamageStep(
+                        "Cay Bardagi Kirigi", currentValue, currentValue,
+                        "+0", $"Face [{Instance.attachedFaceValue}] not rolled (rolled {rawRoll}) — no trigger."));
+                    return 0;
+                }
+
+                const int bonus = 3;
                 log.AddStep(new DamageStep(
-                    "Çay Bardağı Kırığı", currentValue, currentValue + bonus,
-                    $"+{bonus}", $"Ham atış {rawRoll} tek sayı — +3 ekstra hasar."
-                ));
+                    "Cay Bardagi Kirigi", currentValue, currentValue + bonus,
+                    $"+{bonus}", $"Attached odd face [{rawRoll}] rolled: +3."));
                 return bonus;
             }
-            else
+
+            // Die-level legacy behavior
+            if (rawRoll % 2 != 0)
             {
+                const int bonus = 3;
                 log.AddStep(new DamageStep(
-                    "Çay Bardağı Kırığı", currentValue, currentValue,
-                    "+0", $"Ham atış {rawRoll} çift sayı — etki yok."
-                ));
-                return 0;
+                    "Cay Bardagi Kirigi", currentValue, currentValue + bonus,
+                    $"+{bonus}", $"Raw roll {rawRoll} is odd: +3."));
+                return bonus;
             }
+
+            log.AddStep(new DamageStep(
+                "Cay Bardagi Kirigi", currentValue, currentValue,
+                "+0", $"Raw roll {rawRoll} is even — no effect."));
+            return 0;
         }
     }
 }
