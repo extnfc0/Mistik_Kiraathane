@@ -48,11 +48,18 @@ namespace MistikKiraathane.Buffs
             }
 
             turnState.echoChainUsedThisTurn = true;
+
+            string triggerDesc = Instance.attachedFaceValue != -1
+                ? $"Max face [{Instance.attachedFaceValue}] rolled — echo triggered. All dice echo at 0 AP."
+                : $"Value ({finalValue}) = max ({effectiveMax}) — all dice echo at 0 AP.";
             log.AddStep(new DamageStep(
                 "Peygamber Devesi", finalValue, finalValue,
-                "CRITICAL! Echo triggered!", $"Value ({finalValue}) = max ({effectiveMax}) — all dice echo at 0 AP."));
+                "CRITICAL! Echo triggered!", triggerDesc));
 
-            EventBus.FireLogMessage($"CRITICAL! {dice.diceData.displayName} max rolled ({effectiveMax})! All dice will echo!");
+            string fireMsg = Instance.attachedFaceValue != -1
+                ? $"CRITICAL! {dice.diceData.displayName} max face [{Instance.attachedFaceValue}] rolled! All dice will echo!"
+                : $"CRITICAL! {dice.diceData.displayName} max rolled ({effectiveMax})! All dice will echo!";
+            EventBus.FireLogMessage(fireMsg);
             return true;
         }
     }

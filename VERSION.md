@@ -1,8 +1,23 @@
 # Mistik Kiraathane
 
+## v0.3.1.1 — Face System Log/Docs Cleanup
+Date: 2026-05-14
+Status: Current milestone — DOCS + LOG FIX.
+
+Cleans up log and documentation issues found in v0.3.1 static verification.
+
+Includes:
+- DamageResolver: face-attached buffs that miss their face no longer populate triggeredBuffs; FireBuffTriggered deferred to confirmed-fire points
+- BuffEffect_PeygamberDevesi: echo log message branches on face-aware vs die-level mode
+- CHANGELOG.md, VERSION.md: corrected passive buff count from 14 to 19
+
+No gameplay math changed. No balance changed.
+
+---
+
 ## v0.3.1 — Face System Prototype Implementation
 Date: 2026-05-14
-Status: Current milestone — GAMEPLAY CODE + DOCS.
+Status: Superseded by v0.3.1.1.
 
 Implements the face system designed in v0.3. Dice now have real face slots. Face-aware buffs attach to specific faces and trigger only when their face is rolled.
 
@@ -16,7 +31,7 @@ Includes:
 - DamageResolver: face log per roll
 - DiceManager: CanEquipBuffToFace, EquipBuffToFace, RemoveBuffFromFace; face-aware Kibrit/Ayna logic
 - 6 face-aware buffs: Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi
-- 14 passive buffs unchanged
+- 19 passive buffs unchanged
 - PlaytestDicePanel: face grid with face selection
 - PlaytestInventoryPanel: face equip/remove buttons
 - QA checklist: v0.3.1 face system test matrix added

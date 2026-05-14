@@ -111,8 +111,11 @@ namespace MistikKiraathane.Combat
                     case BuffTiming.Utility:          utilityBuffs.Add(effect);      break;
                 }
 
-                result.triggeredBuffs.Add(buff.buffData.displayName);
-                EventBus.FireBuffTriggered(buff);
+                if (!(buff.buffData.isFaceAware && buff.attachedFaceValue != -1))
+                {
+                    result.triggeredBuffs.Add(buff.buffData.displayName);
+                    EventBus.FireBuffTriggered(buff);
+                }
             }
 
             // ====== Step 2: PreRoll modifiers ======
@@ -180,6 +183,11 @@ namespace MistikKiraathane.Combat
                     int bonus = effect.OnPostRollAdditive(dice, chosenRawRoll, currentValue, ctx, log);
                     totalAdditive += bonus;
                     currentValue  += bonus;
+                    if (effect.Instance.buffData.isFaceAware && effect.Instance.attachedFaceValue != -1 && bonus != 0)
+                    {
+                        result.triggeredBuffs.Add(effect.Instance.buffData.displayName);
+                        EventBus.FireBuffTriggered(effect.Instance);
+                    }
                 }
                 result.additiveBonus = totalAdditive;
 
@@ -221,8 +229,16 @@ namespace MistikKiraathane.Combat
 
                 foreach (var effect in criticalBuffs)
                 {
-                    if (effect.OnCriticalTrigger(dice, chosenRawRoll, effectiveMax, ctx, turnState, log))
+                    bool fired = effect.OnCriticalTrigger(dice, chosenRawRoll, effectiveMax, ctx, turnState, log);
+                    if (fired)
+                    {
                         triggerEcho = true;
+                        if (effect.Instance.buffData.isFaceAware && effect.Instance.attachedFaceValue != -1)
+                        {
+                            result.triggeredBuffs.Add(effect.Instance.buffData.displayName);
+                            EventBus.FireBuffTriggered(effect.Instance);
+                        }
+                    }
                 }
 
                 // ====== Step 12: Finalize ======

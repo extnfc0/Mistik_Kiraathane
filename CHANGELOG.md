@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.1.1 — Face System Log/Docs Cleanup
+Date: 2026-05-14
+
+### Fixed
+- CHANGELOG.md and VERSION.md: corrected passive buff count from 14 to 19 (25 total − 6 face-aware = 19 passive/die-level).
+- DamageResolver: face-attached buffs that miss their face no longer appear in `triggeredBuffs`. Passive and die-level buffs are unaffected. `EventBus.FireBuffTriggered` now fires only when a face-attached buff actually applies an effect.
+- BuffEffect_PeygamberDevesi: echo-triggered log message now branches on attachment mode. Face-aware mode: "Max face [N] rolled — echo triggered." Die-level mode: "Value (N) = max (M) — all dice echo at 0 AP." (unchanged).
+
+### No gameplay math changed.
+### No balance changed.
+
+---
+
 ## v0.3.1 — Face System Prototype Implementation
 Date: 2026-05-14
 
@@ -25,7 +38,7 @@ Date: 2026-05-14
 - RuntimeDataInitializer: 6 buff Create() calls updated with isFaceAware and faceAttachRule.
 
 ### Unchanged
-- 14 passive/die-level buffs: old equip flow preserved.
+- 19 passive/die-level buffs: old equip flow preserved.
 - Capacity system: face-attached buffs count via existing EquipBuff/RemoveBuff path.
 - Economy values, dice prices, market logic, act system: untouched.
 - DamageResolver pipeline architecture: unchanged; only added rolledFace context and face log.
