@@ -249,29 +249,29 @@ namespace MistikKiraathane.Core
                 // --- COMMON (4) ---
                 GlobalPassiveData.Create(
                     "SingleDieStarter", "Tek Zar Başlangıcı",
-                    "Bu tur yalnızca 1 zar attıysan tur sonunda +6 hasar.",
-                    BuffRarity.Common, 30, "SingleDieStarter"
+                    "Bu tur yalnızca 1 zar attıysan tur sonunda +4 hasar.",
+                    BuffRarity.Common, 38, "SingleDieStarter"
                 ),
                 GlobalPassiveData.Create(
                     "ThirdRollBonus", "Üçüncü Atış Bonusu",
                     "Bir turda 3. zarı attığında o atışa +5 hasar.",
-                    BuffRarity.Common, 30, "ThirdRollBonus"
+                    BuffRarity.Common, 35, "ThirdRollBonus"
                 ),
                 GlobalPassiveData.Create(
                     "LowFaceBoost", "Düşük Yüz Güçlendirmesi",
-                    "1 veya 2 atan her zardan +3 hasar.",
-                    BuffRarity.Common, 28, "LowFaceBoost"
+                    "1 veya 2 atan her zardan +2 hasar.",
+                    BuffRarity.Common, 35, "LowFaceBoost"
                 ),
                 GlobalPassiveData.Create(
                     "RerollCoupon", "Yeniden Atış Kuponu",
                     "Her turun ilk yeniden atışı 1 altın ucuzdur (min 1). Diger reroll indirimlerle birleşmez.",
-                    BuffRarity.Common, 32, "RerollCoupon"
+                    BuffRarity.Common, 35, "RerollCoupon"
                 ),
 
                 // --- UNCOMMON (3) ---
                 GlobalPassiveData.Create(
                     "OddPreference", "Tek Tercih",
-                    "Bu tur ilk tek sayı atışına +5 hasar.",
+                    "Bu tur ilk tek sayı atışına +4 hasar.",
                     BuffRarity.Uncommon, 45, "OddPreference"
                 ),
                 GlobalPassiveData.Create(
@@ -281,7 +281,7 @@ namespace MistikKiraathane.Core
                 ),
                 GlobalPassiveData.Create(
                     "InventoryInvestor", "Envanter Yatırımcısı",
-                    "Tur başında her 2 envanter buff'ı için +1 altın. Maks +5.",
+                    "Tur başında her 2 envanter buff'ı için +1 altın. Maks +3.",
                     BuffRarity.Uncommon, 50, "InventoryInvestor"
                 ),
 

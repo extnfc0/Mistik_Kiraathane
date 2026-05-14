@@ -87,7 +87,9 @@ namespace MistikKiraathane.Core
 
             // Generate market
             _marketManager.GenerateMarket();
-            _globalPassiveManager?.GenerateMarketOffers(_runState.marketLevel);
+            // Global Passive market unlocks on Turn 2; no offers on Turn 1
+            if (_runState.currentTurn >= 2)
+                _globalPassiveManager?.GenerateMarketOffers(_runState.marketLevel);
 
             // Enter market phase
             SetPhase(GamePhase.MarketPhase);

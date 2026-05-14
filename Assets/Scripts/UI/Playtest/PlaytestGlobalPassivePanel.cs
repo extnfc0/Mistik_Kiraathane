@@ -49,7 +49,10 @@ namespace MistikKiraathane.UI
             var offers = run.globalPassiveMarketOffers;
             if (offers == null || offers.Count == 0)
             {
-                PlaytestUIHelpers.AddEmptyRow(_content, "Pazar: teklif yok.");
+                string emptyMsg = run.currentTurn <= 1
+                    ? "Turn 2'de açılır."
+                    : "Pazar: teklif yok.";
+                PlaytestUIHelpers.AddEmptyRow(_content, emptyMsg);
             }
             else
             {

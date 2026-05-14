@@ -277,6 +277,21 @@ Implemented:
 
 ---
 
+## v0.4.2 — Global Passive Balance Tuning
+**Status: Done**
+
+Implemented:
+- SingleDieStarter: +6 → +4.
+- LowFaceBoost: +3 → +2 per roll.
+- OddPreference: +5 → +4.
+- InventoryInvestor: cap +5 → +3.
+- Common GP prices increased (LowFaceBoost 35g, SingleDieStarter 38g, ThirdRollBonus 35g, RerollCoupon 35g).
+- Global Passive market gated until Turn 2.
+- RerollCoupon behavior unchanged.
+- No non-balance code changed.
+
+---
+
 ## v0.4.1.4 — Drawer Detail & Equip Flow Fix
 **Status: Done**
 

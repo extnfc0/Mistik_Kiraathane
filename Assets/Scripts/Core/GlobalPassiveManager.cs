@@ -105,7 +105,7 @@ namespace MistikKiraathane.Core
                 if (gp.data.effectClassId != "InventoryInvestor") continue;
 
                 int unequipped = runState.inventory.Count;
-                int gpGold     = Math.Min(unequipped / 2, 5);
+                int gpGold     = Math.Min(unequipped / 2, 3);
                 if (gpGold > 0)
                 {
                     runState.AddGold(gpGold);
@@ -140,8 +140,8 @@ namespace MistikKiraathane.Core
                     case "LowFaceBoost":
                         if (rawRoll <= 2)
                         {
-                            totalBonus += 3;
-                            EventBus.FireLogMessage($"Düşük Yüz Güçlendirmesi: +3 hasar (atış {rawRoll})");
+                            totalBonus += 2;
+                            EventBus.FireLogMessage($"Düşük Yüz Güçlendirmesi: +2 hasar (atış {rawRoll})");
                         }
                         break;
 
@@ -149,8 +149,8 @@ namespace MistikKiraathane.Core
                         if (rawRoll % 2 != 0 && !turnState.oddPreferenceUsedThisTurn)
                         {
                             turnState.oddPreferenceUsedThisTurn = true;
-                            totalBonus += 5;
-                            EventBus.FireLogMessage($"Tek Tercih: +5 hasar (atış {rawRoll})");
+                            totalBonus += 4;
+                            EventBus.FireLogMessage($"Tek Tercih: +4 hasar (atış {rawRoll})");
                         }
                         break;
 
@@ -187,8 +187,8 @@ namespace MistikKiraathane.Core
                     case "SingleDieStarter":
                         if (_nonEchoRollsThisTurn == 1)
                         {
-                            totalBonus += 6;
-                            EventBus.FireLogMessage("Tek Zar Başlangıcı: +6 hasar (tek atış turu)");
+                            totalBonus += 4;
+                            EventBus.FireLogMessage("Tek Zar Başlangıcı: +4 hasar (tek atış turu)");
                         }
                         break;
 

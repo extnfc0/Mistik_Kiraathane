@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.4.2 — Global Passive Balance Tuning
+Date: 2026-05-15
+
+### Changed
+- SingleDieStarter: bonus reduced from +6 to +4. Log message updated.
+- LowFaceBoost: per-roll bonus reduced from +3 to +2. Log message and description updated.
+- OddPreference: bonus reduced from +5 to +4. Log message and description updated.
+- InventoryInvestor: gold cap reduced from +5 to +3 (formula: min(unequipped/2, 3)). Description updated.
+- Common Global Passive prices increased: LowFaceBoost 28→35g, SingleDieStarter 30→38g, ThirdRollBonus 30→35g, RerollCoupon 32→35g.
+- Global Passive market offers now gated: no GP offers are generated on Turn 1. Turn 2+ generates 2 offers as before. GP drawer shows "Turn 2'de açılır." on Turn 1 instead of "Pazar: teklif yok."
+- RerollCoupon behavior is unchanged: -1 cost, minimum 1, does not stack with Rehin Bileklik. No free rerolls.
+
+### Unchanged
+- Reroll cost formula: base + rerollCount×2 (v0.4.1.1 nerf intact).
+- Rehin Bileklik + RerollCoupon no-stack rule (single -1 discount total, min 1) intact.
+- All gameplay systems: face system, buff effects, dice, AP, target scores, gold rewards.
+- Uncommon and Rare GP prices (EvenRefund 50g, InventoryInvestor 50g, FaceCollector 75g) unchanged.
+- ThirdRollBonus effect (+5) unchanged; price only adjusted.
+
+---
+
 ## v0.4.1.4 — Drawer Detail & Equip Flow Fix
 Date: 2026-05-15
 

@@ -274,8 +274,8 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Name | Single Die Starter |
 | Rarity | Common |
 | Role | Single-die build |
-| Price | 30g |
-| Effect | If you roll exactly one die this turn, that die's final result gains +6. |
+| Price | 38g (v0.4.2 — was 30g) |
+| Effect | If you roll exactly one die this turn, that die's final result gains +4. (v0.4.2 — was +6) |
 | Trigger | OnTurnEnd (after all rolls counted) |
 | Limit | Once per turn. Does not apply if 2+ dice were rolled. |
 | Stacking | No |
@@ -293,7 +293,7 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Name | Third Roll Bonus |
 | Rarity | Common |
 | Role | Multi-dice build |
-| Price | 30g |
+| Price | 35g (v0.4.2 — was 30g) |
 | Effect | The third die rolled in a turn gains +5 to its final result. |
 | Trigger | OnAfterRoll (check if rollCount == 3 this turn) |
 | Limit | Once per turn. Fires on the third roll only. |
@@ -312,8 +312,8 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Name | Low Face Boost |
 | Rarity | Common |
 | Role | Low-face build |
-| Price | 28g |
-| Effect | Whenever a die rolls a natural 1 or 2 this turn, add +3 to that roll's result. |
+| Price | 35g (v0.4.2 — was 28g) |
+| Effect | Whenever a die rolls a natural 1 or 2 this turn, add +2 to that roll's result. (v0.4.2 — was +3) |
 | Trigger | OnAfterRoll |
 | Limit | Fires per qualifying roll. No per-turn cap. |
 | Stacking | No |
@@ -331,7 +331,7 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Name | Reroll Coupon |
 | Rarity | Common |
 | Role | Economy / market |
-| Price | 32g |
+| Price | 35g (v0.4.2 — was 32g) |
 | Effect | The first market reroll each turn costs 1 less gold. Minimum cost remains 1. Does not stack with Rehin Bileklik — only one -1 discount applies total. |
 | Trigger | OnRerollCost |
 | Limit | Once per turn (first reroll only). |
@@ -351,7 +351,7 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Rarity | Uncommon |
 | Role | Face pattern / odd-face build |
 | Price | 45g |
-| Effect | The first time a die rolls an odd value this turn, that roll gains +5. |
+| Effect | The first time a die rolls an odd value this turn, that roll gains +4. (v0.4.2 — was +5) |
 | Trigger | OnAfterRoll |
 | Limit | Once per turn. Only the first odd roll each turn benefits. |
 | Stacking | No |
@@ -389,7 +389,7 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Rarity | Uncommon |
 | Role | Economy |
 | Price | 50g |
-| Effect | At turn start, gain +1 gold for every 2 unequipped buffs in inventory. Maximum +5 gold per turn. |
+| Effect | At turn start, gain +1 gold for every 2 unequipped buffs in inventory. Maximum +3 gold per turn. (v0.4.2 — was +5) |
 | Trigger | OnTurnStart |
 | Limit | Non-stackable. |
 | Stacking | No |

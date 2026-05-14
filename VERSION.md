@@ -1,5 +1,24 @@
 # Mistik Kiraathane
 
+## v0.4.2 — Global Passive Balance Tuning
+Date: 2026-05-15
+Status: Current milestone — BALANCE PATCH.
+
+Reduces early Global Passive snowball and restores early-game tension.
+
+Includes:
+- SingleDieStarter: +6 → +4
+- LowFaceBoost: +3 → +2 (per roll)
+- OddPreference: +5 → +4
+- InventoryInvestor: max +5 → max +3
+- Common GP prices raised: LowFaceBoost 35g, SingleDieStarter 38g, ThirdRollBonus 35g, RerollCoupon 35g
+- Global Passive market gated: no offers on Turn 1; offers appear Turn 2+
+- GP drawer Turn 1 UI: "Turn 2'de açılır."
+- RerollCoupon behavior unchanged (-1 cost, min 1, no-stack with Rehin)
+- No gameplay systems changed outside this patch
+
+---
+
 ## v0.4.1.4 — Drawer Detail & Equip Flow Fix
 Date: 2026-05-15
 Status: Current milestone — UI PATCH.

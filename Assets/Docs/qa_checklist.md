@@ -331,6 +331,31 @@
 
 ---
 
+## v0.4.2 — Global Passive Balance Tuning
+
+> Added: 2026-05-15. Run after v0.4.2 patch is applied.
+
+| # | Check | Method | Expected | P/F |
+|---|-------|--------|----------|-----|
+| 1 | Turn 1 GP market locked | Start new run, open Global drawer on Turn 1 | Shows "Turn 2'de açılır." — no buy buttons for GP offers | |
+| 2 | Turn 2 GP market opens | Advance to Turn 2, open Global drawer | Shows 2 GP offers with buy buttons | |
+| 3 | SingleDieStarter bonus | Buy SingleDieStarter, roll exactly 1 die, End Turn | Log shows "+4 hasar (tek atış turu)" — NOT +6 | |
+| 4 | SingleDieStarter inactive | Buy SingleDieStarter, roll 2+ dice, End Turn | No "+4 hasar" in log | |
+| 5 | LowFaceBoost bonus | Buy LowFaceBoost, roll a 1 or 2 | Log shows "+2 hasar (atış 1/2)" — NOT +3 | |
+| 6 | LowFaceBoost per-roll | Roll two dice, both show 1 or 2 | Both trigger: two "+2 hasar" lines in log | |
+| 7 | OddPreference bonus | Buy OddPreference, first roll is odd | Log shows "+4 hasar" — NOT +5 | |
+| 8 | OddPreference once-per-turn | OddPreference active, roll odd twice | Only first odd roll gives +4; second gives nothing | |
+| 9 | InventoryInvestor cap | Buy InventoryInvestor, hold 6+ unequipped buffs | Turn start log shows "+3 altın" (cap) — NOT +5 | |
+| 10 | InventoryInvestor partial | Buy InventoryInvestor, hold 4 unequipped buffs | Turn start log shows "+2 altın" | |
+| 11 | Common GP prices | Open Global drawer Turn 2, observe offer prices | Common offers priced 35g or 38g (not 28–32g) | |
+| 12 | RerollCoupon no free reroll | Buy RerollCoupon, reroll market | Reroll costs min 1g — never 0g | |
+| 13 | Rehin + Coupon no stack | Equip RehinBileklik AND own RerollCoupon, reroll | First reroll costs 1 less total (not 2 less); min 1g | |
+| 14 | No other gameplay changed | Run full turn with face buffs, multiple dice | Face system, buff effects, target scores, gold rewards all unchanged | |
+
+**Section result:** _____ / 14 passed
+
+---
+
 ## 9. REGRESSION TEST
 
 > Run this short checklist after ANY change to the codebase, however small.  
