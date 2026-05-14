@@ -101,9 +101,9 @@ namespace MistikKiraathane.UI
             if (_bodyText == null) return;
             var sb = new System.Text.StringBuilder();
             sb.AppendLine($"<b>{die.diceData.displayName}</b>  [{die.diceData.diceType}]");
-            sb.AppendLine($"Yüzler: {die.diceData.sides}   Min: {die.diceData.minRoll}");
-            sb.AppendLine($"Kapasite: {die.currentUsedCapacity}/{die.diceData.capacity}");
-            sb.AppendLine($"Fiyat: {die.diceData.price}g");
+            sb.AppendLine($"Yüzler: {die.diceData.maxValue}   Min: {die.diceData.minValue}");
+            sb.AppendLine($"AP: {die.diceData.apCost}   Kapasite: {die.currentUsedCapacity}/{die.diceData.capacity}");
+            sb.AppendLine($"Satın Alma: {die.diceData.purchaseCost}g");
             if (die.faces != null && die.faces.Count > 0)
             {
                 sb.AppendLine();
