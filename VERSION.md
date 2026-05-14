@@ -1,5 +1,21 @@
 # Mistik Kiraathane
 
+## v0.4 — Global Passive System Design
+Date: 2026-05-15
+Status: Current milestone — DESIGN ONLY. No gameplay code added.
+
+Defines Global Passive as a second macro build layer above dice+buff.
+Global Passives occupy their own slots, have their own market, and define run strategic identity.
+No C# implementation in this milestone.
+
+Includes:
+- global_passive_design.md: full system design (14 locked rules, 13 hooks, 10 passive designs, data model, acceptance criteria, open questions)
+- 10 Global Passive designs with full spec (4 Common, 3 Uncommon, 2 Rare, 1 Legendary)
+- Recommended v0.4.1 implementation batch (8 safe, 2 delayed)
+- roadmap.md updated: v0.4 replaced, v0.4.1 Planned added, Face Expansion deferred to Later
+
+---
+
 ## v0.3.3.1 — Icon Layout Safety Patch
 Date: 2026-05-14
 Status: Current milestone — ICON LAYOUT FIX.

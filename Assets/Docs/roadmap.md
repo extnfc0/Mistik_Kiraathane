@@ -222,15 +222,46 @@ Text-only fallback preserved in all panels.
 
 ---
 
-## v0.4 — Face System Expansion
+## v0.4 — Global Passive System Design
+**Status: Design document created — implementation pending**
+
+Goals:
+- Define Global Passive as a second build layer above dice+buff.
+- Lock slot rules, market rules, rarity, pricing, and sell behavior.
+- Design first 10 Global Passives with mechanical coverage.
+- Define data model and hook types for v0.4.1 implementation.
+- No gameplay code added in this milestone.
+
+Completed:
+- Created Assets/Docs/global_passive_design.md.
+- Locked 14 design rules (slots, market, sell, rarity, duplicates, etc.).
+- Defined full hook catalog (13 hooks); scoped first implementation to 6 safe hooks.
+- Proposed rarity price bands and market weights per level.
+- Designed 10 Global Passives: 4 Common, 3 Uncommon, 2 Rare, 1 Legendary.
+- Recommended first implementation batch (8 passives) and 2 delayed.
+- Defined data model: GlobalPassiveData, GlobalPassiveInstance, GlobalPassiveManager.
+- Listed 15 v0.4.1 implementation tasks and 13 acceptance criteria.
+- Documented 8 open questions.
+
+No gameplay code changed.
+
+---
+
+## v0.4.1 — Global Passive Prototype Implementation
 **Status: Planned**
 
 Goals:
-- Extend face system to D8 / D12 / D20
-- Face tags: Odd, Even, Low, High, Max
-- Attachment types: Normal, Cursed (Lanetli), Polished (Cilali), Golden (Altin), Sticky (Yapiskan)
-- Sell and remove rules per attachment type
-- More face-aware buffs added to pool
+- Implement 3 Global Passive slots.
+- Implement Global Passive market (2 offers per MarketPhase).
+- Implement buy / sell logic.
+- Add hook calls to TurnManager, DamageResolver, MarketManager.
+- Implement first 8 safe Global Passives.
+- Add Global Passive panel to Playtest UI without crowding existing panels.
+- Update QA checklist and docs.
+
+Delayed to v0.4.2+:
+- Final Roll Gambit (AP timing risk).
+- First Face Echo (OnFaceTriggered hook not in first batch).
 
 ---
 
@@ -248,6 +279,7 @@ Goals:
 
 ## Later (No version assigned yet)
 
+- Face System Expansion: extend to D8/D12/D20; attachment types (Normal, Cursed, Polished, Golden, Sticky); sell/remove rules; more face-aware buffs (formerly planned as v0.4, deferred in favor of Global Passives)
 - Final UI replacement (replace Playtest UI with production UI)
 - Full balance pass
 - Real art and audio
@@ -258,3 +290,5 @@ Goals:
 - D20 access reward / discount system
 - Buff combo / set bonus system
 - Debt reset and carry mechanics
+- Permanent Upgrade system (cross-run meta progression)
+- Build-Level Upgrade system (level-up play patterns: single die, low face, etc.)

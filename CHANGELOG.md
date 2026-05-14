@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.4 — Global Passive System Design
+Date: 2026-05-15
+
+### Added
+- global_passive_design.md: full Global Passive system design document.
+- Defined Global Passive as a second build layer: run-level slots, no capacity cost, separate market.
+- Locked 14 design rules (slots=3, 2 market offers, sell at 50%, rarity, no-stack default, etc.).
+- Defined full hook catalog (13 types); scoped v0.4.1 safe subset to 6 hooks.
+- Proposed rarity price bands (Common 25-35g through Legendary 100g+) and market weights per level.
+- Designed 10 Global Passives: Single Die Starter, Third Roll Bonus, Low Face Boost, Reroll Coupon (Common); Odd Preference, Even Refund, Inventory Investor (Uncommon); Face Collector, Final Roll Gambit (Rare); First Face Echo (Legendary).
+- Recommended first implementation batch: 8 passives for v0.4.1; 2 delayed.
+- Defined GlobalPassiveData, GlobalPassiveInstance, GlobalPassiveManager data model (conceptual).
+- Listed 15 v0.4.1 implementation tasks and 13 acceptance criteria.
+- Documented 8 open design questions.
+
+### Changed
+- roadmap.md: v0.4 updated from Face System Expansion to Global Passive System Design. v0.4.1 Planned entry added. Face System Expansion moved to Later section.
+
+### Unchanged
+- All gameplay code.
+- All buff, dice, face, economy, and UI systems.
+
+---
+
 ## v0.3.3.1 — Icon Layout Safety Patch
 Date: 2026-05-14
 
