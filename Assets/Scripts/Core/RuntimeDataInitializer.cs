@@ -30,6 +30,7 @@ namespace MistikKiraathane.Core
             CreateBuffData();
             CreateBossData();
             CreateMarketLevelData();
+            CreateGlobalPassiveData();
 
             _gameManager.StartNewRun();
         }
@@ -236,6 +237,61 @@ namespace MistikKiraathane.Core
                 "ZabitaBaskini", "Zabıta Baskını",
                 80, 3, 1, 40, 2, 30
             );
+        }
+
+        // ================================================================
+        // GLOBAL PASSIVE DATA — v0.4.1 first batch (8 of 10; Final Roll Gambit + First Face Echo delayed)
+        // ================================================================
+        private void CreateGlobalPassiveData()
+        {
+            _gameManager.allGlobalPassiveData = new List<GlobalPassiveData>
+            {
+                // --- COMMON (4) ---
+                GlobalPassiveData.Create(
+                    "SingleDieStarter", "Tek Zar Başlangıcı",
+                    "Bu tur yalnızca 1 zar attıysan tur sonunda +6 hasar.",
+                    BuffRarity.Common, 30, "SingleDieStarter"
+                ),
+                GlobalPassiveData.Create(
+                    "ThirdRollBonus", "Üçüncü Atış Bonusu",
+                    "Bir turda 3. zarı attığında o atışa +5 hasar.",
+                    BuffRarity.Common, 30, "ThirdRollBonus"
+                ),
+                GlobalPassiveData.Create(
+                    "LowFaceBoost", "Düşük Yüz Güçlendirmesi",
+                    "1 veya 2 atan her zardan +3 hasar.",
+                    BuffRarity.Common, 28, "LowFaceBoost"
+                ),
+                GlobalPassiveData.Create(
+                    "RerollCoupon", "Yeniden Atış Kuponu",
+                    "Her turun ilk yeniden atışı bedavadır.",
+                    BuffRarity.Common, 32, "RerollCoupon"
+                ),
+
+                // --- UNCOMMON (3) ---
+                GlobalPassiveData.Create(
+                    "OddPreference", "Tek Tercih",
+                    "Bu tur ilk tek sayı atışına +5 hasar.",
+                    BuffRarity.Uncommon, 45, "OddPreference"
+                ),
+                GlobalPassiveData.Create(
+                    "EvenRefund", "Çift İade",
+                    "Bu tur ilk çift sayı atışında +1 AP iade edilir.",
+                    BuffRarity.Uncommon, 50, "EvenRefund"
+                ),
+                GlobalPassiveData.Create(
+                    "InventoryInvestor", "Envanter Yatırımcısı",
+                    "Tur başında her 2 envanter buff'ı için +1 altın. Maks +5.",
+                    BuffRarity.Uncommon, 50, "InventoryInvestor"
+                ),
+
+                // --- RARE (1 of 2; Final Roll Gambit delayed) ---
+                GlobalPassiveData.Create(
+                    "FaceCollector", "Yüz Koleksiyoncusu",
+                    "Bu tur 3+ farklı yüz buff'ı ateşlendiyse tur sonunda +15 hasar.",
+                    BuffRarity.Rare, 75, "FaceCollector"
+                ),
+            };
         }
 
         // ================================================================

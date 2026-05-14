@@ -1,8 +1,49 @@
 # Mistik Kiraathane
 
+## v0.4.1 — Global Passive Prototype Implementation
+Date: 2026-05-15
+Status: Current milestone — IMPLEMENTATION.
+
+Implements the Global Passive system designed in v0.4. Adds 8 of 10 designed passives.
+Final Roll Gambit and First Face Echo remain delayed.
+
+Includes:
+- GlobalPassiveData.cs (new): plain C# data class with Create() factory
+- GlobalPassiveInstance.cs (new): runtime instance with SellValue property
+- GlobalPassiveManager.cs (new): MonoBehaviour; market generation, buy/sell, 3 hook methods, 8 passive effects via switch
+- PlaytestGlobalPassivePanel.cs (new): GP market offers + owned slots UI
+- RunState.cs: ownedGlobalPassives, globalPassiveSlots (3), globalPassiveMarketOffers fields
+- TurnState.cs: thirdRollBonusUsedThisTurn, oddPreferenceUsedThisTurn, evenRefundUsedThisTurn, rerollCouponUsedThisTurn, faceAttachedBuffIdsTriggeredThisTurn (HashSet) fields
+- DamageResolver.cs: Steps 7 and 11 now populate faceAttachedBuffIdsTriggeredThisTurn for FaceCollector
+- TurnManager.cs: GPM ref; ApplyOnTurnStart + GenerateMarketOffers at turn start; ApplyOnTurnEnd before target check
+- MarketManager.cs: GPM ref; Reroll Coupon check in CurrentRerollCost (first reroll free when rerollCount==0)
+- DiceManager.cs: GPM ref; ApplyOnAfterRoll hook after each non-echo roll
+- GameManager.cs: globalPassiveManager field; allGlobalPassiveData field; Initialize updated
+- SceneBootstrapper.cs: GlobalPassiveManager added as component; Initialize updated
+- RuntimeDataInitializer.cs: CreateGlobalPassiveData() for all 8 passives
+- PlaytestUIRoot.cs: layout adjusted (Market 0.50..1.0, GP Panel 0.30..0.50, Inventory 0..0.30)
+- qa_checklist.md: v0.4.1 test matrix (GP1–GP5, 23 test steps)
+- roadmap.md: v0.4.1 marked Done
+
+8 Passives implemented:
+- SingleDieStarter (Common, 30g): +6 if only 1 roll in turn
+- ThirdRollBonus (Common, 30g): +5 on 3rd roll of turn
+- LowFaceBoost (Common, 28g): +3 per roll of 1 or 2
+- RerollCoupon (Common, 32g): first reroll per turn is free
+- OddPreference (Uncommon, 45g): +5 on first odd roll of turn
+- EvenRefund (Uncommon, 50g): +1 AP on first even roll of turn
+- InventoryInvestor (Uncommon, 50g): +1g per 2 inventory buffs at turn start, max +5
+- FaceCollector (Rare, 75g): +15 if 3+ distinct face-attached buffs fire this turn
+
+Delayed to v0.4.2+:
+- Final Roll Gambit (Rare, 80g): AP timing risk
+- First Face Echo (Legendary, 110g): OnFaceTriggered hook not yet in pipeline
+
+---
+
 ## v0.4 — Global Passive System Design
 Date: 2026-05-15
-Status: Current milestone — DESIGN ONLY. No gameplay code added.
+Status: Superseded by v0.4.1.
 
 Defines Global Passive as a second macro build layer above dice+buff.
 Global Passives occupy their own slots, have their own market, and define run strategic identity.

@@ -20,19 +20,22 @@ namespace MistikKiraathane.Core
         private DiceManager _diceManager;
         private MarketManager _marketManager;
         private BossManager _bossManager;
+        private GlobalPassiveManager _globalPassiveManager;
         private GamePhase _currentPhase;
 
         public TurnState CurrentTurnState => _currentTurnState;
         public GamePhase CurrentPhase => _currentPhase;
 
         public void Initialize(RunState runState, DamageResolver resolver,
-            DiceManager diceManager, MarketManager marketManager, BossManager bossManager)
+            DiceManager diceManager, MarketManager marketManager, BossManager bossManager,
+            GlobalPassiveManager globalPassiveManager)
         {
             _runState = runState;
             _resolver = resolver;
             _diceManager = diceManager;
             _marketManager = marketManager;
             _bossManager = bossManager;
+            _globalPassiveManager = globalPassiveManager;
         }
 
         /// <summary>
@@ -70,6 +73,9 @@ namespace MistikKiraathane.Core
                     if (!buff.isSealedThisTurn && !buff.isSpent)
                         _resolver.GetEffect(buff)?.OnTurnStartEconomy(_runState, _currentTurnState);
 
+            // Global passive turn-start hooks (e.g. InventoryInvestor)
+            _globalPassiveManager?.ApplyOnTurnStart(_currentTurnState, _runState);
+
             // Check boss activation
             if (_bossManager.ShouldActivateOnTurn(turn))
             {
@@ -81,6 +87,7 @@ namespace MistikKiraathane.Core
 
             // Generate market
             _marketManager.GenerateMarket();
+            _globalPassiveManager?.GenerateMarketOffers(_runState.marketLevel);
 
             // Enter market phase
             SetPhase(GamePhase.MarketPhase);
@@ -111,6 +118,17 @@ namespace MistikKiraathane.Core
             // Apply turn-end global effects (Çift Altı Büyüsü, Cinli Nargile)
             totalDamage = _resolver.ApplyTurnEndGlobals(totalDamage, _currentTurnState, _runState.allDice);
             _currentTurnState.totalDamage = totalDamage;
+
+            // Global passive turn-end hooks (SingleDieStarter, FaceCollector)
+            if (_globalPassiveManager != null)
+            {
+                int gpBonus = _globalPassiveManager.ApplyOnTurnEnd(_currentTurnState, _runState);
+                if (gpBonus != 0)
+                {
+                    totalDamage += gpBonus;
+                    _currentTurnState.totalDamage = totalDamage;
+                }
+            }
 
             EventBus.FireLogMessage($"Tur sonu toplam hasar: {totalDamage}");
 

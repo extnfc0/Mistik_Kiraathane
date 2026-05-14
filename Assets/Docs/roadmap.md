@@ -248,20 +248,21 @@ No gameplay code changed.
 ---
 
 ## v0.4.1 — Global Passive Prototype Implementation
-**Status: Planned**
+**Status: Done**
 
-Goals:
-- Implement 3 Global Passive slots.
-- Implement Global Passive market (2 offers per MarketPhase).
-- Implement buy / sell logic.
-- Add hook calls to TurnManager, DamageResolver, MarketManager.
-- Implement first 8 safe Global Passives.
-- Add Global Passive panel to Playtest UI without crowding existing panels.
-- Update QA checklist and docs.
+Implemented:
+- GlobalPassiveData, GlobalPassiveInstance, GlobalPassiveManager (new files).
+- 3 GP slots; 2 market offers per turn; buy/sell at 50% sell price.
+- Hook integration: ApplyOnTurnStart (TurnManager), ApplyOnAfterRoll (DiceManager), ApplyOnTurnEnd (TurnManager).
+- Reroll Coupon: free first reroll via MarketManager.CurrentRerollCost check.
+- FaceCollector: tracks unique face-attached buff triggers via new TurnState.faceAttachedBuffIdsTriggeredThisTurn.
+- PlaytestGlobalPassivePanel: compact center-column panel (y=0.30..0.50).
+- Layout adjusted: Market (0.50..1.0), GP Panel (0.30..0.50), Inventory (0..0.30).
+- 8 passives live: SingleDieStarter, ThirdRollBonus, LowFaceBoost, RerollCoupon, OddPreference, EvenRefund, InventoryInvestor, FaceCollector.
 
 Delayed to v0.4.2+:
-- Final Roll Gambit (AP timing risk).
-- First Face Echo (OnFaceTriggered hook not in first batch).
+- Final Roll Gambit (Rare, 80g): AP timing risk.
+- First Face Echo (Legendary, 110g): OnFaceTriggered hook not in pipeline.
 
 ---
 

@@ -1,5 +1,41 @@
 # Changelog
 
+## v0.4.1 — Global Passive Prototype Implementation
+Date: 2026-05-15
+
+### Added
+- GlobalPassiveData.cs: plain C# data class. Fields: id, displayName, description, rarity, price, effectClassId. Static Create() factory matching BuffData pattern.
+- GlobalPassiveInstance.cs: runtime instance. Fields: data, purchasePrice. Property: SellValue = purchasePrice / 2.
+- GlobalPassiveManager.cs: MonoBehaviour. Holds GP pool, market offers, buy/sell logic, 3 hook dispatch methods (ApplyOnTurnStart, ApplyOnAfterRoll, ApplyOnTurnEnd). All 8 passive effects implemented as switch on effectClassId.
+- PlaytestGlobalPassivePanel.cs: compact Playtest UI panel. Shows 2 GP market offers with buy buttons; owned 3-slot section with sell buttons. Phase-gated (MarketPhase only).
+- 8 Global Passive designs created in RuntimeDataInitializer: SingleDieStarter, ThirdRollBonus, LowFaceBoost, RerollCoupon (Common); OddPreference, EvenRefund, InventoryInvestor (Uncommon); FaceCollector (Rare).
+- qa_checklist.md: v0.4.1 test matrix appended (sections GP1–GP5, 23 test steps).
+
+### Changed
+- RunState.cs: added ownedGlobalPassives (List<GlobalPassiveInstance>), globalPassiveSlots (int, default 3), globalPassiveMarketOffers (List<GlobalPassiveData>).
+- TurnState.cs: added thirdRollBonusUsedThisTurn, oddPreferenceUsedThisTurn, evenRefundUsedThisTurn, rerollCouponUsedThisTurn (bool flags); faceAttachedBuffIdsTriggeredThisTurn (HashSet<string>).
+- DamageResolver.cs: Steps 7 and 11 now add face-attached buff effectClassId to turnState.faceAttachedBuffIdsTriggeredThisTurn when a face-attached buff fires. Used by FaceCollector.
+- TurnManager.cs: added _globalPassiveManager field. Initialize signature updated (+GlobalPassiveManager param). StartTurn() calls ApplyOnTurnStart then GenerateMarketOffers after buff market. EndTurn() calls ApplyOnTurnEnd before the damage log and target check.
+- MarketManager.cs: added _globalPassiveManager field. Initialize signature updated (+GlobalPassiveManager param). CurrentRerollCost: when player has RerollCoupon and rerollCount==0, returns 0 (free first reroll).
+- DiceManager.cs: added _globalPassiveManager field. Initialize signature updated (+GlobalPassiveManager param). RollDice callback calls ApplyOnAfterRoll after RecordRoll; bonus damage added to turn total.
+- GameManager.cs: added globalPassiveManager field; allGlobalPassiveData field. Initialize signature updated (+GlobalPassiveManager param). StartNewRun() initializes GPM before other managers.
+- SceneBootstrapper.cs: adds GlobalPassiveManager as component; Initialize call updated.
+- RuntimeDataInitializer.cs: added CreateGlobalPassiveData() called in Start(); creates 8 GP entries.
+- PlaytestUIRoot.cs: center column split into 3 regions: Market (y=0.50..1.0), GP Panel (y=0.30..0.50), Inventory (y=0..0.30). GP panel wired into RefreshAll().
+- roadmap.md: v0.4.1 entry updated to Done.
+
+### Delayed (to v0.4.2+)
+- Final Roll Gambit (Rare, 80g): requires careful AP timing interaction.
+- First Face Echo (Legendary, 110g): requires OnFaceTriggered hook not in current pipeline.
+
+### Unchanged
+- All BuffData schemas and buff effect scripts.
+- DamageResolver pipeline architecture.
+- Face equip logic, dice shop, boss system.
+- All economy values, dice prices, market buff weights.
+
+---
+
 ## v0.4 — Global Passive System Design
 Date: 2026-05-15
 

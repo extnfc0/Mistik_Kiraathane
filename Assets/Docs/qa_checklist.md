@@ -691,4 +691,76 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+---
+
+## v0.4.1 — Global Passive System Test Matrix
+
+### GP1 — Startup & Panel Presence
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| GP1.1 | Press Play | No red errors. GP Panel visible between Market and Inventory panels. | |
+| GP1.2 | GP Panel visible | Shows "■ KÜRESEL PASİF" title. Shows "SAHİP OLUNAN — 0/3". Shows 3 empty slot rows. | |
+| GP1.3 | GP Panel offers at turn 1 | Two offer rows visible. Each shows rarity, name, price, description, and [AL Xg] button. | |
+
+**Section result:** _____ / 3 passed
+
+---
+
+### GP2 — Buy & Slot Tracking
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| GP2.1 | Buy first GP offer (enough gold) | Gold deducted. Owned section shows passive. Log: "[name] satın alındı!" | |
+| GP2.2 | Buy same GP again | Error message. Not added twice. Gold unchanged. | |
+| GP2.3 | Fill all 3 slots | 3/3 displayed. 4th buy attempt → error "slotlar dolu". | |
+| GP2.4 | New offers on next turn | GP market offers regenerated each turn. Already-owned GPs not re-offered. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### GP3 — Sell
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| GP3.1 | Sell owned GP during MarketPhase | Slot cleared. Gold += sellValue (purchasePrice / 2). Log: "satıldı (+Xg)". | |
+| GP3.2 | Sell during RollPhase | Error logged. Sell blocked. | |
+
+**Section result:** _____ / 2 passed
+
+---
+
+### GP4 — Passive Effects
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| GP4.1 | SingleDieStarter: roll exactly 1 die, end turn | Log: "Tek Zar Başlangıcı: +6 hasar". Damage total +6. | |
+| GP4.2 | SingleDieStarter: roll 2+ dice | No +6 bonus at turn end. | |
+| GP4.3 | ThirdRollBonus: roll 3 dice | Log: "Üçüncü Atış Bonusu: +5 hasar" after 3rd roll. Only fires once per turn. | |
+| GP4.4 | LowFaceBoost: roll 1 or 2 | Log: "Düşük Yüz Güçlendirmesi: +3 hasar". Fires every low roll. | |
+| GP4.5 | RerollCoupon: reroll market | First reroll costs 0 gold. Second reroll costs normal price. | |
+| GP4.6 | OddPreference: roll odd number | Log: "+5 hasar". Only once per turn (first odd roll). | |
+| GP4.7 | EvenRefund: roll even number | Log: "+1 AP iade". Only once per turn (first even roll). | |
+| GP4.8 | InventoryInvestor: have 4 unequipped buffs | Turn start: +2 gold. Have 10 buffs → +5 gold (capped). | |
+| GP4.9 | FaceCollector: trigger 3+ different face buffs | Turn end: Log "+15 hasar". Damage total +15. | |
+| GP4.10 | FaceCollector: trigger only 2 face buffs | No bonus. | |
+
+**Section result:** _____ / 10 passed
+
+---
+
+### GP5 — Regression
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| GP5.1 | No GP owned: all gameplay unchanged | Damage, gold, AP identical to pre-v0.4.1. | |
+| GP5.2 | Rehin Bileklik still works | Reroll cost still -1 (min 1) when Rehin equipped (separate from Coupon). | |
+| GP5.3 | Buff effects unaffected | Face equip, dice shop, boss system, turn cycle all work normally. | |
+| GP5.4 | New Run resets GP slots | After NEW RUN: 0/3 owned, new offers generated for turn 1. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
 *End of qa_checklist.md*

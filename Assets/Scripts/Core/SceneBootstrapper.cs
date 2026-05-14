@@ -32,14 +32,15 @@ namespace MistikKiraathane.Core
                 var gmGo = new GameObject("[GameManager]");
                 gm = gmGo.AddComponent<GameManager>();
                 
-                var tm = gmGo.AddComponent<TurnManager>();
-                var dm = gmGo.AddComponent<DiceManager>();
-                var mm = gmGo.AddComponent<MarketManager>();
+                var tm  = gmGo.AddComponent<TurnManager>();
+                var dm  = gmGo.AddComponent<DiceManager>();
+                var mm  = gmGo.AddComponent<MarketManager>();
                 var dsm = gmGo.AddComponent<DiceShopManager>();
-                var bm = gmGo.AddComponent<BossManager>();
-                
+                var bm  = gmGo.AddComponent<BossManager>();
+                var gpm = gmGo.AddComponent<GlobalPassiveManager>();
+
                 // Explicitly initialize GameManager so StartNewRun doesn't throw NRE
-                gm.Initialize(tm, dm, mm, dsm, bm);
+                gm.Initialize(tm, dm, mm, dsm, bm, gpm);
 
                 // Add data initializer which will call StartNewRun in its Start()
                 gmGo.AddComponent<RuntimeDataInitializer>();

@@ -13,13 +13,14 @@ namespace MistikKiraathane.UI
         private BuffInstance _selectedBuff;
         private DieFaceSlot  _selectedFace;
 
-        private PlaytestStatusPanel       _statusPanel;
-        private PlaytestDicePanel         _dicePanel;
-        private PlaytestDiceShopPanel     _diceShopPanel;
-        private PlaytestMarketPanel       _marketPanel;
-        private PlaytestInventoryPanel    _inventoryPanel;
-        private PlaytestTurnControlsPanel _turnControlsPanel;
-        private PlaytestLogPanel          _logPanel;
+        private PlaytestStatusPanel         _statusPanel;
+        private PlaytestDicePanel           _dicePanel;
+        private PlaytestDiceShopPanel       _diceShopPanel;
+        private PlaytestMarketPanel         _marketPanel;
+        private PlaytestGlobalPassivePanel  _globalPassivePanel;
+        private PlaytestInventoryPanel      _inventoryPanel;
+        private PlaytestTurnControlsPanel   _turnControlsPanel;
+        private PlaytestLogPanel            _logPanel;
 
         // ── Initialize ───────────────────────────────────────────────────────
 
@@ -91,6 +92,7 @@ namespace MistikKiraathane.UI
             _dicePanel?.Refresh(_selectedDice, _selectedFace, _selectedBuff);
             _diceShopPanel?.Refresh();
             _marketPanel?.Refresh();
+            _globalPassivePanel?.Refresh();
             _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
             _turnControlsPanel?.Refresh();
         }
@@ -192,18 +194,27 @@ namespace MistikKiraathane.UI
             _diceShopPanel = new PlaytestDiceShopPanel();
             _diceShopPanel.Build(leftPanel.transform, _gm, RefreshAll);
 
-            // 3) CENTER TOP — MARKET PANEL
+            // 3) CENTER TOP — MARKET PANEL (y = 0.50 .. 1.0)
             var marketRegion = PlaytestUIHelpers.CreateRegion("MarketPanel", transform,
-                new Vector2(0.25f, 0.45f), new Vector2(0.65f, 1f),
+                new Vector2(0.25f, 0.50f), new Vector2(0.65f, 1f),
                 new Vector2(2f, 0f), new Vector2(-2f, -92f),
                 PlaytestUIStyles.BgMarket);
 
             _marketPanel = new PlaytestMarketPanel();
             _marketPanel.Build(marketRegion.transform, _gm, RefreshAll);
 
-            // 4) CENTER BOTTOM — INVENTORY PANEL
+            // 4) CENTER MID — GLOBAL PASSIVE PANEL (y = 0.30 .. 0.50)
+            var gpRegion = PlaytestUIHelpers.CreateRegion("GPPanel", transform,
+                new Vector2(0.25f, 0.30f), new Vector2(0.65f, 0.50f),
+                new Vector2(2f, 2f), new Vector2(-2f, -2f),
+                new Color(0.09f, 0.08f, 0.16f, 1f));
+
+            _globalPassivePanel = new PlaytestGlobalPassivePanel();
+            _globalPassivePanel.Build(gpRegion.transform, _gm, RefreshAll);
+
+            // 5) CENTER BOTTOM — INVENTORY PANEL (y = 0.0 .. 0.30)
             var invRegion = PlaytestUIHelpers.CreateRegion("InvPanel", transform,
-                new Vector2(0.25f, 0f), new Vector2(0.65f, 0.45f),
+                new Vector2(0.25f, 0f), new Vector2(0.65f, 0.30f),
                 new Vector2(2f, 2f), new Vector2(-2f, -2f),
                 PlaytestUIStyles.BgInventory);
 
@@ -211,7 +222,7 @@ namespace MistikKiraathane.UI
             _inventoryPanel.Build(invRegion.transform, _gm, SelectBuff,
                 OnEquipClicked, OnEquipToFaceClicked, OnRemoveFromFaceClicked);
 
-            // 5) RIGHT — CONTROLS + LOG
+            // 6) RIGHT — CONTROLS + LOG
             var rightPanel = PlaytestUIHelpers.CreateRegion("RightPanel", transform,
                 new Vector2(0.65f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(0f, -92f),

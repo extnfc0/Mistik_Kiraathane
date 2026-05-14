@@ -18,16 +18,19 @@ namespace MistikKiraathane.Dice
         private RunState _runState;
         private TurnState _turnState;
         private DamageResolver _resolver;
+        private GlobalPassiveManager _globalPassiveManager;
 
         public event Action<DiceInstance, DiceRollResult> OnRollComplete;
 
         private bool _waitingForPlayerChoice;
         private Action<bool> _pendingChoiceCallback;
 
-        public void Initialize(RunState runState, DamageResolver resolver)
+        public void Initialize(RunState runState, DamageResolver resolver,
+            GlobalPassiveManager globalPassiveManager = null)
         {
             _runState = runState;
             _resolver = resolver;
+            _globalPassiveManager = globalPassiveManager;
         }
 
         public void SetTurnState(TurnState turnState)
@@ -169,6 +172,15 @@ namespace MistikKiraathane.Dice
 
                 _turnState.RecordRoll(result);
                 _turnState.AddDamage(result.finalDamage);
+
+                // Global passive on-after-roll hook
+                if (_globalPassiveManager != null)
+                {
+                    int gpBonus = _globalPassiveManager.ApplyOnAfterRoll(
+                        result.chosenRawRoll, isEcho, _turnState, _runState);
+                    if (gpBonus != 0)
+                        _turnState.AddDamage(gpBonus);
+                }
 
                 // Bozuk Para: AP refund once per turn
                 if (!_turnState.bozukParaTriggeredThisTurn)

@@ -20,12 +20,14 @@ namespace MistikKiraathane.Core
         public MarketManager marketManager;
         public DiceShopManager diceShopManager;
         public BossManager bossManager;
+        public GlobalPassiveManager globalPassiveManager;
 
         // Data (set by RuntimeDataInitializer)
         [HideInInspector] public List<DiceData> allDiceData = new List<DiceData>();
         [HideInInspector] public List<BuffData> allBuffData = new List<BuffData>();
         [HideInInspector] public BossData bossData;
         [HideInInspector] public List<MarketLevelData> marketLevelData = new List<MarketLevelData>();
+        [HideInInspector] public List<GlobalPassiveData> allGlobalPassiveData = new List<GlobalPassiveData>();
 
         // Runtime
         public RunState CurrentRun { get; private set; }
@@ -39,15 +41,17 @@ namespace MistikKiraathane.Core
             if (marketManager == null) marketManager = GetComponent<MarketManager>();
             if (diceShopManager == null) diceShopManager = GetComponent<DiceShopManager>();
             if (bossManager == null) bossManager = GetComponent<BossManager>();
+            if (globalPassiveManager == null) globalPassiveManager = GetComponent<GlobalPassiveManager>();
         }
 
-        public void Initialize(TurnManager tm, DiceManager dm, MarketManager mm, DiceShopManager dsm, BossManager bm)
+        public void Initialize(TurnManager tm, DiceManager dm, MarketManager mm, DiceShopManager dsm, BossManager bm, GlobalPassiveManager gpm)
         {
             turnManager = tm;
             diceManager = dm;
             marketManager = mm;
             diceShopManager = dsm;
             bossManager = bm;
+            globalPassiveManager = gpm;
         }
 
         /// <summary>
@@ -82,11 +86,12 @@ namespace MistikKiraathane.Core
             }
 
             // Initialize managers
-            diceManager.Initialize(CurrentRun, Resolver);
-            marketManager.Initialize(CurrentRun, allBuffData, marketLevelData);
+            globalPassiveManager.Initialize(CurrentRun, allGlobalPassiveData);
+            diceManager.Initialize(CurrentRun, Resolver, globalPassiveManager);
+            marketManager.Initialize(CurrentRun, allBuffData, marketLevelData, globalPassiveManager);
             diceShopManager.Initialize(CurrentRun, allDiceData, diceManager);
             bossManager.Initialize(CurrentRun, bossData);
-            turnManager.Initialize(CurrentRun, Resolver, diceManager, marketManager, bossManager);
+            turnManager.Initialize(CurrentRun, Resolver, diceManager, marketManager, bossManager, globalPassiveManager);
 
             // Fire event for UI after managers are ready
             EventBus.FireDiceListChanged();

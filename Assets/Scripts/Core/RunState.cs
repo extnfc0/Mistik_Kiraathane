@@ -45,6 +45,11 @@ namespace MistikKiraathane.Core
         // Random seed for reproducibility
         public int runSeed;
 
+        // Global Passive system
+        public List<GlobalPassiveInstance> ownedGlobalPassives = new List<GlobalPassiveInstance>();
+        public int globalPassiveSlots = 3;
+        public List<GlobalPassiveData> globalPassiveMarketOffers = new List<GlobalPassiveData>();
+
         public RunState()
         {
             health = GameConstants.StartingHealth;
@@ -60,6 +65,9 @@ namespace MistikKiraathane.Core
             inventory = new List<BuffInstance>();
             currentBoss = null;
             nazarBoncuguUsedThisRun = false;
+            ownedGlobalPassives = new List<GlobalPassiveInstance>();
+            globalPassiveSlots = 3;
+            globalPassiveMarketOffers = new List<GlobalPassiveData>();
         }
 
         /// <summary>

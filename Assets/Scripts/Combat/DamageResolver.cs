@@ -187,6 +187,7 @@ namespace MistikKiraathane.Combat
                     {
                         result.triggeredBuffs.Add(effect.Instance.buffData.displayName);
                         EventBus.FireBuffTriggered(effect.Instance);
+                        turnState.faceAttachedBuffIdsTriggeredThisTurn.Add(effect.Instance.buffData.effectClassId);
                     }
                 }
                 result.additiveBonus = totalAdditive;
@@ -237,6 +238,7 @@ namespace MistikKiraathane.Combat
                         {
                             result.triggeredBuffs.Add(effect.Instance.buffData.displayName);
                             EventBus.FireBuffTriggered(effect.Instance);
+                            turnState.faceAttachedBuffIdsTriggeredThisTurn.Add(effect.Instance.buffData.effectClassId);
                         }
                     }
                 }

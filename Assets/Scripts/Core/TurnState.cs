@@ -61,6 +61,14 @@ namespace MistikKiraathane.Core
         // Teneke Tabla: tracks which dice have already used their 1-AP discount this turn
         public List<string> tenekeTablaUsedDiceIds;
 
+        // Global Passive per-turn flags
+        public bool thirdRollBonusUsedThisTurn;
+        public bool oddPreferenceUsedThisTurn;
+        public bool evenRefundUsedThisTurn;
+        public bool rerollCouponUsedThisTurn;
+        // Face-attached buff effectClassIds that fired this turn — for FaceCollector
+        public HashSet<string> faceAttachedBuffIdsTriggeredThisTurn;
+
         public TurnState(int turnNumber, int targetScore)
         {
             this.turnNumber = turnNumber;
@@ -84,6 +92,11 @@ namespace MistikKiraathane.Core
             pendingNextRollBonus = 0;
             pendingNextRollSource = "";
             tenekeTablaUsedDiceIds = new List<string>();
+            thirdRollBonusUsedThisTurn = false;
+            oddPreferenceUsedThisTurn = false;
+            evenRefundUsedThisTurn = false;
+            rerollCouponUsedThisTurn = false;
+            faceAttachedBuffIdsTriggeredThisTurn = new HashSet<string>();
         }
 
         /// <summary>
