@@ -1,5 +1,20 @@
 # Mistik Kiraathane
 
+## v0.4.1.1 — Market Reroll Nerf
+Date: 2026-05-15
+Status: Current milestone — BALANCE PATCH.
+
+Nerfs repeated rerolls within a turn and closes the Rehin + Coupon double-discount.
+
+Includes:
+- Reroll cost formula: `base + (rerollCount × 2)` (was `base + rerollCount`)
+- Rehin Bileklik + Reroll Coupon no longer stack: single -1 discount total, min 1
+- Description text updated for both items
+- global_passive_design.md: Reroll Coupon entry updated (no-stack rule, risk row)
+- qa_checklist.md: v0.4.1.1 test section added
+
+---
+
 ## v0.4.1 — Global Passive Prototype Implementation
 Date: 2026-05-15
 Status: Current milestone — IMPLEMENTATION.

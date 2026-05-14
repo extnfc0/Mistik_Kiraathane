@@ -213,7 +213,7 @@ namespace MistikKiraathane.Core
                 ),
                 BuffData.Create(
                     "RehinBileklik", "Rehin Bileklik",
-                    "Kolunda durdukca sana ait degil. — Reroll 1 ucuz. Tur basarisiz olursa -5 altin.",
+                    "Kolunda durdukca sana ait degil. — Reroll 1 ucuz (min 1). Diger reroll indirimlerle birleşmez. Tur basarisiz olursa -5 altin.",
                     10, 38, BuffRarity.Rare, DiceType.D8, false,
                     BuffTiming.Utility, "RehinBileklik"
                 ),
@@ -264,7 +264,7 @@ namespace MistikKiraathane.Core
                 ),
                 GlobalPassiveData.Create(
                     "RerollCoupon", "Yeniden Atış Kuponu",
-                    "Her turun ilk yeniden atışı 1 altın ucuzdur (min 1).",
+                    "Her turun ilk yeniden atışı 1 altın ucuzdur (min 1). Diger reroll indirimlerle birleşmez.",
                     BuffRarity.Common, 32, "RerollCoupon"
                 ),
 

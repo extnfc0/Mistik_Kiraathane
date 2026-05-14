@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.4.1.1 — Market Reroll Nerf
+Date: 2026-05-15
+
+### Changed
+- Reroll cost scaling increased: formula changed from `base + rerollCount` to `base + (rerollCount × 2)`. First reroll unchanged; second and beyond are now significantly more expensive.
+- Reroll Coupon and Rehin Bileklik no longer stack. When both are active, only one -1 discount applies. Combined minimum cost remains 1.
+- Rehin Bileklik description updated: "Does not stack with other reroll discounts."
+- Reroll Coupon description updated: "Does not stack with other reroll discounts."
+
+### Unchanged
+- Base reroll costs per market level.
+- Gold curve, dice prices, buff effects.
+- Face system, dice shop, boss system.
+
+---
+
 ## v0.4.1 — Global Passive Prototype Implementation
 Date: 2026-05-15
 

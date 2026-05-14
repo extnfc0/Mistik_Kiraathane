@@ -332,12 +332,12 @@ ApplyOnTargetFailed(context): iterate owned, call each effect's hook
 | Rarity | Common |
 | Role | Economy / market |
 | Price | 32g |
-| Effect | The first market reroll each turn costs 1 less gold. Minimum cost remains 1. |
+| Effect | The first market reroll each turn costs 1 less gold. Minimum cost remains 1. Does not stack with Rehin Bileklik — only one -1 discount applies total. |
 | Trigger | OnRerollCost |
-| Limit | Once per turn. |
+| Limit | Once per turn (first reroll only). |
 | Stacking | No |
-| Why it exists | Rewards players who use rerolls actively. Competes with Rehin Bileklik buff. |
-| Risk | Stacking with Rehin Bileklik gives -2 on first reroll. That is acceptable. Floor of 1 prevents free rerolls. |
+| Why it exists | Rewards players who use rerolls actively. Alternative to Rehin Bileklik; does not double-discount when combined. |
+| Risk | Low. Combined with Rehin Bileklik the discount is still only -1 total (no-stack rule). Floor of 1 prevents free rerolls. |
 | Implementation difficulty | Low. Hook into reroll cost calculation. |
 | Recommended milestone | v0.4.1 |
 

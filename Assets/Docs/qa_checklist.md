@@ -763,4 +763,47 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+---
+
+## v0.4.1.1 — Market Reroll Nerf Test Matrix
+
+### RR1 — Reroll Cost Scaling
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| RR1.1 | Market Level 1, reroll 3 times (no discounts) | Costs: 1 → 3 → 5 | |
+| RR1.2 | Market Level 3, reroll 3 times (no discounts) | Costs: 3 → 5 → 7 | |
+| RR1.3 | Market Level 1, reroll once | Cost = 1. After rerolling, next cost shown = 3. | |
+
+**Section result:** _____ / 3 passed
+
+---
+
+### RR2 — Discount Interaction (No Stack)
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| RR2.1 | Reroll Coupon only, Level 1, first reroll | Cost = Max(1, 1 - 1) = 1. | |
+| RR2.2 | Rehin Bileklik only, Level 1, first reroll | Cost = Max(1, 1 - 1) = 1. | |
+| RR2.3 | Rehin + Coupon, Level 1, first reroll | Cost = 1 (single -1 discount, not -2). | |
+| RR2.4 | Rehin + Coupon, Level 1, second reroll | Cost = Max(1, 3 - 1) = 2 (only Rehin applies; Coupon is first-reroll only). | |
+| RR2.5 | Rehin only, second reroll, Level 1 | Cost = Max(1, 3 - 1) = 2. | |
+| RR2.6 | Coupon only, second reroll | Cost = 3 (Coupon does not apply to 2nd reroll). | |
+
+**Section result:** _____ / 6 passed
+
+---
+
+### RR3 — Reset and Regression
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| RR3.1 | New turn resets reroll counter | After End Turn, first reroll next turn shows base cost again. | |
+| RR3.2 | Other GP passives unaffected | SingleDieStarter, FaceCollector, OddPreference etc. behave as before. | |
+| RR3.3 | Non-reroll economy unchanged | Gold curve, dice prices, buff buy prices all unchanged. | |
+
+**Section result:** _____ / 3 passed
+
+---
+
 *End of qa_checklist.md*

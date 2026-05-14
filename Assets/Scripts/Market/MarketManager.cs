@@ -19,31 +19,31 @@ namespace MistikKiraathane.Market
         public List<MarketSlot> CurrentSlots => _currentSlots;
         public MarketLevelData CurrentLevelData => GetCurrentLevelData();
 
-        // Dynamic reroll cost: base + escalation; Rehin Bileklik -1 (min 1); Reroll Coupon -1 on first reroll (min 1)
+        // Dynamic reroll cost: base + (rerollCount * 2); single -1 discount from Rehin OR Coupon (no stack); min 1.
         public int CurrentRerollCost
         {
             get
             {
-                int cost = GetCurrentLevelData().rerollCost + _runState.rerollCountThisTurn;
+                int cost = GetCurrentLevelData().rerollCost + (_runState.rerollCountThisTurn * 2);
 
-                bool hasRehin = false;
+                bool hasRehinDiscount = false;
                 foreach (var d in _runState.allDice)
                 {
                     foreach (var b in d.equippedBuffs)
                     {
                         if (b.buffData.effectClassId == "RehinBileklik" && !b.isSealedThisTurn && !b.isSpent)
-                        { hasRehin = true; break; }
+                        { hasRehinDiscount = true; break; }
                     }
-                    if (hasRehin) break;
+                    if (hasRehinDiscount) break;
                 }
-                if (hasRehin) cost = Mathf.Max(1, cost - 1);
 
-                // Reroll Coupon: first reroll of the turn costs -1 (min 1)
-                if (_globalPassiveManager != null && _globalPassiveManager.HasRerollCoupon()
-                    && _runState.rerollCountThisTurn == 0)
-                    cost = Mathf.Max(1, cost - 1);
+                // Coupon only applies to first reroll of the turn; does not stack with Rehin
+                bool hasCouponDiscount = _globalPassiveManager != null
+                    && _globalPassiveManager.HasRerollCoupon()
+                    && _runState.rerollCountThisTurn == 0;
 
-                return cost;
+                int discount = (hasRehinDiscount || hasCouponDiscount) ? 1 : 0;
+                return Mathf.Max(1, cost - discount);
             }
         }
 
