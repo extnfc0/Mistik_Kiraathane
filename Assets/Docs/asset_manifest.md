@@ -1,8 +1,9 @@
 # Mistik Kiraathane — Asset Manifest
 
-**Version:** v0.3.3
+**Version:** v0.3.3.1
 **Date:** 2026-05-14
 **Status:** Placeholder pipeline only. No final art exists.
+**Note (v0.3.3.1):** Face grid icons deferred due to readability. Icon sizes reduced (market 28px, inventory 24px, dice 28px).
 
 ---
 

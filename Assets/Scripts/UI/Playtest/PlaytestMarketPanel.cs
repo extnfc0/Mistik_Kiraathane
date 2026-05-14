@@ -53,7 +53,7 @@ namespace MistikKiraathane.UI
                              $"{line2}\n" +
                              shortEffect;
                 PlaytestUIHelpers.AddIconCell(row.transform,
-                    PlaytestIconProvider.GetBuffIcon(slot.buffData), 36f);
+                    PlaytestIconProvider.GetBuffIcon(slot.buffData), 28f);
                 PlaytestUIHelpers.AddLblCell(row.transform, lbl,
                     PlaytestUIStyles.FontMicro, PlaytestUIStyles.RarityColor(slot.buffData.rarity), -1f);
 

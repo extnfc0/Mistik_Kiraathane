@@ -169,7 +169,7 @@ namespace MistikKiraathane.UI
             }
         }
 
-        internal static Image AddIconCell(Transform row, Sprite sprite, float size)
+        internal static Image AddIconCell(Transform row, Sprite sprite, float size = 24f)
         {
             var go = new GameObject("Icon");
             go.transform.SetParent(row, false);

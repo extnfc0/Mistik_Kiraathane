@@ -1,8 +1,24 @@
 # Mistik Kiraathane
 
+## v0.3.3.1 — Icon Layout Safety Patch
+Date: 2026-05-14
+Status: Current milestone — ICON LAYOUT FIX.
+
+Reduces icon sizes and defers face grid icons to prevent UI clutter. No gameplay changes.
+
+Includes:
+- Market icons: 28px (was 36px)
+- Inventory icons: 24px (was 36px)
+- Dice row icons: 28px (was 36px)
+- Face grid icons: deferred (text-only again)
+- AddIconCell default size: 24f
+- asset_manifest.md updated with deferral note
+
+---
+
 ## v0.3.3 — Visual Placeholder & Asset Pipeline
 Date: 2026-05-14
-Status: Current milestone — PLACEHOLDER ICON PIPELINE.
+Status: Superseded by v0.3.3.1 — PLACEHOLDER ICON PIPELINE.
 
 Adds runtime-generated placeholder icons to buff, dice, and face rows in Playtest UI. No gameplay math changed. No BuffData schema changed.
 

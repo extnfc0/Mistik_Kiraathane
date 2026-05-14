@@ -62,7 +62,7 @@ namespace MistikKiraathane.UI
                 () => { _onSelectDie?.Invoke(dc); },
                 sel ? PlaytestUIStyles.BtnSelected : PlaytestUIStyles.BtnSelect);
             PlaytestUIHelpers.AddIconCell(row.transform,
-                PlaytestIconProvider.GetDiceIcon(dice), 36f);
+                PlaytestIconProvider.GetDiceIcon(dice), 28f);
 
             string equippedStr = dice.equippedBuffs.Count > 0
                 ? string.Join(", ", dice.equippedBuffs.ConvertAll(b => b.buffData.displayName))
@@ -121,10 +121,6 @@ namespace MistikKiraathane.UI
                 PlaytestUIHelpers.AddBtnCell(row.transform, selLbl, 70f,
                     () => _onSelectFace?.Invoke(fc),
                     isSel ? PlaytestUIStyles.BtnSelected : PlaytestUIStyles.BtnSelect);
-                if (face.attachedBuff != null)
-                    PlaytestUIHelpers.AddIconCell(row.transform,
-                        PlaytestIconProvider.GetBuffIcon(face.attachedBuff.buffData), 24f);
-
                 string state;
                 Color lblColor;
                 if (face.isLocked)

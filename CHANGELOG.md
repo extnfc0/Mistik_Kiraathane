@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.3.3.1 — Icon Layout Safety Patch
+Date: 2026-05-14
+
+### Changed
+- Market buff icons: reduced from 36px to 28px.
+- Inventory buff icons: reduced from 36px to 24px.
+- Dice row icons: reduced from 36px to 28px.
+- Face grid icons: deferred (removed from occupied face rows). Face rows are text-only again.
+- AddIconCell default size set to 24f.
+
+### Unchanged
+- Icon pipeline (PlaytestIconProvider) intact.
+- Market and inventory icons remain.
+- All gameplay math, buff effects, economy, face equip logic unchanged.
+
+---
+
 ## v0.3.3 — Visual Placeholder & Asset Pipeline
 Date: 2026-05-14
 

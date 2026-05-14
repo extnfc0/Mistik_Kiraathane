@@ -201,7 +201,7 @@ namespace MistikKiraathane.UI
                     () => _onSelectBuff?.Invoke(bc),
                     sel ? new Color(0.5f, 0.45f, 0.05f) : PlaytestUIStyles.BtnSelect);
                 PlaytestUIHelpers.AddIconCell(row.transform,
-                    PlaytestIconProvider.GetBuffIcon(buff.buffData), 36f);
+                    PlaytestIconProvider.GetBuffIcon(buff.buffData), 24f);
 
                 string shortEffect = string.IsNullOrEmpty(buff.buffData.description)
                     ? "Aciklama yok." : BuffDisplayHelper.GetShortEffect(buff.buffData);
