@@ -19,17 +19,13 @@ namespace MistikKiraathane.Market
         public List<MarketSlot> CurrentSlots => _currentSlots;
         public MarketLevelData CurrentLevelData => GetCurrentLevelData();
 
-        // Dynamic reroll cost: base + escalation; Rehin Bileklik -1 (min 1); Reroll Coupon makes first reroll free
+        // Dynamic reroll cost: base + escalation; Rehin Bileklik -1 (min 1); Reroll Coupon -1 on first reroll (min 1)
         public int CurrentRerollCost
         {
             get
             {
-                // Reroll Coupon: first reroll of the turn costs 0 gold
-                if (_globalPassiveManager != null && _globalPassiveManager.HasRerollCoupon()
-                    && _runState.rerollCountThisTurn == 0)
-                    return 0;
-
                 int cost = GetCurrentLevelData().rerollCost + _runState.rerollCountThisTurn;
+
                 bool hasRehin = false;
                 foreach (var d in _runState.allDice)
                 {
@@ -41,6 +37,12 @@ namespace MistikKiraathane.Market
                     if (hasRehin) break;
                 }
                 if (hasRehin) cost = Mathf.Max(1, cost - 1);
+
+                // Reroll Coupon: first reroll of the turn costs -1 (min 1)
+                if (_globalPassiveManager != null && _globalPassiveManager.HasRerollCoupon()
+                    && _runState.rerollCountThisTurn == 0)
+                    cost = Mathf.Max(1, cost - 1);
+
                 return cost;
             }
         }

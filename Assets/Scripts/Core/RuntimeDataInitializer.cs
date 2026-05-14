@@ -264,7 +264,7 @@ namespace MistikKiraathane.Core
                 ),
                 GlobalPassiveData.Create(
                     "RerollCoupon", "Yeniden Atış Kuponu",
-                    "Her turun ilk yeniden atışı bedavadır.",
+                    "Her turun ilk yeniden atışı 1 altın ucuzdur (min 1).",
                     BuffRarity.Common, 32, "RerollCoupon"
                 ),
 
