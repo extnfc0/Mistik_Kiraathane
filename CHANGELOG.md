@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.3 — Face System Prototype Design
+Date: 2026-05-14
+
+### Added
+- Created Assets/Docs/face_system_design.md.
+- Locked face system data model direction (DieFaceSlot, FaceTag, DiceInstance extension).
+- Defined face slot counts: D6=6, D8=8, D12=12, D20=20.
+- Defined FaceTag enum: Odd, Even, Low, Mid, High, Max, Min.
+- Defined Low/Mid/High range tables for all four die types.
+- Defined attachment validation checklist (8 checks).
+- Defined three trigger types: face-trigger, relation-trigger, passive die buff.
+- Defined first face-aware buff conversion set (6 buffs): Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi.
+- Documented 14 buffs to remain passive/die-level for now.
+- Defined double-trigger prevention rule for converted buffs.
+- Defined new equip flow (select die -> select face -> select buff).
+- Defined Playtest UI face grid format with example.
+- Defined roll log format with rolled face and triggered buff info.
+- Listed v0.3.1 backend implementation scope.
+- Defined 17 acceptance criteria for v0.3.1.
+- Listed 8 open design questions.
+- Updated roadmap.md: v0.3 marked complete, v0.3.1 added as planned.
+
+### No gameplay code changed.
+
+---
+
 ## v0.2.2 — Buff Expansion Implementation
 Date: 2026-05-09
 

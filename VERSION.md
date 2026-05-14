@@ -1,8 +1,33 @@
 # Mistik Kiraathane
 
+## v0.3 — Face System Prototype Design
+Date: 2026-05-14
+Status: Current milestone — DOCUMENTATION ONLY. No gameplay code implemented.
+
+This is a design and documentation milestone. The face system data model, equip flow, UI requirements, tag rules, buff conversion set, and acceptance criteria are defined in Assets/Docs/face_system_design.md. Implementation begins in v0.3.1.
+
+Includes:
+- face_system_design.md: full face system design document
+- DieFaceSlot and FaceTag data model defined conceptually
+- Face tag rules and Low/Mid/High ranges for all die types
+- Attachment validation checklist (8 checks)
+- Three trigger type categories: face-trigger, relation-trigger, passive die buff
+- First face-aware buff conversion set: Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi
+- 14 buffs documented as remaining passive for now
+- Double-trigger prevention rule documented
+- New equip flow defined (select die -> select face -> select buff)
+- Playtest UI face grid format defined
+- Roll log format with face info defined
+- 17 acceptance criteria for v0.3.1 defined
+- roadmap.md updated with v0.3 complete and v0.3.1 planned
+
+No gameplay code changed in this milestone.
+
+---
+
 ## v0.2.2 — Buff Expansion Implementation
 Date: 2026-05-09
-Status: Current milestone — GAMEPLAY CODE + DOCS.
+Status: Superseded by v0.3.
 
 Implements 10 new buffs designed in v0.2 / v0.2.1. Adds Uncommon rarity.
 

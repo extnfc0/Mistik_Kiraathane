@@ -128,19 +128,50 @@ Goals:
 
 ---
 
-## v0.3 — Face System Prototype
+## v0.3 — Face System Prototype Design
+**Status: Design document created — implementation pending**
+
+Goals:
+- Define face data model (DieFaceSlot, FaceTag, DiceInstance extension)
+- Define face tags and Low/Mid/High ranges per die type
+- Define face equip flow (select die -> select face -> select buff)
+- Define Playtest UI face grid requirements
+- Define first face-aware buff conversion set (6 buffs)
+- No gameplay code changed
+
+Completed in this milestone:
+- Created Assets/Docs/face_system_design.md
+- Locked face slot counts (D6=6, D8=8, D12=12, D20=20)
+- Defined DieFaceSlot fields and FaceTag enum
+- Defined tag assignment rules and range tables
+- Defined attachment validation checklist (8 checks)
+- Defined three trigger types: face-trigger, relation-trigger, passive die buff
+- Selected 6 buffs for first face-aware conversion
+- Defined 14 buffs to remain passive for now
+- Defined double-trigger prevention rule
+- Defined Playtest UI face grid format
+- Defined roll log format with face info
+- Listed v0.3.1 backend implementation scope
+- Defined 17 acceptance criteria for v0.3.1
+
+---
+
+## v0.3.1 — Face System Prototype Implementation
 **Status: Planned**
 
 Goals:
-- Real face slots per die
-- D6-first prototype preferred
-- Each face holds max 1 buff
-- Same buff can appear on multiple faces of same die
-- Face-trigger buffs (activate on exact rolled face)
-- Relation-trigger buff prototype (neighbor, opposite, non-roll)
-- Capacity + face system together
-- Playtest UI face display
-- Full D20 polish not required yet, but architecture must support it
+- Add FaceTag enum
+- Add DieFaceSlot data structure
+- Add face list to DiceInstance
+- Generate face slots automatically at dice creation
+- Add attachment validation method
+- Add EquipBuffToFace method
+- Update capacity calculation for face-attached buffs
+- Update RollContext to include rolled face slot
+- Convert 6 face-aware buffs (Telve Buyusu, Cay Bardagi Kirigi, Iskambil As, Kibrit Kutusu, Ayna Kirigi, Peygamber Devesi)
+- Update Playtest UI to show face grid
+- Keep passive buffs working
+- Pass all 17 acceptance criteria from face_system_design.md
 
 ---
 
