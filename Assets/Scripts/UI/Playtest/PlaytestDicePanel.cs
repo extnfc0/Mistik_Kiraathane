@@ -29,10 +29,10 @@ namespace MistikKiraathane.UI
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(4f, -32f), new Vector2(-4f, 0f));
 
-            // Reserve 300px at bottom for dice shop
+            // DiceShop is now in a drawer; scroll area fills full parent height
             _diceContent = PlaytestUIHelpers.CreateScrollArea("DiceScroll", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(0f, 300f), new Vector2(0f, -36f));
+                new Vector2(0f, 0f), new Vector2(0f, -36f));
         }
 
         internal void Refresh(DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)

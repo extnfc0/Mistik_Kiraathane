@@ -7,14 +7,20 @@ namespace MistikKiraathane.UI
 {
     internal class PlaytestLogPanel
     {
+        private readonly int _maxLines;
         private TextMeshProUGUI _logText;
         private readonly List<string> _logLines = new List<string>();
 
+        internal PlaytestLogPanel(int maxLines = 30)
+        {
+            _maxLines = maxLines;
+        }
+
         internal void Build(Transform parent)
         {
-            // Log occupies bottom 35% of the right panel
+            // Fill whatever parent region is provided
             var logSection = PlaytestUIHelpers.CreateRegion("LogSection", parent,
-                new Vector2(0f, 0f), new Vector2(1f, 0.35f),
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 2f), new Vector2(-2f, 0f),
                 new Color(0f, 0f, 0f, 0f));
 
@@ -29,7 +35,7 @@ namespace MistikKiraathane.UI
         internal void AppendLog(string msg)
         {
             _logLines.Add(msg);
-            if (_logLines.Count > 30) _logLines.RemoveAt(0);
+            if (_logLines.Count > _maxLines) _logLines.RemoveAt(0);
             if (_logText != null)
                 _logText.text = string.Join("\n", _logLines);
         }

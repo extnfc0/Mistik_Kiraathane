@@ -1,5 +1,32 @@
 # Mistik Kiraathane
 
+## v0.4.1.3 — Playtest UI Drawer Layout
+Date: 2026-05-15
+Status: Current milestone — UI LAYOUT.
+
+Replaces the always-visible stacked layout with a drawer/overlay system. Market, Inventory, Global Passives, Dice Shop, and Full Log now open as overlay drawers via bottom navigation buttons. Main screen shows only the dice panel, face grid, turn controls, detail card, and mini log.
+
+Includes:
+- DrawerPage enum (None/Market/Inventory/GlobalPassive/DiceShop/Log) in PlaytestUIRoot.cs
+- BottomNav bar (full width, 50px) with 5 toggle buttons
+- DrawerRoot overlay (0.25→1.0 x, above BottomNav/TopBar) with header title + [X] close button
+- 5 drawer pages: each panel built once at startup inside its page; page shown/hidden via SetActive
+- DiceShop page: 320px wrapper anchors shop content at the top of the drawer
+- PlaytestLogPanel: maxLines constructor param (default 30); Build() fills parent entirely
+- Mini log (maxLines=4) always visible in right column; full log (maxLines=200) in LOG drawer
+- OnLogMessage appends to both log instances
+- PlaytestDicePanel: removed 300px bottom clearance (DiceShop is no longer in left panel)
+- Left panel expanded from 25% to 45% width; right panel from 35% to 55% width
+- Center column removed entirely
+- RefreshAll() only refreshes the active drawer panel; no unnecessary rebuilds
+- CloseDrawer() called on new run
+- qa_checklist.md: v0.4.1.3 drawer tests added
+- roadmap.md: v0.4.1.3 entry added
+
+No gameplay logic changed.
+
+---
+
 ## v0.4.1.2 — Detail Card / Inspector UI Patch
 Date: 2026-05-15
 Status: Current milestone — UI PATCH.

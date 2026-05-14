@@ -277,6 +277,21 @@ Implemented:
 
 ---
 
+## v0.4.1.3 — Playtest UI Drawer Layout
+**Status: Done**
+
+Implemented:
+- DrawerPage enum + BottomNav bar (5 toggle buttons).
+- DrawerRoot overlay with header + [X] close button.
+- Market, Inventory, Global Passives, Dice Shop, Full Log moved into drawer pages.
+- DicePanel 300px clearance removed; full height restored.
+- Left panel: 25%→45%; right panel: 35%→55%. Center column removed.
+- Mini log (4 lines) always visible; full log (200 lines) in LOG drawer.
+- PlaytestLogPanel: maxLines param; Build() fills parent region.
+- No gameplay changes.
+
+---
+
 ## v0.4.1.2 — Detail Card / Inspector UI Patch
 **Status: Done**
 

@@ -1,34 +1,50 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using MistikKiraathane.Core;
 using MistikKiraathane.Dice;
 using MistikKiraathane.Buffs;
 
 namespace MistikKiraathane.UI
 {
+    internal enum DrawerPage { None, Market, Inventory, GlobalPassive, DiceShop, Log }
+
     public class PlaytestUIRoot : MonoBehaviour
     {
         private GameManager _gm;
-        private DiceInstance _selectedDice;
-        private BuffInstance _selectedBuff;
-        private DieFaceSlot  _selectedFace;
+
+        // Selection state
+        private DiceInstance  _selectedDice;
+        private BuffInstance  _selectedBuff;
+        private DieFaceSlot   _selectedFace;
 
         // Inspect state — set by [?] buttons; cleared on new run
-        private BuffData             _inspectedMarketBuff;
-        private GlobalPassiveData    _inspectedGPOffer;
+        private BuffData              _inspectedMarketBuff;
+        private GlobalPassiveData     _inspectedGPOffer;
         private GlobalPassiveInstance _inspectedOwnedGP;
 
-        private PlaytestStatusPanel         _statusPanel;
-        private PlaytestDicePanel           _dicePanel;
-        private PlaytestDiceShopPanel       _diceShopPanel;
-        private PlaytestMarketPanel         _marketPanel;
-        private PlaytestGlobalPassivePanel  _globalPassivePanel;
-        private PlaytestInventoryPanel      _inventoryPanel;
-        private PlaytestDetailPanel         _detailPanel;
-        private PlaytestTurnControlsPanel   _turnControlsPanel;
-        private PlaytestLogPanel            _logPanel;
+        // Drawer state
+        private DrawerPage      _activeDrawer = DrawerPage.None;
+        private GameObject      _drawerRoot;
+        private TextMeshProUGUI _drawerTitleText;
+        private readonly GameObject[] _drawerPages = new GameObject[6];
 
-        // ── Initialize ───────────────────────────────────────────────────────
+        // Always-visible panels
+        private PlaytestStatusPanel       _statusPanel;
+        private PlaytestDicePanel         _dicePanel;
+        private PlaytestDetailPanel       _detailPanel;
+        private PlaytestTurnControlsPanel _turnControlsPanel;
+        private PlaytestLogPanel          _miniLog;
+
+        // Drawer panels
+        private PlaytestMarketPanel        _marketPanel;
+        private PlaytestInventoryPanel     _inventoryPanel;
+        private PlaytestGlobalPassivePanel _globalPassivePanel;
+        private PlaytestDiceShopPanel      _diceShopPanel;
+        private PlaytestLogPanel           _fullLog;
+
+        // ── Initialize ────────────────────────────────────────────────────────
 
         public void Initialize(GameManager gm)
         {
@@ -39,7 +55,7 @@ namespace MistikKiraathane.UI
 
         private void SubscribeEvents()
         {
-            EventBus.OnRunStarted     += OnRunStarted;
+            EventBus.OnRunStarted      += OnRunStarted;
             EventBus.OnDiceListChanged += RefreshAll;
             EventBus.OnMarketRefreshed += RefreshAll;
             EventBus.OnBuffBought      += _ => RefreshAll();
@@ -63,6 +79,7 @@ namespace MistikKiraathane.UI
             _inspectedMarketBuff = null;
             _inspectedGPOffer    = null;
             _inspectedOwnedGP    = null;
+            CloseDrawer();
             RefreshAll();
         }
 
@@ -92,21 +109,78 @@ namespace MistikKiraathane.UI
 
         private void OnLogMessage(string msg)
         {
-            _logPanel?.AppendLog(msg);
+            _miniLog?.AppendLog(msg);
+            _fullLog?.AppendLog(msg);
         }
 
         public void RefreshAll()
         {
             _statusPanel?.Refresh();
             _dicePanel?.Refresh(_selectedDice, _selectedFace, _selectedBuff);
-            _diceShopPanel?.Refresh();
-            _marketPanel?.Refresh();
-            _globalPassivePanel?.Refresh();
-            _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
             _detailPanel?.Refresh(
                 _inspectedMarketBuff, _inspectedGPOffer, _inspectedOwnedGP,
                 _selectedDice, _selectedFace, _selectedBuff);
             _turnControlsPanel?.Refresh();
+
+            switch (_activeDrawer)
+            {
+                case DrawerPage.Market:
+                    _marketPanel?.Refresh();
+                    break;
+                case DrawerPage.Inventory:
+                    _inventoryPanel?.Refresh(_selectedDice, _selectedBuff, _selectedFace);
+                    break;
+                case DrawerPage.GlobalPassive:
+                    _globalPassivePanel?.Refresh();
+                    break;
+                case DrawerPage.DiceShop:
+                    _diceShopPanel?.Refresh();
+                    break;
+            }
+        }
+
+        // ── Drawer Control ────────────────────────────────────────────────────
+
+        private void ToggleDrawer(DrawerPage page)
+        {
+            if (_activeDrawer == page) CloseDrawer();
+            else OpenDrawer(page);
+        }
+
+        private void OpenDrawer(DrawerPage page)
+        {
+            if (_activeDrawer != DrawerPage.None && _activeDrawer != page)
+                _drawerPages[(int)_activeDrawer]?.SetActive(false);
+
+            _activeDrawer = page;
+            _drawerPages[(int)page]?.SetActive(true);
+
+            if (_drawerTitleText != null)
+                _drawerTitleText.text = DrawerPageTitle(page);
+
+            _drawerRoot?.SetActive(true);
+            RefreshAll();
+        }
+
+        private void CloseDrawer()
+        {
+            if (_activeDrawer != DrawerPage.None)
+                _drawerPages[(int)_activeDrawer]?.SetActive(false);
+            _activeDrawer = DrawerPage.None;
+            _drawerRoot?.SetActive(false);
+        }
+
+        private static string DrawerPageTitle(DrawerPage page)
+        {
+            switch (page)
+            {
+                case DrawerPage.Market:        return "■ MARKET";
+                case DrawerPage.Inventory:     return "■ ENVANTER";
+                case DrawerPage.GlobalPassive: return "■ KÜRESEL PASİF";
+                case DrawerPage.DiceShop:      return "■ ZAR MARKETİ";
+                case DrawerPage.Log:           return "■ LOG";
+                default:                       return "";
+            }
         }
 
         // ── Selection & Equip Callbacks ───────────────────────────────────────
@@ -114,7 +188,7 @@ namespace MistikKiraathane.UI
         private void SelectDie(DiceInstance d)
         {
             _selectedDice = d;
-            _selectedFace = null; // reset face when changing die
+            _selectedFace = null;
             RefreshAll();
         }
 
@@ -161,7 +235,7 @@ namespace MistikKiraathane.UI
             if (_selectedBuff == null || _selectedDice == null)
             { EventBus.FireLogMessage("Select a die and buff first."); return; }
             if (_selectedBuff.buffData.isFaceAware)
-            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} must be attached to a face, not a die. Use the face equip button."); return; }
+            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} must be attached to a face. Use the face equip button."); return; }
             var e = _gm.diceManager.EquipBuff(_selectedBuff, _selectedDice);
             if (e == null) _selectedBuff = null;
             RefreshAll();
@@ -209,73 +283,174 @@ namespace MistikKiraathane.UI
             var rootImg = gameObject.GetComponent<Image>() ?? gameObject.AddComponent<Image>();
             rootImg.color = PlaytestUIStyles.BgRoot;
 
-            // 1) TOP STATUS BAR
+            // 1) TOP STATUS BAR — full width, 90px tall
             var topBar = PlaytestUIHelpers.CreateRegion("TopBar", transform,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -90f), new Vector2(0f, 0f),
                 PlaytestUIStyles.BgTopBar);
-
             _statusPanel = new PlaytestStatusPanel();
             _statusPanel.Build(topBar.transform, _gm);
 
-            // 2) LEFT — DICE PANEL + DICE SHOP
-            var leftPanel = PlaytestUIHelpers.CreateRegion("DicePanel", transform,
-                new Vector2(0f, 0f), new Vector2(0.25f, 1f),
-                new Vector2(0f, 0f), new Vector2(-2f, -92f),
-                PlaytestUIStyles.BgLeft);
+            // 2) BOTTOM NAV BAR — full width, 50px tall
+            BuildBottomNav();
 
+            // 3) LEFT — DICE PANEL (full left column, DiceShop moved to drawer)
+            var leftPanel = PlaytestUIHelpers.CreateRegion("DicePanel", transform,
+                new Vector2(0f, 0f), new Vector2(0.45f, 1f),
+                new Vector2(0f, 52f), new Vector2(-2f, -92f),
+                PlaytestUIStyles.BgLeft);
             _dicePanel = new PlaytestDicePanel();
             _dicePanel.Build(leftPanel.transform, _gm, SelectDie, SelectFace, RefreshAll);
 
-            _diceShopPanel = new PlaytestDiceShopPanel();
-            _diceShopPanel.Build(leftPanel.transform, _gm, RefreshAll);
-
-            // 3) CENTER TOP — MARKET PANEL (y = 0.50 .. 1.0)
-            var marketRegion = PlaytestUIHelpers.CreateRegion("MarketPanel", transform,
-                new Vector2(0.25f, 0.50f), new Vector2(0.65f, 1f),
-                new Vector2(2f, 0f), new Vector2(-2f, -92f),
-                PlaytestUIStyles.BgMarket);
-
-            _marketPanel = new PlaytestMarketPanel();
-            _marketPanel.Build(marketRegion.transform, _gm, RefreshAll, InspectMarketBuff);
-
-            // 4) CENTER MID — GLOBAL PASSIVE PANEL (y = 0.30 .. 0.50)
-            var gpRegion = PlaytestUIHelpers.CreateRegion("GPPanel", transform,
-                new Vector2(0.25f, 0.30f), new Vector2(0.65f, 0.50f),
-                new Vector2(2f, 2f), new Vector2(-2f, -2f),
-                new Color(0.09f, 0.08f, 0.16f, 1f));
-
-            _globalPassivePanel = new PlaytestGlobalPassivePanel();
-            _globalPassivePanel.Build(gpRegion.transform, _gm, RefreshAll, InspectGPOffer, InspectOwnedGP);
-
-            // 5) CENTER BOTTOM — INVENTORY PANEL (y = 0.0 .. 0.30)
-            var invRegion = PlaytestUIHelpers.CreateRegion("InvPanel", transform,
-                new Vector2(0.25f, 0f), new Vector2(0.65f, 0.30f),
-                new Vector2(2f, 2f), new Vector2(-2f, -2f),
-                PlaytestUIStyles.BgInventory);
-
-            _inventoryPanel = new PlaytestInventoryPanel();
-            _inventoryPanel.Build(invRegion.transform, _gm, SelectBuff,
-                OnEquipClicked, OnEquipToFaceClicked, OnRemoveFromFaceClicked);
-
-            // 6) RIGHT — CONTROLS + LOG
+            // 4) RIGHT — CONTROLS + DETAIL + MINI LOG
             var rightPanel = PlaytestUIHelpers.CreateRegion("RightPanel", transform,
-                new Vector2(0.65f, 0f), new Vector2(1f, 1f),
-                new Vector2(2f, 0f), new Vector2(0f, -92f),
+                new Vector2(0.45f, 0f), new Vector2(1f, 1f),
+                new Vector2(2f, 52f), new Vector2(0f, -92f),
                 PlaytestUIStyles.BgRight);
 
             _turnControlsPanel = new PlaytestTurnControlsPanel();
             _turnControlsPanel.Build(rightPanel.transform, _gm, OnNewRun, RefreshAll);
 
             var detailRegion = PlaytestUIHelpers.CreateRegion("DetailPanel", rightPanel.transform,
-                new Vector2(0f, 0.35f), new Vector2(1f, 0.65f),
+                new Vector2(0f, 0.28f), new Vector2(1f, 0.65f),
                 new Vector2(2f, 2f), new Vector2(-2f, -2f),
                 new Color(0.08f, 0.08f, 0.14f, 1f));
             _detailPanel = new PlaytestDetailPanel();
             _detailPanel.Build(detailRegion.transform);
 
-            _logPanel = new PlaytestLogPanel();
-            _logPanel.Build(rightPanel.transform);
+            var miniLogRegion = PlaytestUIHelpers.CreateRegion("MiniLog", rightPanel.transform,
+                new Vector2(0f, 0f), new Vector2(1f, 0.28f),
+                new Vector2(2f, 2f), new Vector2(-2f, -2f),
+                new Color(0f, 0f, 0f, 0f));
+            _miniLog = new PlaytestLogPanel(4);
+            _miniLog.Build(miniLogRegion.transform);
+
+            // 5) DRAWER ROOT — overlay, initially inactive (built last so it renders on top)
+            BuildDrawerRoot();
+        }
+
+        private void BuildBottomNav()
+        {
+            var nav = PlaytestUIHelpers.CreateRegion("BottomNav", transform,
+                new Vector2(0f, 0f), new Vector2(1f, 0f),
+                new Vector2(0f, 0f), new Vector2(0f, 50f),
+                new Color(0.06f, 0.06f, 0.10f, 1f));
+
+            var btnsGo = new GameObject("NavBtns");
+            btnsGo.transform.SetParent(nav.transform, false);
+            var btnsRT = btnsGo.AddComponent<RectTransform>();
+            btnsRT.anchorMin = Vector2.zero;
+            btnsRT.anchorMax = Vector2.one;
+            btnsRT.offsetMin = new Vector2(2f, 2f);
+            btnsRT.offsetMax = new Vector2(-2f, -2f);
+            var hlg = btnsGo.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing               = 4f;
+            hlg.childControlWidth     = true;
+            hlg.childControlHeight    = true;
+            hlg.childForceExpandWidth  = true;
+            hlg.childForceExpandHeight = true;
+
+            AddNavBtn(btnsGo.transform, "MARKET",       () => ToggleDrawer(DrawerPage.Market));
+            AddNavBtn(btnsGo.transform, "ENVANTER",     () => ToggleDrawer(DrawerPage.Inventory));
+            AddNavBtn(btnsGo.transform, "GLOBAL",       () => ToggleDrawer(DrawerPage.GlobalPassive));
+            AddNavBtn(btnsGo.transform, "ZAR MARKETİ", () => ToggleDrawer(DrawerPage.DiceShop));
+            AddNavBtn(btnsGo.transform, "LOG",          () => ToggleDrawer(DrawerPage.Log));
+        }
+
+        private static void AddNavBtn(Transform parent, string label, Action onClick)
+        {
+            var go = new GameObject("NB_" + label);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<Image>().color = new Color(0.15f, 0.15f, 0.28f);
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(() => onClick?.Invoke());
+            var le = go.AddComponent<LayoutElement>();
+            le.flexibleWidth = 1f;
+            PlaytestUIHelpers.AttachBtnLabel(go.transform, label, PlaytestUIStyles.FontSmall);
+        }
+
+        private void BuildDrawerRoot()
+        {
+            // Overlay: covers center+right area, above BottomNav, below TopBar
+            _drawerRoot = PlaytestUIHelpers.CreateRegion("DrawerRoot", transform,
+                new Vector2(0.25f, 0f), new Vector2(1f, 1f),
+                new Vector2(2f, 54f), new Vector2(-2f, -92f),
+                new Color(0.05f, 0.05f, 0.10f, 0.97f));
+
+            // Header bar — 50px tall at top of drawer
+            var header = PlaytestUIHelpers.CreateRegion("DrawerHeader", _drawerRoot.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, -50f), new Vector2(0f, 0f),
+                new Color(0.08f, 0.08f, 0.20f, 1f));
+
+            _drawerTitleText = PlaytestUIHelpers.CreateText("DrawerTitle", header.transform,
+                "", PlaytestUIStyles.FontTitle, Color.yellow);
+            PlaytestUIHelpers.SetAnchors(_drawerTitleText.gameObject,
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(8f, 0f), new Vector2(-62f, 0f));
+
+            var closeBtn = PlaytestUIHelpers.CreateButton("CloseBtn", header.transform,
+                "[ X ]", CloseDrawer,
+                new Color(0.6f, 0.1f, 0.1f));
+            PlaytestUIHelpers.SetAnchors(closeBtn.gameObject,
+                new Vector2(1f, 0f), new Vector2(1f, 1f),
+                new Vector2(-60f, 4f), new Vector2(-4f, -4f));
+
+            // Content area — fills drawer below header
+            var contentArea = PlaytestUIHelpers.CreateRegion("DrawerContent", _drawerRoot.transform,
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, -52f),
+                new Color(0f, 0f, 0f, 0f));
+
+            // Create pages (all start inactive)
+            for (int i = 1; i < _drawerPages.Length; i++)
+                BuildDrawerPage(i, "Page" + (DrawerPage)i, contentArea.transform);
+
+            // Build panels inside their pages
+            _marketPanel = new PlaytestMarketPanel();
+            _marketPanel.Build(
+                _drawerPages[(int)DrawerPage.Market].transform,
+                _gm, RefreshAll, InspectMarketBuff);
+
+            _inventoryPanel = new PlaytestInventoryPanel();
+            _inventoryPanel.Build(
+                _drawerPages[(int)DrawerPage.Inventory].transform,
+                _gm, SelectBuff, OnEquipClicked, OnEquipToFaceClicked, OnRemoveFromFaceClicked);
+
+            _globalPassivePanel = new PlaytestGlobalPassivePanel();
+            _globalPassivePanel.Build(
+                _drawerPages[(int)DrawerPage.GlobalPassive].transform,
+                _gm, RefreshAll, InspectGPOffer, InspectOwnedGP);
+
+            // DiceShop: wrap in a top-anchored 320px strip so internal 300px region renders near top
+            var shopPageTransform = _drawerPages[(int)DrawerPage.DiceShop].transform;
+            var shopWrap = new GameObject("ShopWrap");
+            shopWrap.transform.SetParent(shopPageTransform, false);
+            var shopWrapRT = shopWrap.AddComponent<RectTransform>();
+            shopWrapRT.anchorMin = new Vector2(0f, 1f);
+            shopWrapRT.anchorMax = new Vector2(1f, 1f);
+            shopWrapRT.offsetMin = new Vector2(0f, -320f);
+            shopWrapRT.offsetMax = new Vector2(0f, 0f);
+            _diceShopPanel = new PlaytestDiceShopPanel();
+            _diceShopPanel.Build(shopWrap.transform, _gm, RefreshAll);
+
+            _fullLog = new PlaytestLogPanel(200);
+            _fullLog.Build(_drawerPages[(int)DrawerPage.Log].transform);
+
+            _drawerRoot.SetActive(false);
+        }
+
+        private void BuildDrawerPage(int idx, string name, Transform parent)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            go.SetActive(false);
+            _drawerPages[idx] = go;
         }
     }
 }

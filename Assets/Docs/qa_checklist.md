@@ -887,4 +887,86 @@ Status:                Open / In Progress / Fixed / Closed
 
 ---
 
+## v0.4.1.3 — Playtest UI Drawer Layout Tests
+
+### DW1 — Main Screen Defaults
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DW1.1 | Start game, enter Play mode | Main screen shows: TopBar, Dice panel (left), Controls+Detail+MiniLog (right), BottomNav (bottom). | |
+| DW1.2 | Market not visible | No Market panel visible by default. | |
+| DW1.3 | Inventory not visible | No Inventory panel visible by default. | |
+| DW1.4 | Global Passive not visible | No Global Passive panel visible by default. | |
+| DW1.5 | Dice Shop not visible | No Dice Shop panel visible by default. | |
+| DW1.6 | BottomNav visible | 5 buttons visible at bottom: MARKET, ENVANTER, GLOBAL, ZAR MARKETİ, LOG. | |
+| DW1.7 | Mini log visible | Right column shows compact log (up to 4 lines). | |
+
+**Section result:** _____ / 7 passed
+
+---
+
+### DW2 — Drawer Open/Close
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DW2.1 | Click MARKET button | Market drawer opens. Header shows "■ MARKET". | |
+| DW2.2 | Click ENVANTER button | Inventory drawer opens. Market drawer closes. | |
+| DW2.3 | Click GLOBAL button | Global Passive drawer opens. | |
+| DW2.4 | Click ZAR MARKETİ button | Dice Shop drawer opens. | |
+| DW2.5 | Click LOG button | Full log drawer opens, scrollable. | |
+| DW2.6 | Click [X] button | Drawer closes. Main screen visible again. | |
+| DW2.7 | Click same nav button while drawer open | Drawer closes (toggle). | |
+| DW2.8 | Only one drawer open at a time | Opening new drawer auto-closes previous. | |
+| DW2.9 | Click New Run | Drawer closes; main screen resets. | |
+
+**Section result:** _____ / 9 passed
+
+---
+
+### DW3 — Actions from Drawers
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DW3.1 | Open Market drawer, buy a buff | Buff purchased, gold updated, market refreshes. | |
+| DW3.2 | Reroll market from drawer | Reroll cost deducted, slots refresh. | |
+| DW3.3 | Open Inventory drawer, click [SEC] on buff | Buff selected; Detail panel (main screen right col) updates. | |
+| DW3.4 | Inventory drawer: equip buff to die | Buff equipped; die capacity updated. | |
+| DW3.5 | Inventory drawer: equip buff to face | Face slot updated. | |
+| DW3.6 | Inventory drawer: remove from face | Face slot cleared. | |
+| DW3.7 | Open Global drawer, buy a GP | GP purchased; owned slots updated. | |
+| DW3.8 | Global drawer: sell owned GP | GP removed; gold refunded. | |
+| DW3.9 | Open Dice Shop drawer, buy a die | New die appears in dice list on main screen. | |
+| DW3.10 | Roll dice from main screen while drawer open | Roll resolves; mini log updates; detail card stays. | |
+
+**Section result:** _____ / 10 passed
+
+---
+
+### DW4 — Log Behavior
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DW4.1 | Events fire (buy, roll, end turn) | Mini log shows last 4 lines. | |
+| DW4.2 | Open LOG drawer | Full log shows more history (up to 200 lines, scrollable). | |
+| DW4.3 | Continue playing with LOG drawer open | New messages appear in both mini log and full log. | |
+| DW4.4 | DicePanel full height | No dead 300px space at bottom of dice list after DiceShop removal from left panel. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### DW5 — Regression
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| DW5.1 | Full turn: market → buy buff → equip → roll → end turn | All phases work. No compile or runtime errors. | |
+| DW5.2 | Global Passive hooks fire | ThirdRollBonus, LowFaceBoost, etc. still apply during rolls. | |
+| DW5.3 | Face-aware buffs trigger | Face-attached buffs fire only on correct face rolls. | |
+| DW5.4 | Reroll cost formula correct | Reroll scaling (base + rerollCount×2) unchanged. | |
+| DW5.5 | Detail card always visible | Inspect buttons inside any drawer update the always-visible detail card. | |
+
+**Section result:** _____ / 5 passed
+
+---
+
 *End of qa_checklist.md*

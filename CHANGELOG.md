@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.4.1.3 — Playtest UI Drawer Layout
+Date: 2026-05-15
+
+### Changed
+- Moved Market, Inventory, Global Passives, Dice Shop, and Full Log into overlay drawer pages. They are no longer visible on the main screen by default.
+- Added bottom navigation bar (full width, 50px) with toggle buttons: MARKET, ENVANTER, GLOBAL, ZAR MARKETİ, LOG.
+- Added DrawerRoot overlay with dark background, header title, and [X] close button. Drawer renders on top of the main UI and covers the center+right area.
+- Added DrawerPage enum (None/Market/Inventory/GlobalPassive/DiceShop/Log). Only one drawer page is active at a time. Clicking the same button again closes the drawer.
+- PlaytestLogPanel: added `maxLines` constructor param (default 30). Build() now fills its parent region entirely instead of using a hardcoded 35% anchor.
+- Mini log (maxLines=4) built in right column — always visible. Full log (maxLines=200) built in LOG drawer. OnLogMessage appends to both.
+- PlaytestDicePanel: removed 300px bottom offset that was reserved for DiceShop in the same parent. Scroll area now fills full parent height.
+- Left panel expanded to 45% screen width. Right panel expanded to 55%. Center column eliminated.
+- RefreshAll() skips hidden drawer panels; only refreshes the active drawer page.
+- CloseDrawer() called on new run.
+
+### Unchanged
+- All gameplay logic (combat, economy, buffs, face system, global passives, boss).
+- All panel Build() / Refresh() method signatures for drawer panels.
+- Inspect [?] callbacks — still update the always-visible DetailPanel.
+- Buy / sell / equip / reroll / roll actions still work from within drawers.
+
+---
+
 ## v0.4.1.2 — Detail Card / Inspector UI Patch
 Date: 2026-05-15
 
