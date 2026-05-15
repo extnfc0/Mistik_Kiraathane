@@ -12,15 +12,16 @@
 | Field | Value | Source |
 |-------|-------|--------|
 | Starting health | 3 | `GameConstants.StartingHealth` |
-| Starting gold | 15 | `GameConstants.StartingGold` |
-| AP at turn start | 6/6 | StartingAP=3 + APPerTurn=3, capped at MaxAP=6 |
-| Turn 1 target score | 8 | `GameConstants.TargetScores[0]` |
-| Turn 2 target score | 12 | `GameConstants.TargetScores[1]` |
-| Gold per turn | +15 | `GameConstants.GoldPerTurn` |
+| Starting gold | 30 | `GameConstants.StartingGold` |
+| AP at turn start | 8/8 | StartingAP=4 + APPerTurn=4, capped at MaxAP=8 |
+| Turn 1 target score | 8 | `GameConstants.GetTargetScore(1)` |
+| Turn 2 target score | 12 | `GameConstants.GetTargetScore(2)` |
+| Turn 8 target score | ~82 | `GetBossTargetScore(8)` = (53+68)/2 × 1.35 |
+| Gold per turn | +15 (T1) to +30 (T6+) | `GameConstants.GetGoldRewardForTurn()` |
 | Efficiency bonus | +10 | `GameConstants.GoldEfficiencyBonus` (1-roll success) |
 | Max dice | 5 | `GameConstants.MaxDiceCount` |
-| Market slots | 4 | `GameConstants.MarketSlotCount` |
-| Boss activation turn | 3 | `GameConstants.BossActivationTurn` |
+| Market slots | 3 (T1-16) / 4 (T17+) | `GameConstants.GetMarketSlotCountForTurn()` |
+| Boss turns | T8, T16, T24... | `GameConstants.IsBossTurn(n)` = n % 8 == 0 |
 
 ---
 
@@ -989,6 +990,92 @@ Status:                Open / In Progress / Fixed / Closed
 | DW5.3 | Face-aware buffs trigger | Face-attached buffs fire only on correct face rolls. | |
 | DW5.4 | Reroll cost formula correct | Reroll scaling (base + rerollCount×2) unchanged. | |
 | DW5.5 | Detail card always visible | Inspect buttons inside any drawer update the always-visible detail card. | |
+
+**Section result:** _____ / 5 passed
+
+---
+
+---
+
+## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle Test Matrix
+
+### PC1 — AP Values
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC1.1 | Start game, check status bar | AP shows 4/8 (StartingAP=4, MaxAP=8). | |
+| PC1.2 | Spend 3 AP (3 rolls at 1 AP each) | AP = 1/8. | |
+| PC1.3 | End turn, next turn starts | AP refreshes by +4 (APPerTurn=4). E.g. 1 AP + 4 = 5/8. | |
+| PC1.4 | AP never exceeds 8 | Roll until AP = 4, end turn. AP becomes 8/8, not 12. | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### PC2 — Target Score Curve
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC2.1 | Turn 1 target | Hedef Skor = 8. | |
+| PC2.2 | Turn 2 target | Hedef Skor = 12. | |
+| PC2.3 | Turn 7 target | Hedef Skor = 53. | |
+| PC2.4 | Turn 9 target | Hedef Skor = 68. | |
+| PC2.5 | Turn 17 target | Hedef Skor = 268. | |
+
+**Section result:** _____ / 5 passed
+
+---
+
+### PC3 — Recurring Boss Cycle
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC3.1 | Advance to Turn 8 | Log: "⚔️ Boss turu: Tur 8." Boss activated. HP = 80. | |
+| PC3.2 | Turn 8 target score | Hedef Skor ≈ 82 (midpoint of T7=53 and T9=68, × 1.35). | |
+| PC3.3 | Defeat boss on Turn 8 | Log: "Boss temizlendi!" Gold += 20. If health < 3: +1 health. | |
+| PC3.4 | Turns 9–15 | No boss. Normal turns. ShouldActivateOnTurn returns false. | |
+| PC3.5 | Advance to Turn 16 | New boss activates. Log: "⚔️ Boss turu: Tur 16." HP = 80. | |
+| PC3.6 | Turn 16 target score | Higher than Turn 8 (scaled curve). | |
+| PC3.7 | Boss survives Turn 8 (player doesn't defeat it) | Boss stays active on Turn 9. IsBossActive = true. | |
+
+**Section result:** _____ / 7 passed
+
+---
+
+### PC4 — Fail Tolerance
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC4.1 | Fail turn score, no boss active | Health -1. Log: "1 can kaybedildi." | |
+| PC4.2 | Fail turn score, boss is active | Health -2. Log: "2 can kaybedildi." | |
+| PC4.3 | NazarBoncugu: fail turn while boss active | Block fires. Log: "Can kaybı engellendi!". No health loss. | |
+| PC4.4 | Health reaches 0 | Run ends. Log includes "Run sona erdi. Tur: N." | |
+
+**Section result:** _____ / 4 passed
+
+---
+
+### PC5 — Endless Mode
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC5.1 | Survive to Turn 11 | Run continues. No "Tüm turlar tamamlandı!" message. | |
+| PC5.2 | Survive to Turn 17 | Run continues. Market slots expand to 4. | |
+| PC5.3 | Run only ends on death | The only run-end condition is health ≤ 0. Winning a run is not possible via turn count. | |
+
+**Section result:** _____ / 3 passed
+
+---
+
+### PC6 — Regression
+
+| # | Action | Expected | P/F |
+|---|--------|----------|-----|
+| PC6.1 | GP market gate intact | No GP offers on Turn 1 (shows "Turn 2'de açılır."). | |
+| PC6.2 | GP balance intact | SingleDieStarter +4, LowFaceBoost +2, OddPreference +4, InventoryInvestor cap +3. | |
+| PC6.3 | Reroll scaling intact | Reroll cost = base + rerollCount×2. Rehin+Coupon no-stack. | |
+| PC6.4 | Face system intact | Face-aware buffs equip, trigger, and remove correctly. | |
+| PC6.5 | Gold curve intact | Turn 1 = +15g, Turn 6+ = +30g. Efficiency bonus = +10g. | |
 
 **Section result:** _____ / 5 passed
 

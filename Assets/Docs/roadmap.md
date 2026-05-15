@@ -338,6 +338,19 @@ Implemented:
 
 ---
 
+## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle
+**Status: Done**
+
+Implemented:
+- AP raised: StartingAP 3→4, MaxAP 6→8, APPerTurn 3→4.
+- TargetScores[] array removed. Replaced with GetNormalTargetScore (switch T1-T17 + exponential tail for T18+), GetBossTargetScore (midpoint × 1.35), GetTargetScore (dispatch).
+- IsBossTurn(turn) added: true for turn % 8 == 0.
+- BossManager.ShouldActivateOnTurn: recurring check via IsBossTurn instead of one-time activateOnTurn threshold.
+- RuntimeDataInitializer: BossData activateOnTurn 3→8, goldReward 30→20.
+- TurnManager: fixed Turn 10 run-end removed (endless mode). Boss fail: -2 health (vs -1 on normal turns). Boss clear: "Boss temizlendi!" + heal +1. Boss activation telemetry log. EndRun loss message includes turn number.
+
+---
+
 ## v0.5 — Boss + Greed Systems
 **Status: Planned**
 

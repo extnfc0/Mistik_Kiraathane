@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle
+Date: 2026-05-15
+
+### Changed
+- GameConstants: StartingAP 3→4, MaxAP 6→8, APPerTurn 3→4. Players start with more action headroom and can accumulate more AP across turns.
+- GameConstants: TargetScores[] array removed. Replaced with three methods: `GetNormalTargetScore(turn)` (smooth switch-table + exponential tail), `GetBossTargetScore(turn)` (midpoint×1.35 interpolation), `GetTargetScore(turn)` (dispatches by IsBossTurn).
+- GameConstants: `IsBossTurn(turn)` added — true for every 8th turn (T8, T16, T24, ...).
+- GameConstants: BossActivationTurn updated from 3 to 8 (informational constant; actual schedule driven by IsBossTurn).
+- BossManager.ShouldActivateOnTurn(): changed from "no boss exists AND turn >= activateOnTurn" to "no active boss AND IsBossTurn(turn)". Boss now recurs every 8th turn throughout the run.
+- RuntimeDataInitializer: BossData activateOnTurn 3→8, goldReward 30→20.
+- TurnManager.EndTurn(): removed the fixed run-end condition (turn > 10 + boss defeated). Runs are now endless — the only run-end is death (health ≤ 0).
+- TurnManager.EndTurn(): health loss on target miss changed from fixed -1 to -2 when `IsBossActive` (-1 otherwise). Boss turns are more punishing.
+- TurnManager.EndTurn(): boss defeat now triggers "Boss temizlendi!" log line and heals +1 health if below max.
+- TurnManager.StartTurn(): when boss activates, logs "⚔️ Boss turu: Tur N." telemetry line.
+- TurnManager.EndRun(false): loss message now includes `Tur: {currentTurn}`.
+
+### Unchanged
+- All buff effects, face system, economy values, market prices, GP balance (v0.4.2 intact).
+- Reroll cost formula (v0.4.1.1 intact).
+- Boss data: maxHP 80, sealedBuffCount 1, damageThreshold 40, sealDuration 2. Only activateOnTurn and goldReward changed.
+- NazarBoncuğu defensive health block still applies to boss-turn fails as well.
+
+---
+
 ## v0.4.2 — Global Passive Balance Tuning
 Date: 2026-05-15
 

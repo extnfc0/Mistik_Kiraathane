@@ -1,8 +1,28 @@
 # Mistik Kiraathane
 
+## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle
+Date: 2026-05-15
+Status: Current milestone — PACING PATCH.
+
+Transforms runs from fixed-length sprints into open-ended sessions with escalating recurring boss encounters.
+
+Includes:
+- AP raised: StartingAP 3→4, MaxAP 6→8, APPerTurn 3→4
+- Target score curve replaced: smooth switch-table for T1-T17; exponential tail for T18+ (×1.18/turn)
+- Boss turns every 8th turn (T8, T16, T24...): IsBossTurn(n) = n % 8 == 0
+- BossManager recurring: ShouldActivateOnTurn uses IsBossTurn instead of one-time activateOnTurn check
+- Boss goldReward 30→20; boss turn target score = midpoint(T±1) × 1.35
+- Fixed Turn 10 run-end condition removed; runs are endless until death
+- Boss turn fail: -2 health instead of -1
+- Boss clear: +1 health if below max
+- Boss activation telemetry: "⚔️ Boss turu: Tur N."
+- EndRun loss message includes Tur: N
+
+---
+
 ## v0.4.2 — Global Passive Balance Tuning
 Date: 2026-05-15
-Status: Current milestone — BALANCE PATCH.
+Status: Superseded by v0.4.3.
 
 Reduces early Global Passive snowball and restores early-game tension.
 

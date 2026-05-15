@@ -7,27 +7,12 @@ namespace MistikKiraathane.Core
         // Starting values
         public const int StartingHealth = 3;
         public const int StartingGold = 30;
-        public const int StartingAP = 3;
-        public const int MaxAP = 6;
-        public const int APPerTurn = 3;
+        public const int StartingAP = 4;
+        public const int MaxAP = 8;
+        public const int APPerTurn = 4;
 
         // Dice limits
         public const int MaxDiceCount = 5;
-
-        // Target scores per turn (index 0 = turn 1)
-        public static readonly int[] TargetScores = new int[]
-        {
-            8,   // Turn 1
-            12,  // Turn 2
-            16,  // Turn 3
-            24,  // Turn 4
-            35,  // Turn 5
-            50,  // Turn 6
-            70,  // Turn 7
-            95,  // Turn 8
-            125, // Turn 9
-            160  // Turn 10
-        };
 
         // Gold rewards
         public const int GoldEfficiencyBonus = 10;
@@ -37,26 +22,72 @@ namespace MistikKiraathane.Core
         public const int MarketSlotCount = 4;
         public const int MaxMarketLevel = 4;
 
-        // Boss defaults
-        public const int BossActivationTurn = 3;
+        // Boss defaults (informational; schedule is driven by IsBossTurn)
+        public const int BossActivationTurn = 8;
 
         // Combat log
         public const int MaxLogLines = 200;
 
         /// <summary>
-        /// Returns the target score for a given turn number (1-indexed).
-        /// Returns the last target if turn exceeds defined targets.
+        /// True for every 8th turn (Turn 8, 16, 24 ...).
         /// </summary>
-        public static int GetTargetScore(int turnNumber)
+        public static bool IsBossTurn(int turn)
         {
-            int index = turnNumber - 1;
-            if (index < 0) return TargetScores[0];
-            if (index >= TargetScores.Length) return TargetScores[TargetScores.Length - 1];
-            return TargetScores[index];
+            return turn > 0 && turn % 8 == 0;
         }
 
         /// <summary>
-        /// Returns gold reward for the given turn (1-indexed).
+        /// Base target score for non-boss turns.
+        /// Also used by GetBossTargetScore to interpolate adjacent turns.
+        /// </summary>
+        public static int GetNormalTargetScore(int turnNumber)
+        {
+            switch (turnNumber)
+            {
+                case 1:  return 8;
+                case 2:  return 12;
+                case 3:  return 17;
+                case 4:  return 23;
+                case 5:  return 31;
+                case 6:  return 41;
+                case 7:  return 53;
+                case 8:  return 61;   // fallback; this turn is a boss turn
+                case 9:  return 68;
+                case 10: return 86;
+                case 11: return 107;
+                case 12: return 132;
+                case 13: return 160;
+                case 14: return 192;
+                case 15: return 228;
+                case 16: return 248;  // fallback; this turn is a boss turn
+                case 17: return 268;
+                default:
+                    if (turnNumber <= 0) return 8;
+                    return Mathf.RoundToInt(268f * Mathf.Pow(1.18f, turnNumber - 17));
+            }
+        }
+
+        /// <summary>
+        /// Boss target score: 35% above the midpoint of adjacent normal turns.
+        /// </summary>
+        public static int GetBossTargetScore(int turnNumber)
+        {
+            float mid = (GetNormalTargetScore(turnNumber - 1) + GetNormalTargetScore(turnNumber + 1)) / 2f;
+            return Mathf.RoundToInt(mid * 1.35f);
+        }
+
+        /// <summary>
+        /// Target score for any turn. Boss turns use GetBossTargetScore.
+        /// </summary>
+        public static int GetTargetScore(int turnNumber)
+        {
+            return IsBossTurn(turnNumber)
+                ? GetBossTargetScore(turnNumber)
+                : GetNormalTargetScore(turnNumber);
+        }
+
+        /// <summary>
+        /// Gold reward for the given turn (1-indexed).
         /// Temporary curve until act-based economy is implemented.
         /// </summary>
         public static int GetGoldRewardForTurn(int turnNumber)
@@ -70,9 +101,8 @@ namespace MistikKiraathane.Core
         }
 
         /// <summary>
-        /// Returns market buff slot count for the given turn (1-indexed).
-        /// Turns 1-16 = 3 slots (Act 1-2). Turn 17+ = 4 slots (Act 3+).
-        /// Replace with act-based logic when the act system is implemented.
+        /// Market buff slot count for the given turn (1-indexed).
+        /// Turns 1-16 = 3 slots. Turn 17+ = 4 slots.
         /// </summary>
         public static int GetMarketSlotCountForTurn(int turnNumber)
         {
@@ -80,8 +110,8 @@ namespace MistikKiraathane.Core
         }
 
         /// <summary>
-        /// Returns the market price multiplier for the given turn.
-        /// Turn 1-2 = x1.00. Each turn after adds +0.05, capped at x1.60.
+        /// Market price multiplier for the given turn.
+        /// Turn 1-2 = x1.00; each turn after adds +0.05, capped at x1.60.
         /// </summary>
         public static float GetMarketPriceMultiplierForTurn(int turnNumber)
         {
@@ -89,8 +119,7 @@ namespace MistikKiraathane.Core
         }
 
         /// <summary>
-        /// Returns the scaled price for a buff at the given turn.
-        /// Uses CeilToInt rounding; never returns below 1.
+        /// Scaled price for a buff at the given turn.
         /// </summary>
         public static int GetScaledPrice(int basePrice, int turnNumber)
         {

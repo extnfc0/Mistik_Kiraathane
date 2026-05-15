@@ -235,7 +235,7 @@ namespace MistikKiraathane.Core
         {
             _gameManager.bossData = BossData.Create(
                 "ZabitaBaskini", "Zabıta Baskını",
-                80, 3, 1, 40, 2, 30
+                80, 8, 1, 40, 2, 20
             );
         }
 

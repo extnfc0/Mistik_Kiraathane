@@ -81,11 +81,12 @@ namespace MistikKiraathane.Boss
 
         /// <summary>
         /// Check if boss should activate at the start of a turn.
+        /// Returns true on every boss turn (T8, T16, T24...) unless one is currently active.
         /// </summary>
         public bool ShouldActivateOnTurn(int turnNumber)
         {
-            if (_runState.currentBoss != null) return false; // Already active or defeated
-            return turnNumber >= _bossData.activateOnTurn;
+            if (_runState.currentBoss != null && !_runState.currentBoss.isDefeated) return false;
+            return GameConstants.IsBossTurn(turnNumber);
         }
 
         /// <summary>

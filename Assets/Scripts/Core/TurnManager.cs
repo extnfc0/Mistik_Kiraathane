@@ -80,6 +80,7 @@ namespace MistikKiraathane.Core
             if (_bossManager.ShouldActivateOnTurn(turn))
             {
                 _bossManager.ActivateBoss();
+                EventBus.FireLogMessage($"⚔️ Boss turu: Tur {turn}.");
             }
 
             // Boss manipulation at turn start
@@ -152,8 +153,9 @@ namespace MistikKiraathane.Core
                 bool blocked = _resolver.CheckDefensiveBuffs(_runState);
                 if (!blocked)
                 {
-                    bool died = _runState.ModifyHealth(-1);
-                    EventBus.FireLogMessage($"1 can kaybedildi. Kalan can: {_runState.health}");
+                    int healthLoss = _bossManager.IsBossActive ? 2 : 1;
+                    bool died = _runState.ModifyHealth(-healthLoss);
+                    EventBus.FireLogMessage($"{healthLoss} can kaybedildi. Kalan can: {_runState.health}");
 
                     if (died)
                     {
@@ -171,7 +173,16 @@ namespace MistikKiraathane.Core
             // Boss damage
             if (_bossManager.IsBossActive)
             {
-                _bossManager.ApplyDamage(totalDamage);
+                bool bossDefeated = _bossManager.ApplyDamage(totalDamage);
+                if (bossDefeated)
+                {
+                    EventBus.FireLogMessage("Boss temizlendi!");
+                    if (_runState.health < GameConstants.StartingHealth)
+                    {
+                        _runState.ModifyHealth(1);
+                        EventBus.FireLogMessage($"+1 Can (boss temizleme bonusu). Kalan can: {_runState.health}");
+                    }
+                }
             }
 
             // Gold rewards
@@ -188,15 +199,6 @@ namespace MistikKiraathane.Core
 
             // Advance turn
             _runState.currentTurn++;
-
-            // Check if run should end (turn 10 completed + boss defeated)
-            if (_runState.currentTurn > GameConstants.TargetScores.Length &&
-                (_runState.currentBoss == null || _runState.currentBoss.isDefeated))
-            {
-                EventBus.FireLogMessage("🏆 Tüm turlar tamamlandı!");
-                EndRun(true);
-                return;
-            }
 
             EventBus.FireTurnEnd(turn);
 
@@ -243,7 +245,7 @@ namespace MistikKiraathane.Core
             if (won)
                 EventBus.FireLogMessage("🎊 Tebrikler! Run başarıyla tamamlandı!");
             else
-                EventBus.FireLogMessage("☠️ Run sona erdi. Tekrar deneyin!");
+                EventBus.FireLogMessage($"☠️ Run sona erdi. Tur: {_runState.currentTurn}");
         }
 
         private void SetPhase(GamePhase phase)
