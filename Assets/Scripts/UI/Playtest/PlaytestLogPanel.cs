@@ -34,10 +34,45 @@ namespace MistikKiraathane.UI
 
         internal void AppendLog(string msg)
         {
-            _logLines.Add(msg);
+            _logLines.Add(ColorizeLine(msg));
             if (_logLines.Count > _maxLines) _logLines.RemoveAt(0);
             if (_logText != null)
                 _logText.text = string.Join("\n", _logLines);
+        }
+
+        private static string ColorizeLine(string msg)
+        {
+            string low = msg.ToLowerInvariant();
+            // Boss / HP loss events
+            if (low.Contains("patron") || low.Contains("boss") || low.Contains("★"))
+                return $"<color={PlaytestUIStyles.HexBoss}>{msg}</color>";
+            // Turn headers
+            if (low.Contains("=== tur"))
+                return $"<color={PlaytestUIStyles.HexBossWarn}><b>{msg}</b></color>";
+            // HP / damage loss
+            if (low.Contains("can kayb") || low.Contains("-2 hp") || low.Contains("-1 hp")
+                || low.Contains("hasar") && low.Contains("hp"))
+                return $"<color={PlaytestUIStyles.HexHP}>{msg}</color>";
+            // Gold gains
+            if (low.Contains("altın") || low.Contains("kazandı") || low.Contains("+20g")
+                || low.Contains("ödül") || low.Contains("gold"))
+                return $"<color={PlaytestUIStyles.HexGold}>{msg}</color>";
+            // Purchase / equip successes
+            if (low.Contains("satın") || low.Contains("alındı") || low.Contains("takıldı")
+                || low.Contains("takildi") || low.Contains("equipped") || low.Contains("reroll"))
+                return $"<color={PlaytestUIStyles.HexSuccess}>{msg}</color>";
+            // Phase transitions
+            if (low.Contains("[faz]") || low.Contains("fazına") || low.Contains("fazi ba"))
+                return $"<color={PlaytestUIStyles.HexPhase}>{msg}</color>";
+            // Errors / invalid
+            if (low.Contains("hata") || low.Contains("geçersiz") || low.Contains("gecersiz")
+                || low.Contains("sadece") || low.Contains("yetersiz") || low.Contains("invalid"))
+                return $"<color={PlaytestUIStyles.HexHP}>{msg}</color>";
+            // Warnings
+            if (low.Contains("[uyar") || low.Contains("yaklaş"))
+                return $"<color={PlaytestUIStyles.HexBossWarn}>{msg}</color>";
+            // Default: dim gray
+            return $"<color={PlaytestUIStyles.HexMuted}>{msg}</color>";
         }
 
         private TextMeshProUGUI BuildLogScroll(Transform parent)
@@ -77,9 +112,10 @@ namespace MistikKiraathane.UI
             sr.content = contentRT;
 
             var t = contentGo.AddComponent<TextMeshProUGUI>();
-            t.text          = "(log boş)";
+            t.text          = $"<color={PlaytestUIStyles.HexDim}>(log boş)</color>";
             t.fontSize      = PlaytestUIStyles.FontMicro;
-            t.color         = new Color(0.8f, 0.8f, 0.8f);
+            t.color         = Color.white;
+            t.richText      = true;
             t.raycastTarget = false;
             return t;
         }

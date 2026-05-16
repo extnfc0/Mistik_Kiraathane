@@ -104,7 +104,16 @@ namespace MistikKiraathane.UI
         private void OnTurnStarted(int turnNumber)
         {
             if (turnNumber > 1)
-                EventBus.FireLogMessage($"=== TUR {turnNumber} ===");
+            {
+                bool thisBoss = GameConstants.IsBossTurn(turnNumber);
+                if (thisBoss)
+                    EventBus.FireLogMessage($"=== TUR {turnNumber} — ★ PATRON TURU! ===");
+                else
+                    EventBus.FireLogMessage($"=== TUR {turnNumber} ===");
+            }
+            bool nextBoss = GameConstants.IsBossTurn(turnNumber + 1);
+            if (nextBoss && !GameConstants.IsBossTurn(turnNumber))
+                EventBus.FireLogMessage($"[Uyarı] Sonraki tur patron! (T{turnNumber + 1})");
             RefreshAll();
         }
 

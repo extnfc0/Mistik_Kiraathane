@@ -43,6 +43,17 @@ namespace MistikKiraathane.UI
         internal static readonly Color BtnNewRun    = new Color(0.1f,  0.1f,  0.6f);
         internal static readonly Color BtnStartBoss = new Color(0.65f, 0.1f,  0.1f);
 
+        // Rich-text hex strings for TMP color tags
+        internal const string HexHP       = "#FF5555";
+        internal const string HexGold     = "#FFD700";
+        internal const string HexBoss     = "#FF7700";
+        internal const string HexBossWarn = "#FFCC00";
+        internal const string HexSuccess  = "#44FF88";
+        internal const string HexPhase    = "#88CCFF";
+        internal const string HexAP       = "#88FFDD";
+        internal const string HexMuted    = "#888888";
+        internal const string HexDim      = "#555555";
+
         internal static Color RarityColor(BuffRarity r)
         {
             switch (r)

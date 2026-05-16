@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 using MistikKiraathane.Core;
 
 namespace MistikKiraathane.UI
@@ -10,6 +11,7 @@ namespace MistikKiraathane.UI
         private Button _enterRollPhaseBtn;
         private Button _endTurnBtn;
         private Button _passTurnBtn;
+        private TextMeshProUGUI _phaseLabel;
         private GameManager _gm;
 
         internal void Build(Transform parent, GameManager gm,
@@ -26,7 +28,16 @@ namespace MistikKiraathane.UI
             PlaytestUIHelpers.CreateText("CtrlTitle", ctrlSection.transform,
                 "■ KONTROLLER", PlaytestUIStyles.FontTitle, Color.yellow)
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                    new Vector2(2f, -30f), new Vector2(-2f, 0f));
+                    new Vector2(2f, -28f), new Vector2(-2f, 0f));
+
+            _phaseLabel = PlaytestUIHelpers.CreateText("PhaseLabel", ctrlSection.transform,
+                "", PlaytestUIStyles.FontNormal, Color.white);
+            _phaseLabel.alignment    = TextAlignmentOptions.Center;
+            _phaseLabel.overflowMode = TextOverflowModes.Overflow;
+            _phaseLabel.richText     = true;
+            PlaytestUIHelpers.SetAnchors(_phaseLabel.gameObject,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(2f, -52f), new Vector2(-2f, -30f));
 
             var ctrlBtnsGo = new GameObject("CtrlBtns");
             ctrlBtnsGo.transform.SetParent(ctrlSection.transform, false);
@@ -74,10 +85,27 @@ namespace MistikKiraathane.UI
             bool runActive = _gm?.CurrentRun?.isRunActive == true;
             bool inMarket  = phase == GamePhase.MarketPhase && runActive;
             bool inRoll    = phase == GamePhase.RollPhase   && runActive;
+            bool bossActive = _gm?.bossManager?.IsBossActive == true;
 
             if (_enterRollPhaseBtn != null) _enterRollPhaseBtn.interactable = inMarket;
             if (_endTurnBtn        != null) _endTurnBtn.interactable        = inRoll;
             if (_passTurnBtn       != null) _passTurnBtn.interactable       = inRoll;
+
+            if (_phaseLabel != null)
+            {
+                if (!runActive)
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>";
+                else if (bossActive && inMarket)
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTIF</b></color>";
+                else if (bossActive && inRoll)
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON — ATIS FAZI</b></color>";
+                else if (inMarket)
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexGold}><b>◆ MARKET FAZI</b></color>";
+                else if (inRoll)
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexSuccess}><b>▶ ATIS FAZI</b></color>";
+                else
+                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexMuted}>{phase}</color>";
+            }
         }
     }
 }

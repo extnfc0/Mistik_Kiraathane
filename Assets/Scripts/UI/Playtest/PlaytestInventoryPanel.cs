@@ -39,7 +39,8 @@ namespace MistikKiraathane.UI
             // Selection info: die / face / buff / action / status on 5 lines
             _selectionText = PlaytestUIHelpers.CreateText("SelText", parent,
                 "Zar: -\nYuz: -\nBuff: -\nEylem: -\nDurum: -",
-                PlaytestUIStyles.FontMicro, Color.cyan);
+                PlaytestUIStyles.FontMicro, Color.white);
+            _selectionText.richText = true;
             PlaytestUIHelpers.SetAnchors(_selectionText.gameObject,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(4f, -136f), new Vector2(-4f, -34f));
@@ -151,7 +152,18 @@ namespace MistikKiraathane.UI
                     durum = "Gecerli — YUZE TAK kullan.";
             }
 
-            _selectionText.text = $"Zar: {dieStr}\nYuz: {faceStr}\nBuff: {buffStr}\nEylem: {eylem}\nDurum: {durum}";
+            string durumColor = durum.StartsWith("Geçerli") || durum.StartsWith("Gecerli")
+                ? PlaytestUIStyles.HexSuccess
+                : (durum.StartsWith("Geçersiz") || durum.StartsWith("Gecersiz") ? PlaytestUIStyles.HexHP : PlaytestUIStyles.HexBossWarn);
+            string eylemColor = string.IsNullOrEmpty(eylem) || eylem == "—"
+                ? PlaytestUIStyles.HexMuted : PlaytestUIStyles.HexPhase;
+
+            _selectionText.text =
+                $"<color={PlaytestUIStyles.HexMuted}>Zar:</color> {dieStr}\n" +
+                $"<color={PlaytestUIStyles.HexMuted}>Yüz:</color> {faceStr}\n" +
+                $"<color={PlaytestUIStyles.HexMuted}>Buff:</color> {buffStr}\n" +
+                $"<color={PlaytestUIStyles.HexMuted}>Eylem:</color> <color={eylemColor}>{(string.IsNullOrEmpty(eylem) || eylem == "—" ? "—" : $"[ {eylem} ]")}</color>\n" +
+                $"<color={durumColor}><b>{durum}</b></color>";
         }
 
         private void RefreshButtons(DiceInstance selectedDice, BuffInstance selectedBuff, DieFaceSlot selectedFace)
