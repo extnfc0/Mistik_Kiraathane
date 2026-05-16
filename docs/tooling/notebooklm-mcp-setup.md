@@ -268,3 +268,27 @@ This adds ~200–400 tokens per query but requires no tooling setup. Use it as t
 | Direct `ask_question` query verified | ⏳ After notebook registered |
 
 **Next action for the user**: follow §4 Steps 2–4 to complete auth, then §6 Step A to register the notebook.
+
+---
+
+## 12. Verified Working Setup (2026-05-16)
+
+Full end-to-end verification completed in-session on 2026-05-16.
+
+| Item | Status |
+|------|--------|
+| `setup_auth` completed | ✅ Auth succeeded (54 s, cookies persisted) |
+| Notebook registered | ✅ "Mistik Kiraathane Project Memory" (`mistik-kiraathane-project-memo`) |
+| Notebook selected as default | ✅ `select_notebook` confirmed |
+| `ask_question` verified | ✅ Direct query returned grounded v0.4.3 + v0.5 summary |
+| Session ID | `ebddf196` (live at time of verification) |
+
+### Security reminders
+
+- **Do NOT commit cookies or auth data.** The Chrome profile at `C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\chrome_profile\` contains Google session cookies — treat like a password file. It is local-only and never in the repo.
+- **`.mcp.json` stays local and gitignored.** Confirm with `git check-ignore -v .mcp.json` if unsure. Never stage or commit it.
+
+### Usage rule
+
+> **Ask NotebookLM before reading large docs.**
+> If a question can be answered by the project memory notebook (design decisions, milestone specs, balance history), call `ask_question` first rather than reading all milestone `.md` files into context. This saves tokens and keeps answers grounded on the full source set.
