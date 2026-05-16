@@ -55,6 +55,10 @@ namespace MistikKiraathane.Playtest
             public int   apStarvationTurns;
             public int   rerollsUsed;
             public string deathCause;
+            // T8 diagnostics
+            public int   apAtT8Start;
+            public int   damageDealtAtT8;
+            public int   commonBuffsAtT8;
         }
 
         // ── Bot spend decisions ───────────────────────────────────────────────
@@ -130,14 +134,13 @@ namespace MistikKiraathane.Playtest
 
             var s = new SimState
             {
-                hp       = 3,
-                gold     = 30,
-                turn     = 1,
-                currentAP = 8, // T1 opens with full AP (carryover from 0 + 4 = 4, capped at 8... actually min(0+4,8)=4, but T1 shows 8 per current-state doc)
-                maxAP    = 8,
+                hp        = GameConstants.StartingHealth,
+                gold      = GameConstants.StartingGold,
+                turn      = 1,
+                currentAP = GameConstants.MaxAP, // T1 opens with full AP (TurnManager: prev=4 field, RefreshAP = min(4+4,8)=8)
+                maxAP     = GameConstants.MaxAP,
                 diceCount = 1,
             };
-            // Actually per TurnManager: RefreshAP = min(prev+4, maxAP). Start prev=4 (initial field), T1 opens with min(4+4,8)=8 confirmed.
 
             bool bossActive = false;
             int  bossHP     = 0;
@@ -158,10 +161,9 @@ namespace MistikKiraathane.Playtest
                 int rollCount   = 0;
 
                 if (s.currentAP < apCostPerRoll)
-                {
                     r.apStarvationTurns++;
-                }
 
+                int apBeforeRoll = s.currentAP;
                 while (s.currentAP >= apCostPerRoll)
                 {
                     if (totalDamage >= target) break; // stop-at-target: preserve remaining AP
@@ -171,6 +173,13 @@ namespace MistikKiraathane.Playtest
                     totalDamage     += (int)rolled;
                     s.currentAP     -= apCostPerRoll;
                     rollCount++;
+                }
+
+                if (GameConstants.IsBossTurn(s.turn) && r.bossesReached == 0)
+                {
+                    r.apAtT8Start      = apBeforeRoll;
+                    r.damageDealtAtT8  = totalDamage;
+                    r.commonBuffsAtT8  = s.commonBuffs;
                 }
 
                 // Turn-end multiplier (legendary passive sim: none for baseline, 1 rare for economy)
@@ -220,7 +229,7 @@ namespace MistikKiraathane.Playtest
 
                 // ── Advance turn ──────────────────────────────────────────────
                 s.turn++;
-                s.currentAP = Math.Min(s.currentAP + 4, s.maxAP);
+                s.currentAP = Math.Min(s.currentAP + GameConstants.APPerTurn, s.maxAP);
             }
 
             if (s.hp <= 0 && r.deathCause == null)
@@ -324,12 +333,18 @@ namespace MistikKiraathane.Playtest
 
             sb.AppendLine($"| Metric | Value |");
             sb.AppendLine($"|--------|-------|");
+            float avgApT8   = Avg(allResults.FindAll(r => r.bossesReached >= 1), r => r.apAtT8Start);
+            float avgDmgT8  = Avg(allResults.FindAll(r => r.bossesReached >= 1), r => r.damageDealtAtT8);
+            float avgCbT8   = Avg(allResults.FindAll(r => r.bossesReached >= 1), r => r.commonBuffsAtT8);
             sb.AppendLine($"| Total runs | {allResults.Count} |");
             sb.AppendLine($"| Median death turn | T{medTurn:F0} |");
             sb.AppendLine($"| T8 boss failure rate | {t8Fail*100:F0}% |");
             sb.AppendLine($"| T16 reach rate | {t16Reach*100:F0}% |");
             sb.AppendLine($"| Avg GP slots filled | {avgGP:F1} / 3 |");
             sb.AppendLine($"| Runs with AP starvation | {apStarve*100:F0}% |");
+            sb.AppendLine($"| Avg AP at T8 start | {avgApT8:F1} |");
+            sb.AppendLine($"| Avg damage on T8 | {avgDmgT8:F1} (target={GameConstants.GetBossTargetScore(8)}) |");
+            sb.AppendLine($"| Avg common buffs at T8 | {avgCbT8:F1} |");
             sb.AppendLine();
 
             sb.AppendLine("---");
