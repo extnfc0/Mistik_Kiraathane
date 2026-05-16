@@ -148,9 +148,11 @@ namespace MistikKiraathane.Playtest
                 // ── Market phase ──────────────────────────────────────────────
                 BotMarketPhase(ref s, bot, rng, r);
 
-                // ── Roll phase ────────────────────────────────────────────────
+                // ── Roll phase (stop-at-target: stop rolling once damage >= target) ──
+                // Stop-at-target preserves AP for future turns, matching optimal play.
                 int effectiveDiceMax = s.hasD20 ? 20 : s.hasD12 ? 12 : s.hasD8 ? 8 : 6;
                 int apCostPerRoll    = 1;
+                int target           = GameConstants.GetTargetScore(s.turn); // needed before rolling
 
                 int totalDamage = 0;
                 int rollCount   = 0;
@@ -162,6 +164,7 @@ namespace MistikKiraathane.Playtest
 
                 while (s.currentAP >= apCostPerRoll)
                 {
+                    if (totalDamage >= target) break; // stop-at-target: preserve remaining AP
                     int rawRoll      = rng.Next(1, effectiveDiceMax + 1);
                     float flatBonus  = s.commonBuffs * 2.0f + s.rareBuffs * 1.0f;
                     float rolled     = rawRoll + flatBonus;
@@ -184,7 +187,6 @@ namespace MistikKiraathane.Playtest
                     r.bossesReached++;
                 }
 
-                int target = GameConstants.GetTargetScore(s.turn);
                 bool hitTarget = totalDamage >= target;
 
                 if (bossActive)
