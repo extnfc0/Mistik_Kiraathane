@@ -233,8 +233,10 @@ Record any runtime errors, unexpected behavior, or UI glitches observed during r
 - `GameConstants.GoldBossKill = 30` is dead code — actual boss kill reward is 20g (from `BossData.goldReward`). No runtime impact.
 - TMP font fallback warning (logged above). Cosmetic.
 
-**New finding from automated collection:**  
-`MarketLevelData.slotCount = 4` for all 4 levels, but `GameConstants.GetMarketSlotCountForTurn()` returns 3 for T1–T16. Needs clarification: which value does `MarketManager.GenerateMarket()` actually use at runtime? Verify during Run 1 by counting visible buff slots in the Market drawer.
+**Investigated finding — resolved (2026-05-16):**  
+`MarketLevelData.slotCount = 4` is an orphaned field. `MarketManager.GenerateMarket()` uses `GameConstants.GetMarketSlotCountForTurn(turn)` exclusively — `slotCount` is never read at runtime. Runtime behavior is correct: **T1–T16 = 3 market buff slots, T17+ = 4 market buff slots**. No gameplay impact.
+
+Future cleanup (LOW priority, after v0.5): remove `MarketLevelData.slotCount` field and its `data.slotCount = 4` initializer in `Create()`, or wire it up as the slot count authority if per-level variation is wanted later. Do not fix before v0.5 playtesting.
 
 ---
 
@@ -288,7 +290,7 @@ _Reference_: Equip flow is buff-first: select buff in Inventory → [ZAR'A TAK] 
 - [ ] Face buff equip attempted at least once
 - [ ] Log drawer checked — entries readable and correct
 - [ ] Detail panel ([?] button) used at least once
-- [ ] Market slot count verified in Run 1 (is it 3 or 4 visible slots?)
+- [x] Market slot count confirmed: 3 slots T1–T16, 4 slots T17+ (investigated 2026-05-16, no action needed)
 
 ### Verdict
 - [ ] Boss T8 fail rate recorded: ___ / 3
@@ -362,8 +364,8 @@ Only record changes that the data clearly supports (pattern across 2+ runs). Do 
 - Face equip flow success/failure
 - Market slot count at runtime (4 vs 3 — verify in Run 1)
 
-**Open question from collection:**  
-`MarketLevelData.slotCount` = 4 for all levels. `GameConstants.GetMarketSlotCountForTurn()` returns 3 for T1–T16. One of these drives the actual UI slot count — verify during Run 1 by counting visible buff cards in the Market drawer tab.
+**Resolved (2026-05-16):**  
+`MarketLevelData.slotCount` = 4 is an orphaned field — never read at runtime. `GameConstants.GetMarketSlotCountForTurn()` is the sole slot count authority: 3 slots T1–T16, 4 slots T17+. Logged as LOW priority cleanup in §5 Bug Log.
 
 ---
 
