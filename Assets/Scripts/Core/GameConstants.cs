@@ -69,9 +69,11 @@ namespace MistikKiraathane.Core
 
         /// <summary>
         /// Boss target score: 35% above the midpoint of adjacent normal turns.
+        /// First boss (T8) uses a reduced target — simulation showed 95% fail rate at the formula value.
         /// </summary>
         public static int GetBossTargetScore(int turnNumber)
         {
+            if (turnNumber == 8) return 65;
             float mid = (GetNormalTargetScore(turnNumber - 1) + GetNormalTargetScore(turnNumber + 1)) / 2f;
             return Mathf.RoundToInt(mid * 1.35f);
         }
