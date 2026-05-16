@@ -9,7 +9,7 @@ namespace MistikKiraathane.Core
         public const int StartingGold = 30;
         public const int StartingAP = 4;
         public const int MaxAP = 8;
-        public const int APPerTurn = 4;
+        public const int APPerTurn = 5;
 
         // Dice limits
         public const int MaxDiceCount = 5;

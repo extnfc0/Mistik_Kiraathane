@@ -11,7 +11,7 @@ namespace MistikKiraathane.Playtest
     // Run via script-execute or [ContextMenu] in Editor.
     public class AutomatedPlaytestRunner : MonoBehaviour
     {
-        [ContextMenu("Run v0.5 Automated Playtest")]
+        [ContextMenu("Run Automated Playtest")]
         public void RunFromMenu() => RunAll();
 
         public static string RunAll()
@@ -246,15 +246,17 @@ namespace MistikKiraathane.Playtest
 
         static int GetScaledCommonPrice(int turn)
         {
-            // Base ~35g, scaled by GetMarketPriceMultiplierForTurn
+            // Avg of actual common buff prices in RuntimeDataInitializer: ~17g base.
+            // (Individual prices range 14-20g; harness uses weighted avg.)
             float mult = GameConstants.GetMarketPriceMultiplierForTurn(turn);
-            return Mathf.RoundToInt(35f * mult);
+            return Mathf.RoundToInt(17f * mult);
         }
 
         static int GetScaledRarePrice(int turn)
         {
+            // Avg of actual rare buff prices in RuntimeDataInitializer: ~34g base.
             float mult = GameConstants.GetMarketPriceMultiplierForTurn(turn);
-            return Mathf.RoundToInt(70f * mult);
+            return Mathf.RoundToInt(34f * mult);
         }
 
         // ── Report builder ────────────────────────────────────────────────────
@@ -266,7 +268,7 @@ namespace MistikKiraathane.Playtest
             var sb = new StringBuilder();
             string now = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
 
-            sb.AppendLine("# v0.5 Automated Playtest Results");
+            sb.AppendLine("# Automated Playtest Results");
             sb.AppendLine();
             sb.AppendLine($"> **Generated**: {now}");
             sb.AppendLine($"> **Simulation**: {runsPerBot * 3} total runs ({runsPerBot} per bot profile)");
