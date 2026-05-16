@@ -43,6 +43,9 @@ namespace MistikKiraathane.UI
         private static string ColorizeLine(string msg)
         {
             string low = msg.ToLowerInvariant();
+            // Roll results
+            if (low.StartsWith("[roll]"))
+                return $"<color={PlaytestUIStyles.HexAP}>{msg}</color>";
             // Boss / HP loss events
             if (low.Contains("patron") || low.Contains("boss") || low.Contains("★"))
                 return $"<color={PlaytestUIStyles.HexBoss}>{msg}</color>";

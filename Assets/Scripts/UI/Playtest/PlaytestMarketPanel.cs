@@ -47,7 +47,7 @@ namespace MistikKiraathane.UI
                 var   row   = PlaytestUIHelpers.MakeHRow(_marketContent, rowBg, 80f);
 
                 string compactTags  = BuffDisplayHelper.GetCompactTags(slot.buffData);
-                string line2        = $"{slot.slotPrice}g  Cap:{slot.buffData.capacityCost}";
+                string line2        = $"<color={PlaytestUIStyles.HexGold}>{slot.slotPrice}g</color>  Cap:{slot.buffData.capacityCost}";
                 string restriction  = BuffDisplayHelper.GetRestrictionLabel(slot.buffData);
                 if (!string.IsNullOrEmpty(restriction)) line2 += $"  [{restriction}]";
                 string lbl = $"[{slot.buffData.rarity}] {slot.buffData.displayName}  {compactTags}\n{line2}";

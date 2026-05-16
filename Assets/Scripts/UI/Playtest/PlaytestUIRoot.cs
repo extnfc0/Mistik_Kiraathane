@@ -5,6 +5,7 @@ using TMPro;
 using MistikKiraathane.Core;
 using MistikKiraathane.Dice;
 using MistikKiraathane.Buffs;
+using System.Collections.Generic;
 
 namespace MistikKiraathane.UI
 {
@@ -29,6 +30,8 @@ namespace MistikKiraathane.UI
         private GameObject      _drawerRoot;
         private TextMeshProUGUI _drawerTitleText;
         private readonly GameObject[] _drawerPages = new GameObject[6];
+        private Image[]      _navTabImages;
+        private DrawerPage[] _navTabPages;
 
         // Always-visible panels
         private PlaytestStatusPanel       _statusPanel;
@@ -68,7 +71,7 @@ namespace MistikKiraathane.UI
             EventBus.OnPhaseChanged    += OnPhaseChanged;
             EventBus.OnTurnStart       += OnTurnStarted;
             EventBus.OnTurnEnd         += _ => RefreshAll();
-            EventBus.OnDiceRolled      += (_, __) => RefreshAll();
+            EventBus.OnDiceRolled      += OnDiceRolled;
             EventBus.OnLogMessage      += OnLogMessage;
         }
 
@@ -123,6 +126,15 @@ namespace MistikKiraathane.UI
             _fullLog?.AppendLog(msg);
         }
 
+        private void OnDiceRolled(DiceInstance dice, DiceRollResult result)
+        {
+            string buffStr = result.triggeredBuffs != null && result.triggeredBuffs.Count > 0
+                ? $" ({string.Join(", ", result.triggeredBuffs)})"
+                : "";
+            EventBus.FireLogMessage($"[Roll] {result.diceName}: {result.chosenRawRoll}+{result.additiveBonus} → {result.finalDamage}{buffStr}");
+            RefreshAll();
+        }
+
         public void RefreshAll()
         {
             _statusPanel?.Refresh();
@@ -172,6 +184,7 @@ namespace MistikKiraathane.UI
                 _drawerTitleText.text = DrawerPageTitle(page);
 
             _drawerRoot?.SetActive(true);
+            UpdateNavTabs();
             RefreshAll();
         }
 
@@ -181,6 +194,7 @@ namespace MistikKiraathane.UI
                 _drawerPages[(int)_activeDrawer]?.SetActive(false);
             _activeDrawer = DrawerPage.None;
             _drawerRoot?.SetActive(false);
+            UpdateNavTabs();
         }
 
         private static string DrawerPageTitle(DrawerPage page)
@@ -363,23 +377,40 @@ namespace MistikKiraathane.UI
             hlg.childForceExpandWidth  = true;
             hlg.childForceExpandHeight = true;
 
-            AddNavBtn(btnsGo.transform, "MARKET",       () => ToggleDrawer(DrawerPage.Market));
-            AddNavBtn(btnsGo.transform, "ENVANTER",     () => ToggleDrawer(DrawerPage.Inventory));
-            AddNavBtn(btnsGo.transform, "GLOBAL",       () => ToggleDrawer(DrawerPage.GlobalPassive));
-            AddNavBtn(btnsGo.transform, "ZAR MARKETİ", () => ToggleDrawer(DrawerPage.DiceShop));
-            AddNavBtn(btnsGo.transform, "LOG",          () => ToggleDrawer(DrawerPage.Log));
+            _navTabPages  = new[] { DrawerPage.Market, DrawerPage.Inventory, DrawerPage.GlobalPassive, DrawerPage.DiceShop, DrawerPage.Log };
+            _navTabImages = new Image[5];
+            _navTabImages[0] = AddNavBtn(btnsGo.transform, "MARKET",       () => ToggleDrawer(DrawerPage.Market));
+            _navTabImages[1] = AddNavBtn(btnsGo.transform, "ENVANTER",     () => ToggleDrawer(DrawerPage.Inventory));
+            _navTabImages[2] = AddNavBtn(btnsGo.transform, "GLOBAL",       () => ToggleDrawer(DrawerPage.GlobalPassive));
+            _navTabImages[3] = AddNavBtn(btnsGo.transform, "ZAR MARKETİ", () => ToggleDrawer(DrawerPage.DiceShop));
+            _navTabImages[4] = AddNavBtn(btnsGo.transform, "LOG",          () => ToggleDrawer(DrawerPage.Log));
         }
 
-        private static void AddNavBtn(Transform parent, string label, Action onClick)
+        private static Image AddNavBtn(Transform parent, string label, Action onClick)
         {
             var go = new GameObject("NB_" + label);
             go.transform.SetParent(parent, false);
-            go.AddComponent<Image>().color = new Color(0.15f, 0.15f, 0.28f);
+            var img = go.AddComponent<Image>();
+            img.color = new Color(0.15f, 0.15f, 0.28f);
             var btn = go.AddComponent<Button>();
             btn.onClick.AddListener(() => onClick?.Invoke());
             var le = go.AddComponent<LayoutElement>();
             le.flexibleWidth = 1f;
             PlaytestUIHelpers.AttachBtnLabel(go.transform, label, PlaytestUIStyles.FontSmall);
+            return img;
+        }
+
+        private void UpdateNavTabs()
+        {
+            if (_navTabImages == null) return;
+            for (int i = 0; i < _navTabImages.Length; i++)
+            {
+                if (_navTabImages[i] == null) continue;
+                bool active = _navTabPages[i] == _activeDrawer;
+                _navTabImages[i].color = active
+                    ? new Color(0.28f, 0.28f, 0.60f)
+                    : new Color(0.15f, 0.15f, 0.28f);
+            }
         }
 
         private void BuildDrawerRoot()
