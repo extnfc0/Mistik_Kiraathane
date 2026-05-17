@@ -67,9 +67,14 @@ namespace MistikKiraathane.UI
             string equippedStr = dice.equippedBuffs.Count > 0
                 ? string.Join(", ", dice.equippedBuffs.ConvertAll(b => b.buffData.displayName))
                 : "Buff yok";
+            string rollResult = dice.hasBeenRolledThisTurn
+                ? $"<color={PlaytestUIStyles.HexSuccess}>→ {dice.lastRollFinalDamage} hasar ✓</color>"
+                : "";
             string info = $"{dice.diceData.displayName}\n" +
                           $"AP:{dice.diceData.apCost} | Cap:{dice.currentUsedCapacity}/{dice.diceData.capacity}\n" +
                           equippedStr;
+            if (!string.IsNullOrEmpty(rollResult))
+                info += $"\n{rollResult}";
             string hint = GetCompatHint(dice, selectedBuff, selectedFace, sel);
             if (!string.IsNullOrEmpty(hint))
                 info += $"\n{hint}";
