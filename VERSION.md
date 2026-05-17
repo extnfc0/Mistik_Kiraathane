@@ -1,8 +1,17 @@
 # Mistik Kiraathane
 
+## v0.9.3 — Dice Roll Feedback
+Date: 2026-05-17
+Branch: studio/release-polish-v1
+Status: Current — VISUAL REFRAME complete (Unity verification pending).
+
+Three-column screen-based UI: persistent left info rail + dice column + 6 main screens. Post-roll color flash animation. Die rows show last roll result.
+
+---
+
 ## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle
 Date: 2026-05-15
-Status: Current milestone — PACING PATCH.
+Status: Superseded by v0.9.x release polish.
 
 Transforms runs from fixed-length sprints into open-ended sessions with escalating recurring boss encounters.
 

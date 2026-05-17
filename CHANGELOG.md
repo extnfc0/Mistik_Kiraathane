@@ -1,5 +1,73 @@
 # Changelog
 
+## v0.9.3 — Dice Roll Feedback & Animation
+Date: 2026-05-17
+Branch: studio/release-polish-v1
+
+### Added
+- `PlaytestDicePanel`: die rows now show `→ N hasar ✓` (green) after roll via `hasBeenRolledThisTurn` + `lastRollFinalDamage`; clears at turn start
+- `docs/reports/v093_dice_animation_report.md`: animation design rationale and verification checklist
+- `docs/reports/v093_visual_reframe_verification.md`: full Play Mode verification checklist for v0.9.2 layout
+
+No gameplay changes.
+
+---
+
+## v0.9.2 — Three-Column Screen-Based UI Reframe
+Date: 2026-05-17
+Branch: studio/release-polish-v1
+
+### Changed
+- `PlaytestUIRoot`: complete rewrite — three-column layout (200px left rail + 250px dice col + main content), screen-based navigation replacing drawer overlay, 6 screens (Roll/Market/Inventory/GlobalPassive/DiceShop/Help), dice roll animation coroutine
+- `PlaytestLeftRailPanel` (new): persistent left info rail with stats, nav buttons, action buttons, boss HP bar
+- `PlaytestUIStyles`: added `FontStat`, `BgRail`, `BgHeader`, `BgFeedback`, `BtnNavActive`, `BtnNavInactive`
+
+### Added
+- `docs/reports/v092_visual_reframe_plan.md`: three-column architecture plan
+
+No gameplay changes.
+
+---
+
+## v0.9 — Status Panel Compile Fix + Owner Review Candidate
+Date: 2026-05-17
+Branch: studio/release-polish-v1
+
+### Fixed
+- `PlaytestStatusPanel`: `TextAlignmentOptions.MiddleLeft` → `Left`, `MiddleCenter` → `Center` (TMP compat)
+- `PlaytestStatusPanel`: `currentBoss?.maxHP` → `currentBoss?.bossData?.maxHP` (correct field path)
+
+---
+
+## v0.8.5 — First-Time Player Guidance
+Date: 2026-05-17
+
+### Added
+- Contextual hint text for new players in key UI screens
+- Help screen content
+
+---
+
+## v0.8.4 — Game Feel Visual Feedback
+Date: 2026-05-17
+
+### Changed
+- Color pass on roll log, phase labels, boss indicators
+- Roll log entries: triggered buff indicator `★`
+- UI report: `v084_game_feel_report.md`
+
+---
+
+## v0.8 — Owner Review Vertical Slice
+Date: 2026-05-17
+
+### Changed
+- Boss T8 target 82 → 65 (spike fix from v0.5.1)
+- UI color pass: stronger backgrounds, improved contrast
+- Roll log colorization
+
+---
+
 ## v0.4.3 — Run Pacing, Survival & Recurring Boss Cycle
 Date: 2026-05-15
 

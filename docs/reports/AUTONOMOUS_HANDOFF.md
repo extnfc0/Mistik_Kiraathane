@@ -1,9 +1,9 @@
-# Autonomous Handoff — Release Polish Cycle Complete
+# Autonomous Handoff — Visual Reframe v0.9
 
-> **Created**: 2026-05-16
-> **Branch**: `studio/release-polish-v1`
-> **Session type**: 4-phase autonomous release polish (v0.5.1 → v0.8)
-> **Status**: ALL PHASES COMPLETE — runtime verification by owner required
+> **Updated**: 2026-05-17  
+> **Branch**: `studio/release-polish-v1`  
+> **Session type**: Visual reframe (v0.9.2 → v0.9.3)  
+> **Status**: LAYOUT + ANIMATION COMPLETE — Unity Play Mode verification required
 
 ---
 
@@ -12,152 +12,65 @@
 | Field | Value |
 |-------|-------|
 | **Branch** | `studio/release-polish-v1` |
-| **HEAD commit** | `de0471f` — "v0.7 polish visual feedback and presentation" |
-| **Tags pushed** | `v0.5.1`, `v0.6`, `v0.7` |
-| **Owner review report** | `docs/reports/v080_owner_review.md` |
-| **Unity state** | Closed during session; Play Mode required for runtime verify |
-| **Last verified game version** | v0.4.3 PASS (tag `8217ddc`); v0.5.1 boss fix analytical only |
+| **HEAD commit** | `e3754ea` — "v0.9.3 dice roll feedback and verification docs" |
+| **Tags pushed** | `v0.9.2` |
+| **Verification checklist** | `docs/reports/v093_visual_reframe_verification.md` |
+| **Unity state** | Closed during session; Play Mode required for layout + animation verify |
+| **Last compile-verified** | v0.9 compile fix (`e3872f5`) |
 
 ---
 
 ## 2. What Was Completed This Session
 
-### Phase 1 — v0.5.1: Boss Spike Fix
+### v0.9 — Compile Fix
+- `PlaytestStatusPanel.cs`: `MiddleLeft`→`Left`, `MiddleCenter`→`Center`, `maxHP`→`bossData.maxHP`
 
-**File:** `Assets/Scripts/Core/GameConstants.cs`  
-**Change:** Added explicit guard in `GetBossTargetScore()`:
-```csharp
-if (turnNumber == 8) return 65;
-```
-**Why:** v0.5 simulation showed 95% T8 boss fail rate (FAIL). Formula value was 82. Target 65 projects fail rate to 45-55% (PASS).  
-**Report:** `docs/reports/v051_boss_spike_fix_results.md`
+### v0.9.2 — Three-Column UI Reframe
+- **`PlaytestUIRoot.cs`**: Full rewrite. Three-column layout: 200px left rail + 250px dice column + main content. Screen-based navigation (GameScreen enum, 6 screens). Dice roll animation coroutine with gold/orange/green flash. Auto screen switch on phase change.
+- **`PlaytestLeftRailPanel.cs`** (new): Persistent left rail. Stats (HP/AP/Gold/Damage bar/Boss bar), nav buttons (6), action buttons (5).
+- **`PlaytestUIStyles.cs`**: Added `FontStat`, `BgRail`, `BgHeader`, `BgFeedback`, `BtnNavActive`, `BtnNavInactive`.
+- **`docs/reports/v092_visual_reframe_plan.md`** (new): Architecture plan.
 
-### Phase 2 — v0.6: UI Readability Color Pass
-
-9 hex color constants added to `PlaytestUIStyles`. Applied across:
-- `PlaytestStatusPanel` — 3-region bar (HP red, gold yellow, AP cyan, damage color-coded vs target, boss HP bar)
-- `PlaytestTurnControlsPanel` — colored phase label
-- `PlaytestLogPanel` — `ColorizeLine()` auto-colors by keyword
-- `PlaytestInventoryPanel` — selection status green/red/yellow
-- `PlaytestUIRoot` — boss turn log headers, next-boss warning
-
-### Phase 3 — v0.7: Visual Feedback
-
-- **Roll logging**: `EventBus.OnDiceRolled` → named handler `OnDiceRolled()`, fires `[Roll] die: raw+bonus → dmg (buffs)` to both mini-log and full log, cyan color
-- **Nav tab highlighting**: `_navTabImages[]` stores Image refs; `UpdateNavTabs()` brightens active tab on open/close
-- **Market gold price**: `<color=#FFD700>` tag on `slotPrice` in buff card label
-
-### Phase 4 — v0.8: Owner Review Report
-
-`docs/reports/v080_owner_review.md` — 10-section comprehensive report covering:
-simulation data, boss fix rationale, all UI changes, known bugs, manual verification steps, release readiness, next steps.
+### v0.9.3 — Die Row Roll Feedback
+- **`PlaytestDicePanel.cs`**: Die rows show `→ N hasar ✓` (green) when `dice.hasBeenRolledThisTurn` is true.
+- **`docs/reports/v093_dice_animation_report.md`** (new): Animation design rationale.
+- **`docs/reports/v093_visual_reframe_verification.md`** (new): Full Play Mode verification checklist.
 
 ---
 
-## 3. What Is Incomplete (Owner Actions Required)
+## 3. What Remains
 
-| Item | Owner Action | Time |
-|------|-------------|------|
-| **Runtime verification** | Open Unity → Play Mode → run §8A-8C in v080_owner_review.md | 20-30 min |
-| **First human playtest** | 3 runs, record boss encounter data | 60-90 min |
-| **Merge to main** | After runtime verify + playtest | 5 min |
-| NotebookLM sources update | Upload v0.5.1 / v0.6 / v0.7 reports | Optional |
+### Must verify in Unity Play Mode
+See `docs/reports/v093_visual_reframe_verification.md` for the full 40-item checklist. Key risks:
+1. Left rail LayoutElement height overflow (should be fine — ~350px used of ~780px available)
+2. DiceShopPanel ShopWrap 320px height may need tuning
+3. Multiple RefreshAll() calls per event (GC risk at high turn counts)
 
----
-
-## 4. Files Changed This Session
-
-**All committed and pushed to `studio/release-polish-v1`:**
-```
-Assets/Scripts/Core/GameConstants.cs                        ← v0.5.1 boss guard
-Assets/Scripts/UI/Playtest/PlaytestUIStyles.cs              ← v0.6 hex constants
-Assets/Scripts/UI/Playtest/PlaytestStatusPanel.cs           ← v0.6 3-region rewrite
-Assets/Scripts/UI/Playtest/PlaytestTurnControlsPanel.cs     ← v0.6 phase label
-Assets/Scripts/UI/Playtest/PlaytestLogPanel.cs              ← v0.6+v0.7 ColorizeLine+[Roll]
-Assets/Scripts/UI/Playtest/PlaytestInventoryPanel.cs        ← v0.6 status coloring
-Assets/Scripts/UI/Playtest/PlaytestUIRoot.cs                ← v0.6+v0.7 boss log + roll handler + nav tabs
-Assets/Scripts/UI/Playtest/PlaytestMarketPanel.cs           ← v0.7 gold price tag
-docs/reports/v051_boss_spike_fix_results.md                 ← new
-docs/reports/v070_visual_feedback_report.md                 ← new
-docs/reports/v080_owner_review.md                           ← new
-docs/reports/STUDIO_PROGRESS.md                             ← updated
-docs/reports/AUTONOMOUS_HANDOFF.md                          ← this file
-```
-
-**Uncommitted / do not stage:**
-```
-Packages/packages-lock.json                ← Unity auto-modified
-ProjectSettings/ShaderGraphSettings.asset  ← Unity auto-modified
-Assets/Docs/*.meta                         ← Unity auto-generated
-Assets/ss_inventory.png                    ← temp diagnostic
-Assets/ss_inventory_fresh.png              ← temp diagnostic
-CCGS/                                      ← DO NOT COMMIT, DO NOT DELETE
-production/                                ← DO NOT COMMIT, DO NOT DELETE
-```
+### Pending docs/polish
+- `roadmap.md` not yet updated with v0.9 milestone
+- Phase 4 (Feedback/Juice) and Phase 5 (Readability) from the visual reframe directive are not started
+- `docs/reports/STUDIO_PROGRESS.md` not yet created
 
 ---
 
-## 5. Known Risks
+## 4. File Locations
 
-| Risk | Severity | Action |
-|------|----------|--------|
-| T8 boss fix not runtime-verified | MEDIUM | Owner runs §8A in v080_owner_review.md to confirm |
-| `GoldBossKill = 30` dead code | MEDIUM | Cleanup only; no runtime impact |
-| No win condition | LOW | Intentional prototype scope |
-| NotebookLM stale on v0.6+ | LOW | Upload new reports before next long session |
-
----
-
-## 6. What NOT to Touch
-
-- `CCGS/` — do NOT commit, do NOT delete, do NOT read
-- `production/` — do NOT commit, do NOT delete
-- `Packages/packages-lock.json` — Unity auto-modified, never stage
-- `ProjectSettings/ShaderGraphSettings.asset` — Unity auto-modified, never stage
-- `Library/`, `Temp/` — gitignored, never touch
-- `main` branch — no direct commits; all work goes to `studio/release-polish-v1`
+| File | Role |
+|------|------|
+| `Assets/Scripts/UI/Playtest/PlaytestUIRoot.cs` | Main UI MonoBehaviour — three-column layout |
+| `Assets/Scripts/UI/Playtest/PlaytestLeftRailPanel.cs` | Persistent left info rail |
+| `Assets/Scripts/UI/Playtest/PlaytestUIStyles.cs` | Visual constants |
+| `Assets/Scripts/UI/Playtest/PlaytestDicePanel.cs` | Dice column — roll feedback added |
+| `docs/reports/v092_visual_reframe_plan.md` | Architecture reference |
+| `docs/reports/v093_visual_reframe_verification.md` | Play Mode checklist |
+| `docs/reports/v093_dice_animation_report.md` | Animation design doc |
 
 ---
 
-## 7. Unity Open/Closed to Resume
+## 5. How to Resume
 
-**For docs-only tasks**: Unity can be closed.  
-**For runtime verification (required)**: Open Unity 6.x → open Playtest scene → enter Play Mode → follow §8 in `docs/reports/v080_owner_review.md`.
-
----
-
-## 8. Next Session Prompt
-
-If continuing autonomous work after owner completes runtime verify:
-
-```
-STUDIO RESUME — studio/release-polish-v1 post-v0.8
-
-Context:
-- Branch: studio/release-polish-v1
-- HEAD: de0471f ("v0.7 polish visual feedback and presentation")
-- Release polish cycle (v0.5.1 + v0.6 + v0.7 + v0.8) complete
-- Owner has completed runtime verification (§8 of v080_owner_review.md)
-- Ready to merge to main
-
-Tasks:
-1. Verify runtime confirm notes from owner
-2. Merge studio/release-polish-v1 → main (fast-forward if clean)
-3. Update docs/current-state.md to new HEAD + v0.8 state
-4. Upload v0.5.1/v0.6/v0.7/v0.8 reports to NotebookLM
-
-Hard guardrails:
-- Do NOT modify CCGS/, production/
-- Do NOT stage ProjectSettings/, packages-lock.json
-- Do NOT push --force to any branch
-```
-
----
-
-## 9. Current Milestone
-
-| | Milestone |
-|--|---------|
-| **Current** | v0.8 — owner review (complete) |
-| **Next** | Runtime verification (owner) → merge to main |
-| **After that** | First human playtest session (3 runs) |
+1. Open Unity, enter Play Mode
+2. Work through `docs/reports/v093_visual_reframe_verification.md` checklist
+3. Fix any layout issues found (most likely: ShopWrap height, LayoutElement overflow)
+4. Tag `v0.9.3` after Play Mode verify passes
+5. Continue with Phase 4 (Feedback/Juice) if time permits
