@@ -105,7 +105,8 @@ namespace MistikKiraathane.UI
             {
                 string phaseLine;
                 if (!runActive)
-                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>\n" +
+                                $"<color={PlaytestUIStyles.HexDim}>[ NEW RUN ] ile başla</color>";
                 else if (bossActive && inMarket)
                     phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTIF</b></color>";
                 else if (bossActive && inRoll)

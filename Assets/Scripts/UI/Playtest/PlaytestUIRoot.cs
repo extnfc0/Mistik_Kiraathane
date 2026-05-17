@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 namespace MistikKiraathane.UI
 {
-    internal enum DrawerPage { None, Market, Inventory, GlobalPassive, DiceShop, Log }
+    internal enum DrawerPage { None, Market, Inventory, GlobalPassive, DiceShop, Log, Help }
 
     public class PlaytestUIRoot : MonoBehaviour
     {
@@ -29,7 +29,7 @@ namespace MistikKiraathane.UI
         private DrawerPage      _activeDrawer = DrawerPage.None;
         private GameObject      _drawerRoot;
         private TextMeshProUGUI _drawerTitleText;
-        private readonly GameObject[] _drawerPages = new GameObject[6];
+        private readonly GameObject[] _drawerPages = new GameObject[7];
         private Image[]      _navTabImages;
         private DrawerPage[] _navTabPages;
 
@@ -47,6 +47,7 @@ namespace MistikKiraathane.UI
         private PlaytestDiceShopPanel      _diceShopPanel;
         private PlaytestLogPanel           _fullLog;
         private PlaytestDetailPanel        _drawerDetailPanel;
+        private PlaytestHelpPanel          _helpPanel;
 
         // ── Initialize ────────────────────────────────────────────────────────
 
@@ -212,6 +213,7 @@ namespace MistikKiraathane.UI
                 case DrawerPage.GlobalPassive: return "■ KÜRESEL PASİF";
                 case DrawerPage.DiceShop:      return "■ ZAR MARKETİ";
                 case DrawerPage.Log:           return "■ LOG";
+                case DrawerPage.Help:          return "■ NASIL OYNANIR?";
                 default:                       return "";
             }
         }
@@ -383,13 +385,14 @@ namespace MistikKiraathane.UI
             hlg.childForceExpandWidth  = true;
             hlg.childForceExpandHeight = true;
 
-            _navTabPages  = new[] { DrawerPage.Market, DrawerPage.Inventory, DrawerPage.GlobalPassive, DrawerPage.DiceShop, DrawerPage.Log };
-            _navTabImages = new Image[5];
+            _navTabPages  = new[] { DrawerPage.Market, DrawerPage.Inventory, DrawerPage.GlobalPassive, DrawerPage.DiceShop, DrawerPage.Log, DrawerPage.Help };
+            _navTabImages = new Image[6];
             _navTabImages[0] = AddNavBtn(btnsGo.transform, "MARKET",       () => ToggleDrawer(DrawerPage.Market));
             _navTabImages[1] = AddNavBtn(btnsGo.transform, "ENVANTER",     () => ToggleDrawer(DrawerPage.Inventory));
             _navTabImages[2] = AddNavBtn(btnsGo.transform, "GLOBAL",       () => ToggleDrawer(DrawerPage.GlobalPassive));
             _navTabImages[3] = AddNavBtn(btnsGo.transform, "ZAR MARKETİ", () => ToggleDrawer(DrawerPage.DiceShop));
             _navTabImages[4] = AddNavBtn(btnsGo.transform, "LOG",          () => ToggleDrawer(DrawerPage.Log));
+            _navTabImages[5] = AddNavBtn(btnsGo.transform, "YARDIM",       () => ToggleDrawer(DrawerPage.Help));
         }
 
         private static Image AddNavBtn(Transform parent, string label, Action onClick)
@@ -466,10 +469,11 @@ namespace MistikKiraathane.UI
             _drawerDetailPanel = new PlaytestDetailPanel();
             _drawerDetailPanel.Build(drawerDetailRegion.transform);
 
-            // Create pages 1-4 in contentArea (left 65%); Log page uses full body width
+            // Create pages 1-4 in contentArea (left 65%); Log and Help pages use full body width
             for (int i = 1; i < (int)DrawerPage.Log; i++)
                 BuildDrawerPage(i, "Page" + (DrawerPage)i, contentArea.transform);
-            BuildDrawerPage((int)DrawerPage.Log, "Page" + DrawerPage.Log, bodyGo.transform);
+            BuildDrawerPage((int)DrawerPage.Log,  "Page" + DrawerPage.Log,  bodyGo.transform);
+            BuildDrawerPage((int)DrawerPage.Help, "Page" + DrawerPage.Help, bodyGo.transform);
 
             // Build panels inside their pages
             _marketPanel = new PlaytestMarketPanel();
@@ -501,6 +505,9 @@ namespace MistikKiraathane.UI
 
             _fullLog = new PlaytestLogPanel(200);
             _fullLog.Build(_drawerPages[(int)DrawerPage.Log].transform);
+
+            _helpPanel = new PlaytestHelpPanel();
+            _helpPanel.Build(_drawerPages[(int)DrawerPage.Help].transform);
 
             _drawerRoot.SetActive(false);
         }
