@@ -9,55 +9,17 @@ namespace MistikKiraathane.UI
 {
     internal class PlaytestDetailPanel
     {
-        private TextMeshProUGUI _bodyText;
+        private Transform _content;
 
         internal void Build(Transform parent)
         {
-            PlaytestUIHelpers.CreateText("DetailTitle", parent,
-                "■ DETAY", PlaytestUIStyles.FontTitle, new Color(0.75f, 0.75f, 1f))
+            PlaytestUIHelpers.CreateScreenHeader(parent, "■  DETAY")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                    new Vector2(4f, -30f), new Vector2(-4f, 0f));
+                    new Vector2(0f, -36f), new Vector2(0f, 0f));
 
-            var srGo = new GameObject("DetailScroll");
-            srGo.transform.SetParent(parent, false);
-            var srRT = srGo.AddComponent<RectTransform>();
-            srRT.anchorMin = new Vector2(0f, 0f);
-            srRT.anchorMax = new Vector2(1f, 1f);
-            srRT.offsetMin = new Vector2(4f, 4f);
-            srRT.offsetMax = new Vector2(-4f, -34f);
-            var sr = srGo.AddComponent<ScrollRect>();
-            sr.horizontal        = false;
-            sr.vertical          = true;
-            sr.scrollSensitivity = 40f;
-
-            var vpGo = new GameObject("VP");
-            vpGo.transform.SetParent(srGo.transform, false);
-            vpGo.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
-            vpGo.AddComponent<Mask>().showMaskGraphic = false;
-            var vpRT = vpGo.GetComponent<RectTransform>();
-            vpRT.anchorMin = Vector2.zero;
-            vpRT.anchorMax = Vector2.one;
-            vpRT.offsetMin = Vector2.zero;
-            vpRT.offsetMax = Vector2.zero;
-            sr.viewport = vpRT;
-
-            var contentGo = new GameObject("DetailContent");
-            contentGo.transform.SetParent(vpGo.transform, false);
-            var contentRT = contentGo.AddComponent<RectTransform>();
-            contentRT.anchorMin = new Vector2(0f, 1f);
-            contentRT.anchorMax = new Vector2(1f, 1f);
-            contentRT.pivot     = new Vector2(0.5f, 1f);
-            contentRT.offsetMin = Vector2.zero;
-            contentRT.offsetMax = Vector2.zero;
-            contentGo.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            sr.content = contentRT;
-
-            _bodyText = contentGo.AddComponent<TextMeshProUGUI>();
-            _bodyText.text          = "(Bir öğe seçin veya [?] ile inceleyin)";
-            _bodyText.fontSize       = PlaytestUIStyles.FontMicro;
-            _bodyText.color          = Color.gray;
-            _bodyText.raycastTarget  = false;
-            _bodyText.enableWordWrapping = true;
+            _content = PlaytestUIHelpers.CreateScrollArea("DetailScroll", parent,
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, -38f));
         }
 
         internal void Refresh(
@@ -68,97 +30,252 @@ namespace MistikKiraathane.UI
             DieFaceSlot selectedFace,
             BuffInstance selectedBuff)
         {
-            if (inspectedMarketBuff != null) { ShowBuff(inspectedMarketBuff);                              return; }
-            if (selectedBuff        != null) { ShowBuff(selectedBuff.buffData);                            return; }
-            if (inspectedOwnedGP   != null) { ShowGP(inspectedOwnedGP.data, inspectedOwnedGP.SellValue);  return; }
-            if (inspectedGPOffer   != null) { ShowGP(inspectedGPOffer, 0);                                return; }
-            if (selectedFace       != null) { ShowFace(selectedFace);                                     return; }
-            if (selectedDice       != null) { ShowDie(selectedDice);                                      return; }
+            if (inspectedMarketBuff != null) { ShowBuff(inspectedMarketBuff, 0);             return; }
+            if (selectedBuff        != null) { ShowBuff(selectedBuff.buffData, 0);            return; }
+            if (inspectedOwnedGP   != null) { ShowGP(inspectedOwnedGP.data, inspectedOwnedGP.SellValue); return; }
+            if (inspectedGPOffer   != null) { ShowGP(inspectedGPOffer, 0);                   return; }
+            if (selectedFace       != null) { ShowFace(selectedFace);                         return; }
+            if (selectedDice       != null) { ShowDie(selectedDice);                          return; }
             ShowEmpty();
         }
 
-        private void ShowBuff(BuffData data)
+        private void ShowBuff(BuffData data, int priceOverride)
         {
-            if (_bodyText == null) return;
-            string risk        = BuffDisplayHelper.GetRiskLabel(data);
+            if (_content == null) return;
+            PlaytestUIHelpers.ClearChildren(_content);
+
+            // Title card
+            var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.RarityBadgeBg(data.rarity),
+                PlaytestUIStyles.BorderAccent);
+
+            var r1 = MakeHRow(hdr, 22f);
+            PlaytestUIHelpers.CreateBadge(r1.transform,
+                PlaytestUIStyles.RarityLabel(data.rarity),
+                PlaytestUIStyles.RarityBadgeBg(data.rarity),
+                PlaytestUIStyles.RarityColor(data.rarity), 11f);
+            AddInlineText(r1.transform, data.displayName,
+                PlaytestUIStyles.FontNormal,
+                PlaytestUIStyles.RarityColor(data.rarity), bold: true);
+
+            // Stats card
+            var (_, statsBody) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+
             string restriction = BuffDisplayHelper.GetRestrictionLabel(data);
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<b>{data.displayName}</b>  [{data.rarity}]");
-            sb.AppendLine($"Tür: {BuffDisplayHelper.GetTypeLabel(data)}");
-            sb.AppendLine($"Tetik: {BuffDisplayHelper.GetTriggerLabel(data)}");
-            sb.AppendLine($"Bağlantı: {BuffDisplayHelper.GetAttachLabel(data)}");
-            sb.AppendLine($"Cap: {data.capacityCost}   Fiyat: {data.price}g");
-            if (!string.IsNullOrEmpty(restriction)) sb.AppendLine($"Kısıt: {restriction}");
-            if (!string.IsNullOrEmpty(risk))        sb.AppendLine($"Risk: {risk}");
-            sb.AppendLine($"Geçerli Zar: {BuffDisplayHelper.GetValidDiceLabel(data)}");
-            sb.AppendLine($"Yerleştirme: {BuffDisplayHelper.GetAttachInstruction(data)}");
-            sb.AppendLine();
-            sb.Append(data.description ?? "—");
-            _bodyText.text  = sb.ToString();
-            _bodyText.color = PlaytestUIStyles.RarityColor(data.rarity);
+            string risk        = BuffDisplayHelper.GetRiskLabel(data);
+
+            AddStatRow(statsBody, "TÜR",      BuffDisplayHelper.GetTypeLabel(data));
+            AddStatRow(statsBody, "TETİK",    BuffDisplayHelper.GetTriggerLabel(data));
+            AddStatRow(statsBody, "BAĞLANTI", BuffDisplayHelper.GetAttachLabel(data));
+            AddStatRow(statsBody, "KAPASİTE", $"{data.capacityCost}");
+            AddStatRow(statsBody, "FİYAT",    $"{data.price}g");
+            if (!string.IsNullOrEmpty(restriction)) AddStatRow(statsBody, "KISIT", restriction);
+            if (!string.IsNullOrEmpty(risk))        AddStatRow(statsBody, "RİSK",  risk);
+
+            PlaytestUIHelpers.CreateDivider(statsBody);
+
+            AddStatRow(statsBody, "GEÇERLİ ZAR", BuffDisplayHelper.GetValidDiceLabel(data));
+            AddStatRow(statsBody, "YERLEŞTİRME", BuffDisplayHelper.GetAttachInstruction(data));
+
+            // Description card
+            if (!string.IsNullOrEmpty(data.description))
+            {
+                var (_, descBody) = PlaytestUIHelpers.CreateCard(_content,
+                    PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+                AddBodyText(descBody, data.description, PlaytestUIStyles.TextPrimary);
+            }
         }
 
         private void ShowDie(DiceInstance die)
         {
-            if (_bodyText == null) return;
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<b>{die.diceData.displayName}</b>  [{die.diceData.diceType}]");
-            sb.AppendLine($"Yüzler: {die.diceData.maxValue}   Min: {die.diceData.minValue}");
-            sb.AppendLine($"AP: {die.diceData.apCost}   Kapasite: {die.currentUsedCapacity}/{die.diceData.capacity}");
-            sb.AppendLine($"Satın Alma: {die.diceData.purchaseCost}g");
-            if (die.faces != null && die.faces.Count > 0)
+            if (_content == null) return;
+            PlaytestUIHelpers.ClearChildren(_content);
+
+            var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCardHover, PlaytestUIStyles.BorderAccent);
+            AddInlineText(hdr, die.diceData.displayName,
+                PlaytestUIStyles.FontNormal, PlaytestUIStyles.ColAP, bold: true);
+            AddBodyText(hdr, $"{die.diceData.diceType}  ·  {die.diceData.maxValue} yüzlü",
+                PlaytestUIStyles.TextSecondary);
+
+            var (_, statsBody) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+            AddStatRow(statsBody, "AP MALİYET",  $"{die.diceData.apCost}");
+            AddStatRow(statsBody, "KAPASİTE",    $"{die.currentUsedCapacity} / {die.diceData.capacity}");
+            AddStatRow(statsBody, "ARALIK",      $"{die.diceData.minValue} – {die.diceData.maxValue}");
+            AddStatRow(statsBody, "SATIN ALMA",  $"{die.diceData.purchaseCost}g");
+
+            if (die.equippedBuffs.Count > 0)
             {
-                sb.AppendLine();
-                sb.AppendLine("Yüzler:");
-                foreach (var face in die.faces)
-                {
-                    string state = face.attachedBuff != null
-                        ? $"← {face.attachedBuff.buffData.displayName}"
-                        : (face.isLocked ? "KİLİTLİ" : "boş");
-                    sb.AppendLine($"  [{face.faceValue}] {face.TagsToDisplayString()}  {state}");
-                }
+                PlaytestUIHelpers.CreateDivider(statsBody);
+                foreach (var b in die.equippedBuffs)
+                    AddStatRow(statsBody, "BUFF", b.buffData.displayName,
+                        PlaytestUIStyles.ColSuccess);
             }
-            _bodyText.text  = sb.ToString();
-            _bodyText.color = Color.white;
         }
 
         private void ShowFace(DieFaceSlot face)
         {
-            if (_bodyText == null) return;
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<b>Yüz [{face.faceValue}]</b>");
-            sb.AppendLine($"Etiketler: {face.TagsToDisplayString()}");
-            string stateStr = face.isLocked ? "KİLİTLİ" : (face.attachedBuff != null ? "DOLU" : "BOŞ");
-            sb.AppendLine($"Durum: {stateStr}");
+            if (_content == null) return;
+            PlaytestUIHelpers.ClearChildren(_content);
+
+            string stateStr = face.isLocked ? "KİLİTLİ"
+                            : face.attachedBuff != null ? "DOLU"
+                            : "BOŞ";
+            Color stateCol  = face.isLocked ? PlaytestUIStyles.ColBoss
+                            : face.attachedBuff != null ? PlaytestUIStyles.ColSuccess
+                            : PlaytestUIStyles.TextDisabled;
+
+            var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCardHover, PlaytestUIStyles.BorderAccent);
+            var r1 = MakeHRow(hdr, 22f);
+            PlaytestUIHelpers.CreateBadge(r1.transform, $"{face.faceValue}",
+                PlaytestUIStyles.BorderAccent, PlaytestUIStyles.ColAP, 13f);
+            PlaytestUIHelpers.CreateBadge(r1.transform, stateStr,
+                new Color(0.08f, 0.08f, 0.14f, 1f), stateCol, 11f);
+            AddBodyText(hdr, face.TagsToDisplayString(), PlaytestUIStyles.TextSecondary);
+
             if (face.attachedBuff != null)
             {
-                sb.AppendLine();
-                sb.AppendLine($"Takılı: {face.attachedBuff.buffData.displayName}");
-                sb.AppendLine($"Tür: {BuffDisplayHelper.GetTypeLabel(face.attachedBuff.buffData)}");
-                sb.Append(BuffDisplayHelper.GetShortEffect(face.attachedBuff.buffData));
+                var (_, buffBody) = PlaytestUIHelpers.CreateCard(_content,
+                    PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+                AddStatRow(buffBody, "BUFF",     face.attachedBuff.buffData.displayName, PlaytestUIStyles.ColSuccess);
+                AddStatRow(buffBody, "TÜR",      BuffDisplayHelper.GetTypeLabel(face.attachedBuff.buffData));
+                AddBodyText(buffBody,
+                    BuffDisplayHelper.GetShortEffect(face.attachedBuff.buffData),
+                    PlaytestUIStyles.TextPrimary);
             }
-            _bodyText.text  = sb.ToString();
-            _bodyText.color = Color.cyan;
         }
 
         private void ShowGP(GlobalPassiveData data, int sellValue)
         {
-            if (_bodyText == null) return;
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"<b>{data.displayName}</b>  [{data.rarity}]");
-            sb.AppendLine($"Fiyat: {data.price}g");
-            if (sellValue > 0) sb.AppendLine($"Satış: {sellValue}g");
-            sb.AppendLine();
-            sb.Append(data.description ?? "—");
-            _bodyText.text  = sb.ToString();
-            _bodyText.color = PlaytestUIStyles.RarityColor(data.rarity);
+            if (_content == null) return;
+            PlaytestUIHelpers.ClearChildren(_content);
+
+            var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.RarityBadgeBg(data.rarity), PlaytestUIStyles.BorderAccent);
+            var r1 = MakeHRow(hdr, 22f);
+            PlaytestUIHelpers.CreateBadge(r1.transform,
+                PlaytestUIStyles.RarityLabel(data.rarity),
+                PlaytestUIStyles.RarityBadgeBg(data.rarity),
+                PlaytestUIStyles.RarityColor(data.rarity), 11f);
+            AddInlineText(r1.transform, data.displayName,
+                PlaytestUIStyles.FontNormal,
+                PlaytestUIStyles.RarityColor(data.rarity), bold: true);
+
+            var (_, statsBody) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+            AddStatRow(statsBody, "FİYAT", $"{data.price}g");
+            if (sellValue > 0) AddStatRow(statsBody, "SATIŞ", $"{sellValue}g");
+
+            if (!string.IsNullOrEmpty(data.description))
+            {
+                PlaytestUIHelpers.CreateDivider(statsBody);
+                AddBodyText(statsBody, data.description, PlaytestUIStyles.TextPrimary);
+            }
         }
 
         private void ShowEmpty()
         {
-            if (_bodyText == null) return;
-            _bodyText.text  = "(Bir öğe seçin veya [?] ile inceleyin)";
-            _bodyText.color = Color.gray;
+            if (_content == null) return;
+            PlaytestUIHelpers.ClearChildren(_content);
+
+            var (_, hintBody) = PlaytestUIHelpers.CreateCard(_content,
+                PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
+
+            AddBodyText(hintBody, "Bir öğe incele:", PlaytestUIStyles.TextSecondary);
+            PlaytestUIHelpers.AddSpacer(hintBody, 4f);
+            AddBodyText(hintBody, "·  Market'te [?] ile buff incele",    PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Zar panelinde zar seç",            PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Envanter'de buff seç",             PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Yüz detayı için yüz seç",         PlaytestUIStyles.TextDisabled);
+        }
+
+        // ── Helpers ────────────────────────────────────────────────────────
+
+        private static void AddStatRow(Transform parent, string key, string val,
+            Color? valColor = null)
+        {
+            var row = new GameObject("StatRow");
+            row.transform.SetParent(parent, false);
+            var hlg = row.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 6f;
+            hlg.childControlWidth    = false;
+            hlg.childControlHeight   = true;
+            hlg.childForceExpandWidth  = false;
+            hlg.childForceExpandHeight = true;
+            var le = row.AddComponent<LayoutElement>();
+            le.preferredHeight = 16f;
+            le.minHeight       = 16f;
+
+            // Key
+            var keyGo = new GameObject("K");
+            keyGo.transform.SetParent(row.transform, false);
+            var keyT = keyGo.AddComponent<TextMeshProUGUI>();
+            keyT.text      = key;
+            keyT.fontSize  = PlaytestUIStyles.FontMicro;
+            keyT.color     = PlaytestUIStyles.TextSecondary;
+            keyT.raycastTarget = false;
+            keyT.alignment = TextAlignmentOptions.MidlineLeft;
+            var keyLE = keyGo.AddComponent<LayoutElement>();
+            keyLE.preferredWidth = 72f;
+            keyLE.minWidth       = 72f;
+
+            // Value
+            var valGo = new GameObject("V");
+            valGo.transform.SetParent(row.transform, false);
+            var valT = valGo.AddComponent<TextMeshProUGUI>();
+            valT.text      = val;
+            valT.fontSize  = PlaytestUIStyles.FontMicro;
+            valT.color     = valColor ?? PlaytestUIStyles.TextPrimary;
+            valT.raycastTarget = false;
+            valT.alignment = TextAlignmentOptions.MidlineLeft;
+            valGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        }
+
+        private static void AddBodyText(Transform parent, string text, Color color)
+        {
+            var go = new GameObject("Body");
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<TextMeshProUGUI>();
+            t.text      = text;
+            t.fontSize  = PlaytestUIStyles.FontMicro;
+            t.color     = color;
+            t.richText  = true;
+            t.raycastTarget      = false;
+            t.enableWordWrapping = true;
+            t.overflowMode       = TextOverflowModes.Overflow;
+        }
+
+        private static void AddInlineText(Transform parent, string text, float size,
+            Color color, bool bold = false)
+        {
+            var go = new GameObject("T");
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<TextMeshProUGUI>();
+            t.text      = bold ? $"<b>{text}</b>" : text;
+            t.fontSize  = size;
+            t.color     = color;
+            t.richText  = true;
+            t.raycastTarget = false;
+            go.AddComponent<LayoutElement>().flexibleWidth = 1f;
+        }
+
+        private static GameObject MakeHRow(Transform parent, float height)
+        {
+            var go = new GameObject("HRow");
+            go.transform.SetParent(parent, false);
+            var hlg = go.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 5f;
+            hlg.childControlWidth    = false;
+            hlg.childControlHeight   = true;
+            hlg.childForceExpandWidth  = false;
+            hlg.childForceExpandHeight = true;
+            var le = go.AddComponent<LayoutElement>();
+            le.preferredHeight = height;
+            le.minHeight       = height;
+            return go;
         }
     }
 }

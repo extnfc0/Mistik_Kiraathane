@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 using MistikKiraathane.Core;
 using MistikKiraathane.Dice;
 using MistikKiraathane.Buffs;
@@ -8,7 +10,7 @@ namespace MistikKiraathane.UI
 {
     internal class PlaytestDicePanel
     {
-        private Transform _diceContent;
+        private Transform   _diceContent;
         private GameManager _gm;
         private Action<DiceInstance> _onSelectDie;
         private Action<DieFaceSlot>  _onSelectFace;
@@ -24,15 +26,13 @@ namespace MistikKiraathane.UI
             _onSelectFace = onSelectFace;
             _onRefresh    = onRefresh;
 
-            PlaytestUIHelpers.CreateText("DiceTitle", parent,
-                "■ ZARLAR", PlaytestUIStyles.FontTitle, Color.yellow)
+            PlaytestUIHelpers.CreateScreenHeader(parent, "⬡  YÜKLENMIŞ ZARLAR")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                    new Vector2(4f, -32f), new Vector2(-4f, 0f));
+                    new Vector2(0f, -36f), new Vector2(0f, 0f));
 
-            // DiceShop is now in a drawer; scroll area fills full parent height
             _diceContent = PlaytestUIHelpers.CreateScrollArea("DiceScroll", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, -36f));
+                new Vector2(0f, 0f), new Vector2(0f, -38f));
         }
 
         internal void Refresh(DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)
@@ -43,63 +43,117 @@ namespace MistikKiraathane.UI
             if (run == null || run.allDice.Count == 0)
             { PlaytestUIHelpers.AddEmptyRow(_diceContent, "Zar yok."); return; }
 
+            bool isRollPhase = _gm?.turnManager?.CurrentPhase == GamePhase.RollPhase;
+
             foreach (var d in run.allDice)
-                BuildDiceRow(d, selected, selectedFace, selectedBuff);
+                BuildDiceCard(d, selected, selectedFace, selectedBuff, isRollPhase);
 
             if (selected != null)
-                BuildFaceGrid(selected, selectedFace, selectedBuff);
+                BuildFaceSection(selected, selectedFace, selectedBuff);
         }
 
-        private void BuildDiceRow(DiceInstance dice, DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)
+        private void BuildDiceCard(DiceInstance dice, DiceInstance selected,
+            DieFaceSlot selectedFace, BuffInstance selectedBuff, bool isRollPhase)
         {
-            bool sel    = dice == selected;
-            Color rowBg = sel ? new Color(0.1f, 0.25f, 0.1f) : new Color(0.14f, 0.14f, 0.14f);
-            var row = PlaytestUIHelpers.MakeHRow(_diceContent, rowBg, PlaytestUIStyles.RowDice);
+            bool sel     = dice == selected;
+            bool rolled  = dice.hasBeenRolledThisTurn;
+            bool canRoll = _gm?.diceManager?.CanRollDice(dice, false) == null;
+
+            Color border = sel    ? PlaytestUIStyles.BorderAccent
+                         : rolled ? new Color(0.15f, 0.35f, 0.20f, 1f)
+                         :          PlaytestUIStyles.BorderNormal;
+            Color bg     = sel    ? PlaytestUIStyles.BgCardHover
+                         :          PlaytestUIStyles.BgCard;
+
+            var (cardFrame, body) = PlaytestUIHelpers.CreateCard(_diceContent, bg, border);
             DiceInstance dc = dice;
 
-            string selLabel = sel ? "< SECILI" : "[SEC]";
-            PlaytestUIHelpers.AddBtnCell(row.transform, selLabel, 88f,
-                () => { _onSelectDie?.Invoke(dc); },
-                sel ? PlaytestUIStyles.BtnSelected : PlaytestUIStyles.BtnSelect);
-            PlaytestUIHelpers.AddIconCell(row.transform,
-                PlaytestIconProvider.GetDiceIcon(dice), 28f);
+            // Row 1: die name + AP cost badge
+            var r1 = MakeHRow(body, 22f);
+            var nameGo = new GameObject("DiceName");
+            nameGo.transform.SetParent(r1.transform, false);
+            var nameT = nameGo.AddComponent<TextMeshProUGUI>();
+            nameT.text      = dice.diceData.displayName;
+            nameT.fontSize  = PlaytestUIStyles.FontNormal;
+            nameT.color     = sel ? PlaytestUIStyles.ColAP : PlaytestUIStyles.TextPrimary;
+            nameT.fontStyle = FontStyles.Bold;
+            nameT.raycastTarget = false;
+            var nameLE = nameGo.AddComponent<LayoutElement>();
+            nameLE.flexibleWidth = 1f;
 
-            string equippedStr = dice.equippedBuffs.Count > 0
-                ? string.Join(", ", dice.equippedBuffs.ConvertAll(b => b.buffData.displayName))
-                : "Buff yok";
-            string rollResult = dice.hasBeenRolledThisTurn
-                ? $"<color={PlaytestUIStyles.HexSuccess}>→ {dice.lastRollFinalDamage} hasar ✓</color>"
-                : "";
-            string info = $"{dice.diceData.displayName}\n" +
-                          $"AP:{dice.diceData.apCost} | Cap:{dice.currentUsedCapacity}/{dice.diceData.capacity}\n" +
-                          equippedStr;
-            if (!string.IsNullOrEmpty(rollResult))
-                info += $"\n{rollResult}";
+            PlaytestUIHelpers.CreateBadge(r1.transform,
+                $"{dice.diceData.apCost} AP",
+                PlaytestUIStyles.BadgeRoll, PlaytestUIStyles.ColAP, 11f);
+
+            // Row 2: capacity bar text
+            int cap   = dice.diceData.capacity;
+            int used  = dice.currentUsedCapacity;
+            string capBar = BuildCapBar(used, cap, 8);
+            AddBodyText(body,
+                $"{capBar}  {used}/{cap} kapasite",
+                used >= cap ? PlaytestUIStyles.ColBoss : PlaytestUIStyles.TextSecondary);
+
+            // Row 3: equipped buffs
+            string buffStr = dice.equippedBuffs.Count > 0
+                ? string.Join("  ·  ", dice.equippedBuffs.ConvertAll(b => b.buffData.displayName))
+                : "— buff yok —";
+            AddBodyText(body, buffStr,
+                dice.equippedBuffs.Count > 0 ? PlaytestUIStyles.TextPrimary : PlaytestUIStyles.TextDisabled);
+
+            // Row 4: roll result (if rolled)
+            if (rolled)
+            {
+                AddBodyText(body,
+                    $"→  {dice.lastRollFinalDamage} hasar",
+                    PlaytestUIStyles.ColSuccess);
+            }
+
+            // Row 5: compat hint (if buff selected)
             string hint = GetCompatHint(dice, selectedBuff, selectedFace, sel);
             if (!string.IsNullOrEmpty(hint))
-                info += $"\n{hint}";
-            PlaytestUIHelpers.AddLblCell(row.transform, info,
-                PlaytestUIStyles.FontMicro, sel ? Color.green : Color.white, -1f);
+                AddBodyText(body, hint,
+                    hint.Contains("✓") ? PlaytestUIStyles.ColSuccess : PlaytestUIStyles.TextSecondary);
 
-            bool isRollPhase = _gm?.turnManager?.CurrentPhase == GamePhase.RollPhase;
-            bool canRoll     = _gm?.diceManager?.CanRollDice(dice, false) == null;
-            string rollLbl   = isRollPhase
-                ? (canRoll ? $"[ROLL\n{dice.diceData.apCost}AP]" : "[AP\nYETERSIZ]")
-                : "[ROLL\nKAPALI]";
-            var rollBtn = PlaytestUIHelpers.AddBtnCell(row.transform, rollLbl, 90f,
+            // Row 6: select + roll buttons
+            var r6 = MakeHRow(body, 30f);
+            var selBtn = AddRowBtn(r6.transform,
+                sel ? "◀  SEÇILI" : "[SEÇ]", -1f,
+                () => _onSelectDie?.Invoke(dc),
+                sel ? PlaytestUIStyles.BtnPrimary : PlaytestUIStyles.BtnMuted);
+            selBtn.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1f;
+
+            string rollLbl;
+            Color  rollCol;
+            if (!isRollPhase)
+            { rollLbl = "KAPALI"; rollCol = PlaytestUIStyles.BtnMuted; }
+            else if (!canRoll)
+            { rollLbl = "AP YETERSİZ"; rollCol = new Color(0.3f, 0.1f, 0.1f, 1f); }
+            else
+            { rollLbl = $"ROLL  {dice.diceData.apCost}AP"; rollCol = PlaytestUIStyles.BtnPrimary; }
+
+            var rollBtn = AddRowBtn(r6.transform, rollLbl, 90f,
                 () => { _gm?.diceManager?.RollDice(dc); _onRefresh?.Invoke(); },
-                PlaytestUIStyles.BtnRoll);
+                rollCol);
             rollBtn.interactable = isRollPhase && canRoll;
         }
 
-        private void BuildFaceGrid(DiceInstance dice, DieFaceSlot selectedFace, BuffInstance selectedBuff)
+        private void BuildFaceSection(DiceInstance dice, DieFaceSlot selectedFace, BuffInstance selectedBuff)
         {
             bool highlightActive = selectedBuff != null && selectedBuff.buffData.isFaceAware;
 
-            var sepRow = PlaytestUIHelpers.MakeHRow(_diceContent, new Color(0.05f, 0.12f, 0.2f), 24f);
-            PlaytestUIHelpers.AddLblCell(sepRow.transform,
-                $"YUZLER — {dice.diceData.displayName}",
-                PlaytestUIStyles.FontSmall, new Color(0.5f, 0.8f, 1f), -1f);
+            // Section header card
+            var (_, hdrBody) = PlaytestUIHelpers.CreateCard(_diceContent,
+                new Color(0.08f, 0.12f, 0.20f, 1f), PlaytestUIStyles.BorderAccent);
+            var hdrRow = MakeHRow(hdrBody, 20f);
+            var hdrT = new GameObject("T");
+            hdrT.transform.SetParent(hdrRow.transform, false);
+            var hdrTMP = hdrT.AddComponent<TextMeshProUGUI>();
+            hdrTMP.text      = $"YÜZLER  ·  {dice.diceData.displayName}";
+            hdrTMP.fontSize  = PlaytestUIStyles.FontSmall;
+            hdrTMP.color     = PlaytestUIStyles.ColAP;
+            hdrTMP.fontStyle = FontStyles.Bold;
+            hdrTMP.raycastTarget = false;
+            hdrT.AddComponent<LayoutElement>().flexibleWidth = 1f;
 
             dice.EnsureFacesInitialized();
 
@@ -107,53 +161,78 @@ namespace MistikKiraathane.UI
             {
                 bool isSel      = face == selectedFace;
                 bool compatible = highlightActive && IsFaceCompatible(face, selectedBuff.buffData.faceAttachRule);
+                bool hasBuff    = face.attachedBuff != null;
+                bool locked     = face.isLocked;
 
-                Color rowBg;
-                if (isSel)
-                    rowBg = new Color(0.1f, 0.3f, 0.2f);
-                else if (face.isLocked)
-                    rowBg = new Color(0.2f, 0.05f, 0.05f);
-                else if (face.attachedBuff != null)
-                    rowBg = new Color(0.1f, 0.15f, 0.25f);
-                else if (highlightActive)
-                    rowBg = compatible
-                        ? new Color(0.05f, 0.2f, 0.22f)
-                        : new Color(0.06f, 0.06f, 0.08f);
-                else
-                    rowBg = new Color(0.1f, 0.1f, 0.12f);
+                Color border = isSel    ? PlaytestUIStyles.BorderAccent
+                             : hasBuff  ? new Color(0.15f, 0.25f, 0.45f, 1f)
+                             : locked   ? new Color(0.35f, 0.08f, 0.08f, 1f)
+                             : compatible && highlightActive ? new Color(0.10f, 0.30f, 0.30f, 1f)
+                             :              PlaytestUIStyles.BorderNormal;
+                Color bg     = isSel    ? PlaytestUIStyles.BgCardHover
+                             : locked   ? new Color(0.12f, 0.05f, 0.05f, 1f)
+                             :            PlaytestUIStyles.BgCard;
 
-                var row = PlaytestUIHelpers.MakeHRow(_diceContent, rowBg, 58f);
+                var (_, fBody) = PlaytestUIHelpers.CreateCard(_diceContent, bg, border);
                 DieFaceSlot fc = face;
 
-                string selLbl = isSel ? "< YUZ" : $"[{face.faceValue}]";
-                PlaytestUIHelpers.AddBtnCell(row.transform, selLbl, 70f,
-                    () => _onSelectFace?.Invoke(fc),
-                    isSel ? PlaytestUIStyles.BtnSelected : PlaytestUIStyles.BtnSelect);
-                string state;
-                Color lblColor;
-                if (face.isLocked)
+                var fRow = MakeHRow(fBody, 26f);
+
+                // Face value badge
+                PlaytestUIHelpers.CreateBadge(fRow.transform,
+                    face.faceValue.ToString(),
+                    isSel ? PlaytestUIStyles.BorderAccent : PlaytestUIStyles.BadgeCommon,
+                    isSel ? PlaytestUIStyles.ColAP : PlaytestUIStyles.TextPrimary,
+                    13f);
+
+                // Tags
+                string tags = face.TagsToDisplayString();
+                if (!string.IsNullOrEmpty(tags))
                 {
-                    state    = $"KILITLI: {face.lockedReason ?? "kilitli yuz"}";
-                    lblColor = new Color(1f, 0.4f, 0.4f);
-                }
-                else if (face.attachedBuff != null)
-                {
-                    state    = face.attachedBuff.buffData.displayName;
-                    lblColor = Color.green;
+                    var tagGo = new GameObject("Tags");
+                    tagGo.transform.SetParent(fRow.transform, false);
+                    var tagT = tagGo.AddComponent<TextMeshProUGUI>();
+                    tagT.text      = tags;
+                    tagT.fontSize  = PlaytestUIStyles.FontMicro;
+                    tagT.color     = PlaytestUIStyles.TextSecondary;
+                    tagT.raycastTarget = false;
+                    tagGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
                 }
                 else
                 {
-                    state    = "BOSH";
-                    lblColor = highlightActive
-                        ? (compatible ? new Color(0.5f, 1f, 0.8f) : new Color(0.4f, 0.4f, 0.45f))
-                        : new Color(0.6f, 0.6f, 0.6f);
+                    var spc = new GameObject("Spc");
+                    spc.transform.SetParent(fRow.transform, false);
+                    spc.AddComponent<LayoutElement>().flexibleWidth = 1f;
                 }
 
-                // Compact label: tags line + state line (face value already shown in button)
-                string tags = face.TagsToDisplayString();
-                string info = $"{tags}\n{state}";
-                PlaytestUIHelpers.AddLblCell(row.transform, info,
-                    PlaytestUIStyles.FontMicro, lblColor, -1f);
+                // State
+                string stateStr;
+                Color  stateCol;
+                if (locked)
+                { stateStr = $"KILITLI"; stateCol = PlaytestUIStyles.ColBoss; }
+                else if (hasBuff)
+                { stateStr = face.attachedBuff.buffData.displayName; stateCol = PlaytestUIStyles.ColSuccess; }
+                else if (highlightActive)
+                { stateStr = compatible ? "UYGUN" : "UYUMSUZ"; stateCol = compatible ? PlaytestUIStyles.ColAP : PlaytestUIStyles.TextDisabled; }
+                else
+                { stateStr = "BOŞ"; stateCol = PlaytestUIStyles.TextDisabled; }
+
+                var stateGo = new GameObject("State");
+                stateGo.transform.SetParent(fRow.transform, false);
+                var stateT = stateGo.AddComponent<TextMeshProUGUI>();
+                stateT.text      = stateStr;
+                stateT.fontSize  = PlaytestUIStyles.FontMicro;
+                stateT.color     = stateCol;
+                stateT.raycastTarget = false;
+                stateT.alignment = TextAlignmentOptions.MidlineRight;
+                var stateLE = stateGo.AddComponent<LayoutElement>();
+                stateLE.preferredWidth = 70f;
+                stateLE.minWidth       = 70f;
+
+                // Select button
+                var selBtn = AddRowBtn(fRow.transform, isSel ? "◀" : "[SEÇ]", 40f,
+                    () => _onSelectFace?.Invoke(fc),
+                    isSel ? PlaytestUIStyles.BtnPrimary : PlaytestUIStyles.BtnMuted);
             }
         }
 
@@ -162,13 +241,13 @@ namespace MistikKiraathane.UI
             if (buff == null) return "";
             var bd = buff.buffData;
             if (!bd.CanFitOnDice(dice.diceData.diceType))
-                return bd.d20Only ? "[D20 Gerekli]" : "[Zar Tipi Yetersiz]";
+                return bd.d20Only ? "D20 gerekli" : "Zar tipi uyumsuz";
             bool capOk = dice.currentUsedCapacity + bd.capacityCost <= dice.diceData.capacity;
-            if (!capOk) return "[Kapasite Dolu]";
-            if (!bd.isFaceAware) return "[Zar: Uygun ✓]";
-            if (!isSelectedDie || selectedFace == null) return "[Yüz Seçin]";
+            if (!capOk) return "Kapasite dolu";
+            if (!bd.isFaceAware) return "Zar uygun ✓";
+            if (!isSelectedDie || selectedFace == null) return "Yüz seçin";
             bool faceOk = IsFaceCompatible(selectedFace, bd.faceAttachRule);
-            return faceOk ? "[Yüz: Uygun ✓]" : "[Yanlış Yüz Tipi]";
+            return faceOk ? "Yüz uygun ✓" : "Yanlış yüz tipi";
         }
 
         private static bool IsFaceCompatible(DieFaceSlot face, FaceAttachRule rule)
@@ -183,6 +262,60 @@ namespace MistikKiraathane.UI
                 case FaceAttachRule.HighFaceOnly:return face.HasTag(FaceTag.High);
                 default:                         return true;
             }
+        }
+
+        private static string BuildCapBar(int used, int cap, int w)
+        {
+            if (cap <= 0) return new string('░', w);
+            int f = Mathf.Clamp(used * w / cap, 0, w);
+            return new string('█', f) + new string('░', w - f);
+        }
+
+        private static GameObject MakeHRow(Transform parent, float height)
+        {
+            var go = new GameObject("HRow");
+            go.transform.SetParent(parent, false);
+            var hlg = go.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 5f;
+            hlg.childControlWidth    = false;
+            hlg.childControlHeight   = true;
+            hlg.childForceExpandWidth  = false;
+            hlg.childForceExpandHeight = true;
+            var le = go.AddComponent<LayoutElement>();
+            le.preferredHeight = height;
+            le.minHeight       = height;
+            return go;
+        }
+
+        private static void AddBodyText(Transform parent, string text, Color color)
+        {
+            var go = new GameObject("Body");
+            go.transform.SetParent(parent, false);
+            var t = go.AddComponent<TextMeshProUGUI>();
+            t.text      = text;
+            t.fontSize  = PlaytestUIStyles.FontMicro;
+            t.color     = color;
+            t.richText  = true;
+            t.raycastTarget   = false;
+            t.enableWordWrapping = false;
+            t.overflowMode    = TextOverflowModes.Ellipsis;
+        }
+
+        private static UnityEngine.UI.Button AddRowBtn(Transform parent, string label,
+            float width, Action onClick, Color bg)
+        {
+            var go = new GameObject("Btn");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<UnityEngine.UI.Image>().color = bg;
+            var btn = go.AddComponent<UnityEngine.UI.Button>();
+            btn.onClick.AddListener(() => onClick?.Invoke());
+            var le = go.AddComponent<LayoutElement>();
+            if (width > 0f)
+            { le.preferredWidth = width; le.minWidth = width; le.flexibleWidth = 0f; }
+            else
+            { le.flexibleWidth = 1f; }
+            PlaytestUIHelpers.AttachBtnLabel(go.transform, label, PlaytestUIStyles.FontMicro);
+            return btn;
         }
     }
 }
