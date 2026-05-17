@@ -17,7 +17,7 @@ namespace MistikKiraathane.UI
 
             _titleText = PlaytestUIHelpers.CreateText("Title", parent,
                 "MİSTİK KIRAATHANE", PlaytestUIStyles.FontTitle, Color.yellow);
-            _titleText.alignment    = TextAlignmentOptions.MiddleLeft;
+            _titleText.alignment    = TextAlignmentOptions.Left;
             _titleText.overflowMode = TextOverflowModes.Overflow;
             _titleText.richText     = true;
             PlaytestUIHelpers.SetAnchors(_titleText.gameObject,
@@ -26,7 +26,7 @@ namespace MistikKiraathane.UI
 
             _statusText = PlaytestUIHelpers.CreateText("Status", parent,
                 "Run başlamadı.", PlaytestUIStyles.FontNormal, Color.white);
-            _statusText.alignment    = TextAlignmentOptions.MiddleLeft;
+            _statusText.alignment    = TextAlignmentOptions.Left;
             _statusText.overflowMode = TextOverflowModes.Overflow;
             _statusText.richText     = true;
             _statusText.lineSpacing  = 2f;
@@ -36,7 +36,7 @@ namespace MistikKiraathane.UI
 
             _bossText = PlaytestUIHelpers.CreateText("BossStatus", parent,
                 "", PlaytestUIStyles.FontNormal, Color.white);
-            _bossText.alignment    = TextAlignmentOptions.MiddleCenter;
+            _bossText.alignment    = TextAlignmentOptions.Center;
             _bossText.overflowMode = TextOverflowModes.Overflow;
             _bossText.richText     = true;
             PlaytestUIHelpers.SetAnchors(_bossText.gameObject,
@@ -62,7 +62,7 @@ namespace MistikKiraathane.UI
             bool   nextIsBoss  = GameConstants.IsBossTurn(run.currentTurn + 1);
             bool   bossActive  = _gm.bossManager?.IsBossActive == true;
             int    bossHP      = _gm.CurrentRun?.currentBoss?.currentHP ?? 0;
-            int    bossMaxHP   = _gm.CurrentRun?.currentBoss?.maxHP     ?? 80;
+            int    bossMaxHP   = _gm.CurrentRun?.currentBoss?.bossData?.maxHP ?? 80;
 
             // Status line 1: turn + phase + gold + AP (with mini-bar)
             string turnStr  = isBossTurn
