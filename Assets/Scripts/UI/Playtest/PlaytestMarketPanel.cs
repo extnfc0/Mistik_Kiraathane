@@ -37,6 +37,34 @@ namespace MistikKiraathane.UI
             { PlaytestUIHelpers.AddEmptyRow(_marketContent, "Market boş veya henüz yenilenmedi."); return; }
 
             bool isMarket = _gm?.turnManager?.CurrentPhase == GamePhase.MarketPhase;
+            int  gold     = _gm?.CurrentRun?.gold ?? 0;
+
+            // Affordability summary
+            int affordable = 0;
+            int cheapest   = int.MaxValue;
+            foreach (var s in slots)
+            {
+                if (!s.isSold && s.buffData != null)
+                {
+                    if (s.slotPrice < cheapest) cheapest = s.slotPrice;
+                    if (gold >= s.slotPrice)    affordable++;
+                }
+            }
+            string affordStr;
+            if (cheapest == int.MaxValue)
+                affordStr = $"<color={PlaytestUIStyles.HexMuted}>Satılık ürün yok.</color>";
+            else if (affordable > 0)
+                affordStr = $"<color={PlaytestUIStyles.HexGold}>◆{gold}g</color>  " +
+                            $"<color={PlaytestUIStyles.HexSuccess}>Karşılanabilir: {affordable} ürün</color>  " +
+                            $"<color={PlaytestUIStyles.HexMuted}>(En ucuz: {cheapest}g)</color>";
+            else
+                affordStr = $"<color={PlaytestUIStyles.HexGold}>◆{gold}g</color>  " +
+                            $"<color={PlaytestUIStyles.HexHP}>Yetersiz altın</color>  " +
+                            $"<color={PlaytestUIStyles.HexMuted}>(En ucuz: {cheapest}g)</color>";
+            var summaryRow = PlaytestUIHelpers.MakeHRow(_marketContent,
+                new Color(0f, 0f, 0f, 0f), 26f);
+            PlaytestUIHelpers.AddLblCell(summaryRow.transform, affordStr,
+                PlaytestUIStyles.FontMicro, Color.white, -1f);
 
             for (int i = 0; i < slots.Count; i++)
             {

@@ -13,6 +13,11 @@ namespace MistikKiraathane.UI
         private Button _passTurnBtn;
         private TextMeshProUGUI _phaseLabel;
         private GameManager _gm;
+        // Last turn outcome — shown as second line in phase label during MarketPhase
+        private bool _lastHit   = true;
+        private int  _lastDmg   = 0;
+        private int  _lastTgt   = 0;
+        private int  _lastTurnN = 0;
 
         internal void Build(Transform parent, GameManager gm,
             Action onNewRun, Action onRefresh)
@@ -79,6 +84,11 @@ namespace MistikKiraathane.UI
                 PlaytestUIStyles.BtnStartBoss);
         }
 
+        internal void SetLastOutcome(bool hit, int damage, int target, int turnNumber)
+        {
+            _lastHit = hit; _lastDmg = damage; _lastTgt = target; _lastTurnN = turnNumber;
+        }
+
         internal void Refresh()
         {
             var  phase     = _gm?.turnManager?.CurrentPhase;
@@ -93,18 +103,30 @@ namespace MistikKiraathane.UI
 
             if (_phaseLabel != null)
             {
+                string phaseLine;
                 if (!runActive)
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>";
                 else if (bossActive && inMarket)
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTIF</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTIF</b></color>";
                 else if (bossActive && inRoll)
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON — ATIS FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON — ATIS FAZI</b></color>";
                 else if (inMarket)
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexGold}><b>◆ MARKET FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexGold}><b>◆ MARKET FAZI</b></color>";
                 else if (inRoll)
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexSuccess}><b>▶ ATIS FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexSuccess}><b>▶ ATIS FAZI</b></color>";
                 else
-                    _phaseLabel.text = $"<color={PlaytestUIStyles.HexMuted}>{phase}</color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>{phase}</color>";
+
+                // Append last-turn outcome on a second line when in Market phase
+                if (inMarket && _lastTurnN > 0)
+                {
+                    string outcomeColor = _lastHit ? PlaytestUIStyles.HexSuccess : PlaytestUIStyles.HexHP;
+                    string outcomeSym   = _lastHit ? "✓" : "✗";
+                    string outcomeWord  = _lastHit ? "BAŞARILI" : "KAÇIRDI";
+                    phaseLine += $"\n<color={outcomeColor}>{outcomeSym} T{_lastTurnN} {outcomeWord} — {_lastDmg}/{_lastTgt}</color>";
+                }
+
+                _phaseLabel.text = phaseLine;
             }
         }
     }

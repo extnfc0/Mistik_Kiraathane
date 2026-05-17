@@ -98,6 +98,12 @@ namespace MistikKiraathane.UI
                     EventBus.FireLogMessage("[Faz] Market Fazi basladi.");
                     break;
                 case GamePhase.TurnEnd:
+                    // Capture turn outcome before resolution clears turn state
+                    var run    = _gm?.CurrentRun;
+                    int dmg    = _gm?.turnManager?.CurrentTurnState?.totalDamage ?? 0;
+                    int tgt    = run?.GetCurrentTargetScore() ?? 0;
+                    int turnNo = run?.currentTurn ?? 0;
+                    _turnControlsPanel?.SetLastOutcome(dmg >= tgt, dmg, tgt, turnNo);
                     EventBus.FireLogMessage("[Faz] Tur çözümleniyor.");
                     break;
             }

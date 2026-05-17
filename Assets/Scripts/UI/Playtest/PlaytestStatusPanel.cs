@@ -64,33 +64,35 @@ namespace MistikKiraathane.UI
             int    bossHP      = _gm.CurrentRun?.currentBoss?.currentHP ?? 0;
             int    bossMaxHP   = _gm.CurrentRun?.currentBoss?.maxHP     ?? 80;
 
-            // Status line 1: turn + phase + gold + AP
+            // Status line 1: turn + phase + gold + AP (with mini-bar)
             string turnStr  = isBossTurn
                 ? $"<color={PlaytestUIStyles.HexBoss}>T{run.currentTurn} ★</color>"
                 : $"T{run.currentTurn}";
             string phaseStr = $"<color={PlaytestUIStyles.HexPhase}>{phase}</color>";
             string goldStr  = $"<color={PlaytestUIStyles.HexGold}>◆{run.gold}g</color>";
-            string apStr    = $"<color={PlaytestUIStyles.HexAP}>AP {run.currentAP}/{run.maxAP}</color>";
+            string apBar    = BuildProgressBar(run.currentAP, run.maxAP, 8);
+            string apStr    = $"<color={PlaytestUIStyles.HexAP}>AP {run.currentAP}/{run.maxAP} {apBar}</color>";
 
-            // Status line 2: HP + target + damage
+            // Status line 2: HP (urgent if low) + damage progress bar + market level
             string hpColor  = run.health <= 1 ? PlaytestUIStyles.HexBoss : PlaytestUIStyles.HexHP;
-            string hpStr    = $"<color={hpColor}>❤ {run.health}</color>";
-            string targetStr = $"Hedef:<b>{target}</b>";
-            string dmgColor  = damage >= target ? PlaytestUIStyles.HexSuccess : PlaytestUIStyles.HexHP;
-            string dmgStr    = damage > 0
-                ? $"Hasar:<color={dmgColor}><b>{damage}</b></color>"
-                : $"Hasar:<color={PlaytestUIStyles.HexMuted}>0</color>";
-            string mktStr   = $"<color={PlaytestUIStyles.HexMuted}>Lv{run.marketLevel}</color>";
+            string hpWarn   = run.health <= 1 ? " ⚠" : "";
+            string hpStr    = $"<color={hpColor}>❤{run.health}{hpWarn}</color>";
+
+            bool   dmgHit    = damage >= target;
+            string barColor  = dmgHit ? PlaytestUIStyles.HexSuccess : PlaytestUIStyles.HexHP;
+            string dmgBar    = BuildProgressBar(damage, target, 10);
+            string dmgLabel  = dmgHit ? $"✓{damage}" : $"{damage}/{target}";
+            string dmgStr    = $"<color={barColor}>{dmgBar} {dmgLabel}</color>";
+            string mktStr    = $"<color={PlaytestUIStyles.HexMuted}>Lv{run.marketLevel}</color>";
 
             _statusText.text =
                 $"{turnStr}  {phaseStr}  {goldStr}  {apStr}\n" +
-                $"{hpStr}  {targetStr}  {dmgStr}  {mktStr}";
+                $"{hpStr}  {dmgStr}  {mktStr}";
 
             // Boss status panel (right column)
             if (bossActive)
             {
-                int pct = bossMaxHP > 0 ? (bossHP * 100 / bossMaxHP) : 0;
-                string hpBar = BuildHPBar(pct, 10);
+                string hpBar = BuildProgressBar(bossHP, bossMaxHP, 10);
                 _bossText.text =
                     $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTİF</b></color>\n" +
                     $"<color={PlaytestUIStyles.HexBoss}>{hpBar} {bossHP}/{bossMaxHP}</color>";
@@ -107,9 +109,10 @@ namespace MistikKiraathane.UI
             }
         }
 
-        private static string BuildHPBar(int pct, int width)
+        private static string BuildProgressBar(int value, int max, int width)
         {
-            int filled = (pct * width) / 100;
+            if (max <= 0) return "[" + new string('░', width) + "]";
+            int filled = Mathf.Clamp(value * width / max, 0, width);
             return "[" + new string('█', filled) + new string('░', width - filled) + "]";
         }
     }
