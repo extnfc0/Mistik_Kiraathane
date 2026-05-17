@@ -6,16 +6,24 @@ namespace MistikKiraathane.UI
     internal static class PlaytestUIStyles
     {
         // Panel background colors
-        internal static readonly Color BgRoot      = new Color(0.08f, 0.08f, 0.08f, 1f);
+        internal static readonly Color BgRoot      = new Color(0.07f, 0.07f, 0.09f, 1f);
+        internal static readonly Color BgRail      = new Color(0.04f, 0.04f, 0.12f, 1f);
+        internal static readonly Color BgHeader    = new Color(0.06f, 0.06f, 0.18f, 1f);
         internal static readonly Color BgTopBar    = new Color(0.04f, 0.04f, 0.18f, 1f);
-        internal static readonly Color BgLeft      = new Color(0.1f,  0.1f,  0.12f, 1f);
+        internal static readonly Color BgLeft      = new Color(0.09f, 0.09f, 0.13f, 1f);
         internal static readonly Color BgShop      = new Color(0.07f, 0.1f,  0.17f, 1f);
-        internal static readonly Color BgMarket    = new Color(0.1f,  0.1f,  0.15f, 1f);
-        internal static readonly Color BgInventory = new Color(0.1f,  0.12f, 0.1f,  1f);
-        internal static readonly Color BgRight     = new Color(0.1f,  0.08f, 0.08f, 1f);
+        internal static readonly Color BgMarket    = new Color(0.08f, 0.08f, 0.14f, 1f);
+        internal static readonly Color BgInventory = new Color(0.08f, 0.11f, 0.08f, 1f);
+        internal static readonly Color BgRight     = new Color(0.08f, 0.06f, 0.08f, 1f);
+        internal static readonly Color BgFeedback  = new Color(0.05f, 0.05f, 0.10f, 1f);
+
+        // Nav button states
+        internal static readonly Color BtnNavActive   = new Color(0.28f, 0.28f, 0.62f, 1f);
+        internal static readonly Color BtnNavInactive = new Color(0.10f, 0.10f, 0.22f, 1f);
 
         // Font sizes
         internal const float FontTitle  = 18f;
+        internal const float FontStat   = 20f;
         internal const float FontNormal = 16f;
         internal const float FontSmall  = 15f;
         internal const float FontMicro  = 14f;
