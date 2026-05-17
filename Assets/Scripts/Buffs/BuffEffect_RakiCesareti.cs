@@ -17,7 +17,7 @@ namespace MistikKiraathane.Buffs
             int newMax = UnityEngine.Mathf.CeilToInt(currentMax * 1.5f);
             log.AddStep(new DamageStep(
                 "Rakı Cesareti", currentMax, newMax,
-                $"max ×1.5", $"Maksimum değer artırıldı: {currentMax} → {newMax}"
+                $"max ×1.5", $"Max value increased: {currentMax} → {newMax}"
             ));
             return newMax;
         }

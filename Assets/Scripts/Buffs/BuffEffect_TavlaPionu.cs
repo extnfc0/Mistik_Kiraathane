@@ -31,7 +31,7 @@ namespace MistikKiraathane.Buffs
             if (myIndex < 0)
             {
                 log.AddStep(new DamageStep("Tavla Pionu", currentValue, currentValue,
-                    "+0", "Zar listede bulunamadı."));
+                    "+0", "Die not found in list."));
                 return 0;
             }
 
@@ -42,18 +42,18 @@ namespace MistikKiraathane.Buffs
             if (myIndex + 1 < ctx.allDice.Count)
             {
                 neighbor = ctx.allDice[myIndex + 1];
-                direction = "sağ";
+                direction = "right";
             }
             else if (myIndex - 1 >= 0)
             {
                 neighbor = ctx.allDice[myIndex - 1];
-                direction = "sol";
+                direction = "left";
             }
 
             if (neighbor == null)
             {
                 log.AddStep(new DamageStep("Tavla Pionu", currentValue, currentValue,
-                    "+0", "Komşu zar yok — etki yok."));
+                    "+0", "No neighbor — no effect."));
                 return 0;
             }
 
@@ -61,7 +61,7 @@ namespace MistikKiraathane.Buffs
             if (neighbor.hasBeenRolledThisTurn)
             {
                 log.AddStep(new DamageStep("Tavla Pionu", currentValue, currentValue,
-                    "+0", $"{direction} komşu {neighbor.diceData.displayName} zaten atıldı — geriye dönük uygulanmaz."));
+                    "+0", $"{direction} neighbor {neighbor.diceData.displayName} already rolled — cannot apply retroactively."));
                 return 0;
             }
 
@@ -73,7 +73,7 @@ namespace MistikKiraathane.Buffs
             turnState.pendingModifiers.Add(pending);
 
             log.AddStep(new DamageStep("Tavla Pionu", currentValue, currentValue,
-                "+1 → komşu", $"{direction} komşu {neighbor.diceData.displayName} zarına +1 bekliyor."));
+                "+1 → neighbor", $"+1 pending on {direction} neighbor {neighbor.diceData.displayName}."));
 
             return 0; // No self-damage modification
         }

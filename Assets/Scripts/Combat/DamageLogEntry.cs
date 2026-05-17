@@ -40,13 +40,13 @@ namespace MistikKiraathane.Combat
         {
             var lines = new List<string>();
             string echoTag = isEcho ? " [ECHO]" : "";
-            lines.Add($"--- {diceName}{echoTag} atılıyor ---");
+            lines.Add($"--- {diceName}{echoTag} rolling ---");
             foreach (var step in steps)
             {
                 if (step.operationText == "+0") continue;
                 lines.Add($"  {step}");
             }
-            lines.Add($"  Final hasar: {finalDamage}");
+            lines.Add($"  Final dmg: {finalDamage}");
             return lines;
         }
     }

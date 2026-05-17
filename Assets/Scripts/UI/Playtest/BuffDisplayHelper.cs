@@ -131,16 +131,16 @@ namespace MistikKiraathane.UI
         internal static string GetAttachInstruction(BuffData data)
         {
             if (data == null) return "";
-            if (!data.isFaceAware) return "Bir zar seçin, ardından ZAR'A TAK kullanın.";
+            if (!data.isFaceAware) return "Select a die, then use ATTACH TO DIE.";
             switch (data.faceAttachRule)
             {
-                case FaceAttachRule.AnyFace:     return "Bir zar ve boş yüz seçin, ardından YUZE TAK kullanın.";
-                case FaceAttachRule.OddFaceOnly: return "Bir zar ve Tek sayı yüzü seçin, ardından YUZE TAK kullanın.";
-                case FaceAttachRule.EvenFaceOnly:return "Bir zar ve Çift sayı yüzü seçin, ardından YUZE TAK kullanın.";
-                case FaceAttachRule.MaxFaceOnly: return "Bir zar ve Maks yüzü seçin, ardından YUZE TAK kullanın.";
-                case FaceAttachRule.LowFaceOnly: return "Bir zar ve Düşük yüzü seçin, ardından YUZE TAK kullanın.";
-                case FaceAttachRule.HighFaceOnly:return "Bir zar ve Yüksek yüzü seçin, ardından YUZE TAK kullanın.";
-                default:                         return "Bir zar ve uygun yüz seçin, ardından YUZE TAK kullanın.";
+                case FaceAttachRule.AnyFace:     return "Select a die and an empty face, then use ATTACH TO FACE.";
+                case FaceAttachRule.OddFaceOnly: return "Select a die and an odd-numbered face, then use ATTACH TO FACE.";
+                case FaceAttachRule.EvenFaceOnly:return "Select a die and an even-numbered face, then use ATTACH TO FACE.";
+                case FaceAttachRule.MaxFaceOnly: return "Select a die and the max face, then use ATTACH TO FACE.";
+                case FaceAttachRule.LowFaceOnly: return "Select a die and a low face, then use ATTACH TO FACE.";
+                case FaceAttachRule.HighFaceOnly:return "Select a die and a high face, then use ATTACH TO FACE.";
+                default:                         return "Select a die and a valid face, then use ATTACH TO FACE.";
             }
         }
 

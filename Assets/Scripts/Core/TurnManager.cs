@@ -64,8 +64,8 @@ namespace MistikKiraathane.Core
             }
 
             EventBus.FireLogMessage($"══════════════════════════════════");
-            EventBus.FireLogMessage($"TUR {turn} BAŞLADI — Hedef Skor: {target}");
-            EventBus.FireLogMessage($"Can: {_runState.health} | Altın: {_runState.gold} | AP: {_runState.currentAP}/{_runState.maxAP}");
+            EventBus.FireLogMessage($"TURN {turn} START — Target: {target}");
+            EventBus.FireLogMessage($"HP: {_runState.health} | Gold: {_runState.gold} | AP: {_runState.currentAP}/{_runState.maxAP}");
 
             // Turn-start economy buffs (e.g. Esnafin Defteri)
             foreach (var d in _runState.allDice)
@@ -80,7 +80,7 @@ namespace MistikKiraathane.Core
             if (_bossManager.ShouldActivateOnTurn(turn))
             {
                 _bossManager.ActivateBoss();
-                EventBus.FireLogMessage($"⚔️ Boss turu: Tur {turn}.");
+                EventBus.FireLogMessage($"⚔️ Boss turn: Turn {turn}.");
             }
 
             // Boss manipulation at turn start
@@ -104,7 +104,7 @@ namespace MistikKiraathane.Core
         {
             Debug.Log("[PHASE DEBUG] EnterRollPhase called");
             SetPhase(GamePhase.RollPhase);
-            EventBus.FireLogMessage("Atış fazına geçildi.");
+            EventBus.FireLogMessage("Roll phase started.");
         }
 
         /// <summary>
@@ -133,7 +133,7 @@ namespace MistikKiraathane.Core
                 }
             }
 
-            EventBus.FireLogMessage($"Tur sonu toplam hasar: {totalDamage}");
+            EventBus.FireLogMessage($"End of turn total damage: {totalDamage}");
 
             // Target score check
             int target = _currentTurnState.targetScore;
@@ -143,11 +143,11 @@ namespace MistikKiraathane.Core
 
             if (passedTarget)
             {
-                EventBus.FireLogMessage($"✅ Başarılı! {totalDamage}/{target} — Hedef skor karşılandı.");
+                EventBus.FireLogMessage($"✅ Hit! {totalDamage}/{target} — Target met.");
             }
             else
             {
-                EventBus.FireLogMessage($"❌ Başarısız! {totalDamage}/{target} — Hedef skor karşılanamadı.");
+                EventBus.FireLogMessage($"❌ Missed! {totalDamage}/{target} — Target not met.");
 
                 // Check defensive buffs (Nazar Boncuğu)
                 bool blocked = _resolver.CheckDefensiveBuffs(_runState);
@@ -155,18 +155,18 @@ namespace MistikKiraathane.Core
                 {
                     int healthLoss = _bossManager.IsBossActive ? 2 : 1;
                     bool died = _runState.ModifyHealth(-healthLoss);
-                    EventBus.FireLogMessage($"{healthLoss} can kaybedildi. Kalan can: {_runState.health}");
+                    EventBus.FireLogMessage($"-{healthLoss} HP. Remaining: {_runState.health}");
 
                     if (died)
                     {
-                        EventBus.FireLogMessage("💀 Can bitti! Run sona erdi.");
+                        EventBus.FireLogMessage("💀 HP depleted! Run over.");
                         EndRun(false);
                         return;
                     }
                 }
                 else
                 {
-                    EventBus.FireLogMessage("🛡️ Can kaybı engellendi!");
+                    EventBus.FireLogMessage("🛡️ HP loss blocked!");
                 }
             }
 
@@ -176,11 +176,11 @@ namespace MistikKiraathane.Core
                 bool bossDefeated = _bossManager.ApplyDamage(totalDamage);
                 if (bossDefeated)
                 {
-                    EventBus.FireLogMessage("Boss temizlendi!");
+                    EventBus.FireLogMessage("Boss cleared!");
                     if (_runState.health < GameConstants.StartingHealth)
                     {
                         _runState.ModifyHealth(1);
-                        EventBus.FireLogMessage($"+1 Can (boss temizleme bonusu). Kalan can: {_runState.health}");
+                        EventBus.FireLogMessage($"+1 HP (boss clear bonus). Remaining: {_runState.health}");
                     }
                 }
             }
@@ -211,7 +211,7 @@ namespace MistikKiraathane.Core
         /// </summary>
         public void PassTurn()
         {
-            EventBus.FireLogMessage("Tur pas geçildi.");
+            EventBus.FireLogMessage("Turn skipped.");
             EndTurn();
         }
 
@@ -222,13 +222,13 @@ namespace MistikKiraathane.Core
         {
             int turnGold = GameConstants.GetGoldRewardForTurn(_runState.currentTurn);
             _runState.AddGold(turnGold);
-            EventBus.FireLogMessage($"+{turnGold} Altın (tur ödülü)");
+            EventBus.FireLogMessage($"+{turnGold} Gold (turn reward)");
 
             // Efficiency bonus: single roll success
             if (passedTarget && _currentTurnState.rollCount == 1)
             {
                 _runState.AddGold(GameConstants.GoldEfficiencyBonus);
-                EventBus.FireLogMessage($"+{GameConstants.GoldEfficiencyBonus} Altın (verimlilik bonusu — tek atışta başarı!)");
+                EventBus.FireLogMessage($"+{GameConstants.GoldEfficiencyBonus} Gold (efficiency bonus — one-shot clear!)");
             }
         }
 
@@ -243,7 +243,7 @@ namespace MistikKiraathane.Core
             EventBus.FireRunEnd(won);
 
             if (won)
-                EventBus.FireLogMessage("🎊 Tebrikler! Run başarıyla tamamlandı!");
+                EventBus.FireLogMessage("🎊 Run complete!");
             else
                 EventBus.FireLogMessage($"☠️ Run sona erdi. Tur: {_runState.currentTurn}");
         }

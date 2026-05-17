@@ -38,18 +38,18 @@ namespace MistikKiraathane.Buffs
                     turnState.pendingModifiers.Add(new PendingModifier(
                         rightNeighbor.uniqueId, 2, "Okeyin Laneti", Instance.uniqueId));
                     log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                        "+2 → sağ", $"Sağ komşu {rightNeighbor.diceData.displayName} zarına +2 bekliyor."));
+                        "+2 → right", $"+2 pending on right neighbor {rightNeighbor.diceData.displayName}."));
                 }
                 else
                 {
                     log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                        "+2 → sağ (boşa)", $"Sağ komşu {rightNeighbor.diceData.displayName} zaten atıldı."));
+                        "+2 → right (wasted)", $"Right neighbor {rightNeighbor.diceData.displayName} already rolled."));
                 }
             }
             else
             {
                 log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                    "+2 → sağ (yok)", "Sağ komşu yok — etki boşa gitti."));
+                    "+2 → right (none)", "No right neighbor — effect wasted."));
             }
 
             // Apply +2 to left neighbor
@@ -61,18 +61,18 @@ namespace MistikKiraathane.Buffs
                     turnState.pendingModifiers.Add(new PendingModifier(
                         leftNeighbor.uniqueId, 2, "Okeyin Laneti", Instance.uniqueId));
                     log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                        "+2 → sol", $"Sol komşu {leftNeighbor.diceData.displayName} zarına +2 bekliyor."));
+                        "+2 → left", $"+2 pending on left neighbor {leftNeighbor.diceData.displayName}."));
                 }
                 else
                 {
                     log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                        "+2 → sol (boşa)", $"Sol komşu {leftNeighbor.diceData.displayName} zaten atıldı."));
+                        "+2 → left (wasted)", $"Left neighbor {leftNeighbor.diceData.displayName} already rolled."));
                 }
             }
             else
             {
                 log.AddStep(new DamageStep("Okeyin Laneti", currentValue, currentValue,
-                    "+2 → sol (yok)", "Sol komşu yok — etki boşa gitti."));
+                    "+2 → left (none)", "No left neighbor — effect wasted."));
             }
 
             // Self penalty: -1
@@ -80,7 +80,7 @@ namespace MistikKiraathane.Buffs
             int afterPenalty = System.Math.Max(0, currentValue + penalty);
             int actualPenalty = currentValue - afterPenalty;
             log.AddStep(new DamageStep("Okeyin Laneti (Ceza)", currentValue, afterPenalty,
-                $"-{actualPenalty}", $"Bu zarın hasarı -{actualPenalty}. (0'ın altına düşemez)"));
+                $"-{actualPenalty}", $"This die's dmg -{actualPenalty}. (can't go below 0)"));
 
             return penalty; // negative = penalty
         }

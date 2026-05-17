@@ -104,19 +104,19 @@ namespace MistikKiraathane.UI
                 layout.childControlWidth = true;
                 layout.childControlHeight = false;
 
-                addGoldButton = CreateButton("AddGoldBtn", "+100 Altın", debugPanel.transform);
+                addGoldButton = CreateButton("AddGoldBtn", "+100 Gold", debugPanel.transform);
                 fullAPButton = CreateButton("FullAPBtn", "AP Full", debugPanel.transform);
-                fullHealthButton = CreateButton("FullHealthBtn", "Can Full", debugPanel.transform);
-                giveCommonBuffButton = CreateButton("CommonBuffBtn", "Yaygın Buff", debugPanel.transform);
-                giveRareBuffButton = CreateButton("RareBuffBtn", "Nadir Buff", debugPanel.transform);
-                giveLegendaryBuffButton = CreateButton("LegendaryBuffBtn", "Efsane Buff", debugPanel.transform);
+                fullHealthButton = CreateButton("FullHealthBtn", "HP Full", debugPanel.transform);
+                giveCommonBuffButton = CreateButton("CommonBuffBtn", "Common Buff", debugPanel.transform);
+                giveRareBuffButton = CreateButton("RareBuffBtn", "Rare Buff", debugPanel.transform);
+                giveLegendaryBuffButton = CreateButton("LegendaryBuffBtn", "Legendary Buff", debugPanel.transform);
                 addD8Button = CreateButton("AddD8Btn", "+D8", debugPanel.transform);
                 addD12Button = CreateButton("AddD12Btn", "+D12", debugPanel.transform);
                 addD20Button = CreateButton("AddD20Btn", "+D20", debugPanel.transform);
-                startBossButton = CreateButton("StartBossBtn", "Boss Başlat", debugPanel.transform);
+                startBossButton = CreateButton("StartBossBtn", "Start Boss", debugPanel.transform);
                 setBossHP1Button = CreateButton("BossHP1Btn", "Boss HP=1", debugPanel.transform);
-                newRunButton = CreateButton("NewRunBtn", "YENİ RUN", debugPanel.transform);
-                showSeedButton = CreateButton("ShowSeedBtn", "Seed Göster", debugPanel.transform);
+                newRunButton = CreateButton("NewRunBtn", "NEW RUN", debugPanel.transform);
+                showSeedButton = CreateButton("ShowSeedBtn", "Show Seed", debugPanel.transform);
 
                 var txtGo = new GameObject("SeedText");
                 txtGo.transform.SetParent(debugPanel.transform, false);

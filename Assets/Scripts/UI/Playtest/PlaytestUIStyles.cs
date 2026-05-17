@@ -144,10 +144,10 @@ namespace MistikKiraathane.UI
         {
             switch (r)
             {
-                case BuffRarity.Common:    return "SIRADAN";
-                case BuffRarity.Uncommon:  return "NADIR";
-                case BuffRarity.Rare:      return "EPİK";
-                case BuffRarity.Legendary: return "EFSANE";
+                case BuffRarity.Common:    return "COMMON";
+                case BuffRarity.Uncommon:  return "UNCOMMON";
+                case BuffRarity.Rare:      return "RARE";
+                case BuffRarity.Legendary: return "LEGENDARY";
                 default:                   return "?";
             }
         }
@@ -166,8 +166,8 @@ namespace MistikKiraathane.UI
         {
             switch (p)
             {
-                case GamePhase.MarketPhase: return "MARKET FAZI";
-                case GamePhase.RollPhase:   return "ATIŞ FAZI";
+                case GamePhase.MarketPhase: return "MARKET PHASE";
+                case GamePhase.RollPhase:   return "ROLL PHASE";
                 default:                    return p.ToString().ToUpper();
             }
         }

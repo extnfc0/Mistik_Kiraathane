@@ -31,7 +31,7 @@ namespace MistikKiraathane.UI
         {
             if (slot.isSold)
             {
-                SetText(nameText, "SATILDI");
+                SetText(nameText, "SOLD");
                 SetText(priceText, "");
                 SetText(capacityText, "");
                 SetText(rarityText, "");
@@ -48,21 +48,21 @@ namespace MistikKiraathane.UI
 
             if (slot.buffData == null)
             {
-                SetText(nameText, "Boş Slot");
+                SetText(nameText, "Empty Slot");
                 if (buyButton != null) buyButton.interactable = false;
                 return;
             }
 
             var data = slot.buffData;
             SetText(nameText, data.displayName);
-            SetText(priceText, $"{data.price} Altın");
-            SetText(capacityText, $"Kapasite: {data.capacityCost}");
+            SetText(priceText, $"{data.price} Gold");
+            SetText(capacityText, $"Capacity: {data.capacityCost}");
 
             string rarStr = data.rarity switch
             {
-                BuffRarity.Common => "Yaygın",
-                BuffRarity.Rare => "Nadir",
-                BuffRarity.Legendary => "Efsanevi",
+                BuffRarity.Common => "Common",
+                BuffRarity.Rare => "Rare",
+                BuffRarity.Legendary => "Legendary",
                 _ => ""
             };
 
@@ -79,7 +79,7 @@ namespace MistikKiraathane.UI
                 buyButton.onClick.RemoveAllListeners();
                 buyButton.onClick.AddListener(() => onBuy?.Invoke());
                 buyButton.interactable = true;
-                SetText(buyButtonText, "Satın Al");
+                SetText(buyButtonText, "Buy");
             }
 
             if (background != null)

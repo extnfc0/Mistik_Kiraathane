@@ -1,8 +1,22 @@
-# Mistik Kiraathane — Studio Progress Log
+# OVER ROLL — Studio Progress Log
 
 > **Format**: Append new entries at the top. Never delete old entries — archive them.
 > **Update this file**: at the end of every autonomous session, after every milestone PASS.
 > **Owner review**: scan this file at the start of each real session before issuing new tasks.
+
+---
+
+## Current State — 2026-05-17 (v1.0 OVER ROLL Transition — Phase 1 Complete)
+
+| Field | Value |
+|-------|-------|
+| Branch | `studio/release-polish-v1` |
+| Transition | **OVER ROLL** product rename — Phase 1 English string migration |
+| Scope | 30+ C# files — all player-facing UI strings, log messages, DamageStep descriptions |
+| Remaining Turkish | `RuntimeDataInitializer.cs` ScriptableObject data (Phase 2), code comments |
+| Namespace | `MistikKiraathane` — frozen, untouched (Phase 3 deferred) |
+| Plan doc | `docs/reports/v100_over_roll_transition_plan.md` |
+| Next target | Owner approval gate → Phase 2 asset display-name migration |
 
 ---
 

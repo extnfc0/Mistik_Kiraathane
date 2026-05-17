@@ -13,7 +13,7 @@ namespace MistikKiraathane.UI
 
         internal void Build(Transform parent)
         {
-            PlaytestUIHelpers.CreateScreenHeader(parent, "■  DETAY")
+            PlaytestUIHelpers.CreateScreenHeader(parent, "■  DETAIL")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(0f, -36f), new Vector2(0f, 0f));
 
@@ -65,18 +65,18 @@ namespace MistikKiraathane.UI
             string restriction = BuffDisplayHelper.GetRestrictionLabel(data);
             string risk        = BuffDisplayHelper.GetRiskLabel(data);
 
-            AddStatRow(statsBody, "TÜR",      BuffDisplayHelper.GetTypeLabel(data));
-            AddStatRow(statsBody, "TETİK",    BuffDisplayHelper.GetTriggerLabel(data));
-            AddStatRow(statsBody, "BAĞLANTI", BuffDisplayHelper.GetAttachLabel(data));
-            AddStatRow(statsBody, "KAPASİTE", $"{data.capacityCost}");
-            AddStatRow(statsBody, "FİYAT",    $"{data.price}g");
-            if (!string.IsNullOrEmpty(restriction)) AddStatRow(statsBody, "KISIT", restriction);
-            if (!string.IsNullOrEmpty(risk))        AddStatRow(statsBody, "RİSK",  risk);
+            AddStatRow(statsBody, "TYPE",      BuffDisplayHelper.GetTypeLabel(data));
+            AddStatRow(statsBody, "TRIGGER",   BuffDisplayHelper.GetTriggerLabel(data));
+            AddStatRow(statsBody, "LINK",      BuffDisplayHelper.GetAttachLabel(data));
+            AddStatRow(statsBody, "CAPACITY",  $"{data.capacityCost}");
+            AddStatRow(statsBody, "PRICE",     $"{data.price}g");
+            if (!string.IsNullOrEmpty(restriction)) AddStatRow(statsBody, "RESTRICT", restriction);
+            if (!string.IsNullOrEmpty(risk))        AddStatRow(statsBody, "RISK",     risk);
 
             PlaytestUIHelpers.CreateDivider(statsBody);
 
-            AddStatRow(statsBody, "GEÇERLİ ZAR", BuffDisplayHelper.GetValidDiceLabel(data));
-            AddStatRow(statsBody, "YERLEŞTİRME", BuffDisplayHelper.GetAttachInstruction(data));
+            AddStatRow(statsBody, "VALID DICE",  BuffDisplayHelper.GetValidDiceLabel(data));
+            AddStatRow(statsBody, "PLACEMENT",   BuffDisplayHelper.GetAttachInstruction(data));
 
             // Description card
             if (!string.IsNullOrEmpty(data.description))
@@ -96,15 +96,15 @@ namespace MistikKiraathane.UI
                 PlaytestUIStyles.BgCardHover, PlaytestUIStyles.BorderAccent);
             AddInlineText(hdr, die.diceData.displayName,
                 PlaytestUIStyles.FontNormal, PlaytestUIStyles.ColAP, bold: true);
-            AddBodyText(hdr, $"{die.diceData.diceType}  ·  {die.diceData.maxValue} yüzlü",
+            AddBodyText(hdr, $"{die.diceData.diceType}  ·  {die.diceData.maxValue} faces",
                 PlaytestUIStyles.TextSecondary);
 
             var (_, statsBody) = PlaytestUIHelpers.CreateCard(_content,
                 PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
-            AddStatRow(statsBody, "AP MALİYET",  $"{die.diceData.apCost}");
-            AddStatRow(statsBody, "KAPASİTE",    $"{die.currentUsedCapacity} / {die.diceData.capacity}");
-            AddStatRow(statsBody, "ARALIK",      $"{die.diceData.minValue} – {die.diceData.maxValue}");
-            AddStatRow(statsBody, "SATIN ALMA",  $"{die.diceData.purchaseCost}g");
+            AddStatRow(statsBody, "AP COST",   $"{die.diceData.apCost}");
+            AddStatRow(statsBody, "CAPACITY",  $"{die.currentUsedCapacity} / {die.diceData.capacity}");
+            AddStatRow(statsBody, "RANGE",     $"{die.diceData.minValue} – {die.diceData.maxValue}");
+            AddStatRow(statsBody, "BUY COST",  $"{die.diceData.purchaseCost}g");
 
             if (die.equippedBuffs.Count > 0)
             {
@@ -120,9 +120,9 @@ namespace MistikKiraathane.UI
             if (_content == null) return;
             PlaytestUIHelpers.ClearChildren(_content);
 
-            string stateStr = face.isLocked ? "KİLİTLİ"
-                            : face.attachedBuff != null ? "DOLU"
-                            : "BOŞ";
+            string stateStr = face.isLocked ? "LOCKED"
+                            : face.attachedBuff != null ? "OCCUPIED"
+                            : "EMPTY";
             Color stateCol  = face.isLocked ? PlaytestUIStyles.ColBoss
                             : face.attachedBuff != null ? PlaytestUIStyles.ColSuccess
                             : PlaytestUIStyles.TextDisabled;
@@ -141,7 +141,7 @@ namespace MistikKiraathane.UI
                 var (_, buffBody) = PlaytestUIHelpers.CreateCard(_content,
                     PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
                 AddStatRow(buffBody, "BUFF",     face.attachedBuff.buffData.displayName, PlaytestUIStyles.ColSuccess);
-                AddStatRow(buffBody, "TÜR",      BuffDisplayHelper.GetTypeLabel(face.attachedBuff.buffData));
+                AddStatRow(buffBody, "TYPE",     BuffDisplayHelper.GetTypeLabel(face.attachedBuff.buffData));
                 AddBodyText(buffBody,
                     BuffDisplayHelper.GetShortEffect(face.attachedBuff.buffData),
                     PlaytestUIStyles.TextPrimary);
@@ -166,8 +166,8 @@ namespace MistikKiraathane.UI
 
             var (_, statsBody) = PlaytestUIHelpers.CreateCard(_content,
                 PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
-            AddStatRow(statsBody, "FİYAT", $"{data.price}g");
-            if (sellValue > 0) AddStatRow(statsBody, "SATIŞ", $"{sellValue}g");
+            AddStatRow(statsBody, "PRICE", $"{data.price}g");
+            if (sellValue > 0) AddStatRow(statsBody, "SELL", $"{sellValue}g");
 
             if (!string.IsNullOrEmpty(data.description))
             {
@@ -184,12 +184,12 @@ namespace MistikKiraathane.UI
             var (_, hintBody) = PlaytestUIHelpers.CreateCard(_content,
                 PlaytestUIStyles.BgCard, PlaytestUIStyles.BorderNormal);
 
-            AddBodyText(hintBody, "Bir öğe incele:", PlaytestUIStyles.TextSecondary);
+            AddBodyText(hintBody, "Inspect an item:", PlaytestUIStyles.TextSecondary);
             PlaytestUIHelpers.AddSpacer(hintBody, 4f);
-            AddBodyText(hintBody, "·  Market'te [?] ile buff incele",    PlaytestUIStyles.TextDisabled);
-            AddBodyText(hintBody, "·  Zar panelinde zar seç",            PlaytestUIStyles.TextDisabled);
-            AddBodyText(hintBody, "·  Envanter'de buff seç",             PlaytestUIStyles.TextDisabled);
-            AddBodyText(hintBody, "·  Yüz detayı için yüz seç",         PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Use [?] in Market to inspect a buff",  PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Select a die in the Dice panel",        PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Select a buff in Inventory",            PlaytestUIStyles.TextDisabled);
+            AddBodyText(hintBody, "·  Select a face for face detail",         PlaytestUIStyles.TextDisabled);
         }
 
         // ── Helpers ────────────────────────────────────────────────────────

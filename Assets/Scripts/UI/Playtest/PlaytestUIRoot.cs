@@ -86,7 +86,7 @@ namespace MistikKiraathane.UI
             _lastTurnN = 0;
             if (_rollFeedbackText != null)
             {
-                _rollFeedbackText.text  = "— henüz atış yapılmadı —";
+                _rollFeedbackText.text  = "— no rolls yet —";
                 _rollFeedbackText.color = Color.gray;
             }
             SwitchScreen(GameScreen.Roll);
@@ -97,11 +97,11 @@ namespace MistikKiraathane.UI
             switch (phase)
             {
                 case GamePhase.RollPhase:
-                    EventBus.FireLogMessage("[Faz] Atis Fazina geçildi. Build kilitlendi.");
+                    EventBus.FireLogMessage("[Phase] Roll Phase entered. Build locked.");
                     SwitchScreen(GameScreen.Roll);
                     break;
                 case GamePhase.MarketPhase:
-                    EventBus.FireLogMessage("[Faz] Market Fazi basladi.");
+                    EventBus.FireLogMessage("[Phase] Market Phase started.");
                     SwitchScreen(GameScreen.Market);
                     break;
                 case GamePhase.TurnEnd:
@@ -110,7 +110,7 @@ namespace MistikKiraathane.UI
                     int tgt    = run?.GetCurrentTargetScore() ?? 0;
                     int turnNo = run?.currentTurn ?? 0;
                     _lastHit = dmg >= tgt; _lastDmg = dmg; _lastTgt = tgt; _lastTurnN = turnNo;
-                    EventBus.FireLogMessage("[Faz] Tur çözümleniyor.");
+                    EventBus.FireLogMessage("[Phase] Turn resolving.");
                     break;
             }
             RefreshAll();
@@ -122,11 +122,11 @@ namespace MistikKiraathane.UI
             {
                 bool isBoss = GameConstants.IsBossTurn(turnNumber);
                 EventBus.FireLogMessage(isBoss
-                    ? $"=== TUR {turnNumber} — ★ PATRON TURU! ==="
-                    : $"=== TUR {turnNumber} ===");
+                    ? $"=== TURN {turnNumber} — ★ BOSS TURN! ==="
+                    : $"=== TURN {turnNumber} ===");
             }
             if (GameConstants.IsBossTurn(turnNumber + 1) && !GameConstants.IsBossTurn(turnNumber))
-                EventBus.FireLogMessage($"[Uyarı] Sonraki tur patron! (T{turnNumber + 1})");
+                EventBus.FireLogMessage($"[Warn] Boss incoming next turn! (T{turnNumber + 1})");
             RefreshAll();
         }
 
@@ -192,12 +192,12 @@ namespace MistikKiraathane.UI
         {
             switch (s)
             {
-                case GameScreen.Roll:          return "▶  ATIS FAZI";
+                case GameScreen.Roll:          return "▶  ROLL PHASE";
                 case GameScreen.Market:        return "◆  MARKET";
-                case GameScreen.Inventory:     return "■  ENVANTER";
-                case GameScreen.GlobalPassive: return "◈  KÜRESEL PASİF";
-                case GameScreen.DiceShop:      return "⬡  ZAR MARKETİ";
-                case GameScreen.Help:          return "?  NASIL OYNANIR";
+                case GameScreen.Inventory:     return "■  INVENTORY";
+                case GameScreen.GlobalPassive: return "◈  PASSIVES";
+                case GameScreen.DiceShop:      return "⬡  DICE SHOP";
+                case GameScreen.Help:          return "?  HOW TO PLAY";
                 default:                       return "";
             }
         }
@@ -286,11 +286,11 @@ namespace MistikKiraathane.UI
         private void OnEquipClicked()
         {
             if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
-            { EventBus.FireLogMessage("Equip: yalnızca Market Fazında."); return; }
+            { EventBus.FireLogMessage("Attach to Die: Market Phase only."); return; }
             if (_selectedBuff == null || _selectedDice == null)
-            { EventBus.FireLogMessage("Önce bir zar ve buff seçin."); return; }
+            { EventBus.FireLogMessage("Select a die and a buff first."); return; }
             if (_selectedBuff.buffData.isFaceAware)
-            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} yüze takılmalı. Yüz seç."); return; }
+            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} must attach to a face. Select a face."); return; }
             var e = _gm.diceManager.EquipBuff(_selectedBuff, _selectedDice);
             if (e == null) _selectedBuff = null;
             RefreshAll();
@@ -299,13 +299,13 @@ namespace MistikKiraathane.UI
         private void OnEquipToFaceClicked()
         {
             if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
-            { EventBus.FireLogMessage("Yüze tak: yalnızca Market Fazında."); return; }
+            { EventBus.FireLogMessage("Attach to Face: Market Phase only."); return; }
             if (_selectedBuff == null)
-            { EventBus.FireLogMessage("Önce bir buff seçin."); return; }
+            { EventBus.FireLogMessage("Select a buff first."); return; }
             if (!_selectedBuff.buffData.isFaceAware)
-            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} pasif. ZAR'A TAK kullanın."); return; }
+            { EventBus.FireLogMessage($"{_selectedBuff.buffData.displayName} is passive. Use ATTACH TO DIE."); return; }
             if (_selectedDice == null || _selectedFace == null)
-            { EventBus.FireLogMessage("Önce bir zar ve yüz seçin."); return; }
+            { EventBus.FireLogMessage("Select a die and a face first."); return; }
             var e = _gm.diceManager.EquipBuffToFace(_selectedBuff, _selectedDice, _selectedFace);
             if (e == null) { _selectedBuff = null; _selectedFace = null; }
             RefreshAll();
@@ -314,9 +314,9 @@ namespace MistikKiraathane.UI
         private void OnRemoveFromFaceClicked()
         {
             if (_gm?.turnManager?.CurrentPhase != GamePhase.MarketPhase)
-            { EventBus.FireLogMessage("Yüzden kaldır: yalnızca Market Fazında."); return; }
+            { EventBus.FireLogMessage("Remove from Face: Market Phase only."); return; }
             if (_selectedDice == null || _selectedFace == null)
-            { EventBus.FireLogMessage("Önce bir zar ve yüz seçin."); return; }
+            { EventBus.FireLogMessage("Select a die and a face first."); return; }
             _gm.diceManager.RemoveBuffFromFace(_selectedDice, _selectedFace);
             _selectedFace = null;
             RefreshAll();

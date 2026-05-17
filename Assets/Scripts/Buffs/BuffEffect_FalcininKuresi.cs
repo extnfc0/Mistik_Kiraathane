@@ -23,7 +23,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Falcının Küresi", currentRoll, currentRoll,
-                    "Kabul", $"Oyuncu {currentRoll} değerini kabul etti."
+                    "Accept", $"Player accepted roll {currentRoll}."
                 ));
                 return currentRoll;
             }
@@ -31,7 +31,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Falcının Küresi", currentRoll, rerollValue,
-                    $"Yeniden At: {rerollValue}", $"Oyuncu {currentRoll} değerini reddetti. Yeni atış: {rerollValue}."
+                    $"Reroll: {rerollValue}", $"Player rejected {currentRoll}. New roll: {rerollValue}."
                 ));
                 return rerollValue;
             }

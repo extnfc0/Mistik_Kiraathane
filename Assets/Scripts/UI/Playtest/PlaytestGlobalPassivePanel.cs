@@ -23,7 +23,7 @@ namespace MistikKiraathane.UI
             _onInspectOffer = onInspectOffer;
             _onInspectOwned = onInspectOwned;
 
-            PlaytestUIHelpers.CreateScreenHeader(parent, "◈  KÜRESEL PASİF")
+            PlaytestUIHelpers.CreateScreenHeader(parent, "◈  PASSIVES")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(0f, -36f), new Vector2(0f, 0f));
 
@@ -40,7 +40,7 @@ namespace MistikKiraathane.UI
             var gpm = _gm?.globalPassiveManager;
             var run = _gm?.CurrentRun;
             if (gpm == null || run == null)
-            { PlaytestUIHelpers.AddEmptyRow(_content, "Yükleniyor..."); return; }
+            { PlaytestUIHelpers.AddEmptyRow(_content, "Loading..."); return; }
 
             bool isMarket   = _gm?.turnManager?.CurrentPhase == GamePhase.MarketPhase;
             int  ownedCount = run.ownedGlobalPassives.Count;
@@ -53,7 +53,7 @@ namespace MistikKiraathane.UI
             var offersHdr = new GameObject("OffersHdr");
             offersHdr.transform.SetParent(offersBody, false);
             var offersHdrT = offersHdr.AddComponent<TextMeshProUGUI>();
-            offersHdrT.text      = "TEKLİFLER";
+            offersHdrT.text      = "OFFERS";
             offersHdrT.fontSize  = PlaytestUIStyles.FontSmall;
             offersHdrT.color     = PlaytestUIStyles.TextSecondary;
             offersHdrT.fontStyle = FontStyles.Bold;
@@ -68,8 +68,8 @@ namespace MistikKiraathane.UI
             if (offers == null || offers.Count == 0)
             {
                 string emptyMsg = run.currentTurn <= 1
-                    ? "Tur 2'de açılır."
-                    : "Pazar: teklif yok.";
+                    ? "Unlocks at Turn 2."
+                    : "No offers this turn.";
                 var emptyGo = new GameObject("Empty");
                 emptyGo.transform.SetParent(offersBody, false);
                 var emptyT = emptyGo.AddComponent<TextMeshProUGUI>();
@@ -131,10 +131,10 @@ namespace MistikKiraathane.UI
                         canAfford ? PlaytestUIStyles.ColGold  : PlaytestUIStyles.ColBoss,
                         11f);
 
-                    var buyBtn = AddRowBtn(offerRow.transform, "AL", 40f,
+                    var buyBtn = AddRowBtn(offerRow.transform, "BUY", 40f,
                         () => {
                             if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
-                            { EventBus.FireLogMessage("Küresel Pasif: yalnızca Market Fazında satın alınabilir."); return; }
+                            { EventBus.FireLogMessage("Passive: only available during Market Phase."); return; }
                             var err = _gm.globalPassiveManager.BuyGlobalPassive(capturedOffer);
                             if (err != null) EventBus.FireLogMessage(err);
                             _onRefresh?.Invoke();
@@ -154,7 +154,7 @@ namespace MistikKiraathane.UI
             var slotsHdr = new GameObject("SlotsHdr");
             slotsHdr.transform.SetParent(slotsBody, false);
             var slotsHdrT = slotsHdr.AddComponent<TextMeshProUGUI>();
-            slotsHdrT.text      = $"SAHİP OLUNAN  —  {ownedCount} / {maxSlots}";
+            slotsHdrT.text      = $"OWNED  —  {ownedCount} / {maxSlots}";
             slotsHdrT.fontSize  = PlaytestUIStyles.FontSmall;
             slotsHdrT.color     = PlaytestUIStyles.TextSecondary;
             slotsHdrT.fontStyle = FontStyles.Bold;
@@ -206,10 +206,10 @@ namespace MistikKiraathane.UI
                         () => _onInspectOwned?.Invoke(capturedGP),
                         new Color(0.15f, 0.15f, 0.30f, 1f));
 
-                    var sellBtn = AddRowBtn(slotRow.transform, $"SAT {gp.SellValue}g", 60f,
+                    var sellBtn = AddRowBtn(slotRow.transform, $"SELL {gp.SellValue}g", 60f,
                         () => {
                             if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
-                            { EventBus.FireLogMessage("Küresel Pasif: yalnızca Market Fazında satılabilir."); return; }
+                            { EventBus.FireLogMessage("Passive: only available during Market Phase."); return; }
                             var err = _gm.globalPassiveManager.SellGlobalPassive(capIdx);
                             if (err != null) EventBus.FireLogMessage(err);
                             _onRefresh?.Invoke();
@@ -224,7 +224,7 @@ namespace MistikKiraathane.UI
                     var emptyGo = new GameObject("Empty");
                     emptyGo.transform.SetParent(slotRow.transform, false);
                     var emptyT = emptyGo.AddComponent<TextMeshProUGUI>();
-                    emptyT.text      = "— boş slot —";
+                    emptyT.text      = "— empty slot —";
                     emptyT.fontSize  = PlaytestUIStyles.FontMicro;
                     emptyT.color     = PlaytestUIStyles.TextDisabled;
                     emptyT.raycastTarget = false;

@@ -54,8 +54,8 @@ namespace MistikKiraathane.Dice
         public string GetSummary()
         {
             string echoTag = isEcho ? " [ECHO]" : "";
-            string critTag = isCritical ? " [KRİTİK]" : "";
-            return $"{diceName}{echoTag}{critTag}: Atış={chosenRawRoll} → Final={finalDamage}";
+            string critTag = isCritical ? " [CRIT]" : "";
+            return $"{diceName}{echoTag}{critTag}: Roll={chosenRawRoll} → Total={finalDamage}";
         }
     }
 }

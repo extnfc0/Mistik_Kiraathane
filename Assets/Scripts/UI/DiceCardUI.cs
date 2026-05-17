@@ -46,13 +46,13 @@ namespace MistikKiraathane.UI
             SetText(nameText, dice.diceData.displayName);
 
             // Range
-            SetText(rangeText, $"Aralık: {dice.diceData.minValue}–{dice.diceData.maxValue}");
+            SetText(rangeText, $"Range: {dice.diceData.minValue}–{dice.diceData.maxValue}");
 
             // AP cost
             SetText(apCostText, $"AP: {dice.diceData.apCost}");
 
             // Capacity
-            SetText(capacityText, $"Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            SetText(capacityText, $"Capacity: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
 
             // Programmatic Per-Buff Remove Buttons
             if (_buffRowsContainer == null)
@@ -94,7 +94,7 @@ namespace MistikKiraathane.UI
                 var emptyRow = new GameObject("EmptyRow");
                 emptyRow.transform.SetParent(_buffRowsContainer, false);
                 var txt = emptyRow.AddComponent<TextMeshProUGUI>();
-                txt.text = "(boş)";
+                txt.text = "(empty)";
                 txt.fontSize = 12;
                 txt.color = Color.white;
                 txt.alignment = TextAlignmentOptions.Center;
@@ -115,8 +115,8 @@ namespace MistikKiraathane.UI
                     var txtGo = new GameObject("Name");
                     txtGo.transform.SetParent(rowGo.transform, false);
                     var txt = txtGo.AddComponent<TextMeshProUGUI>();
-                    string sealTag = b.isSealedThisTurn ? " [MÜHÜRLÜ]" : "";
-                    string spentTag = b.isSpent ? " [HARCANDI]" : "";
+                    string sealTag = b.isSealedThisTurn ? " [SEALED]" : "";
+                    string spentTag = b.isSpent ? " [SPENT]" : "";
                     txt.text = $"• {b.buffData.displayName} ({b.buffData.capacityCost}){sealTag}{spentTag}";
                     txt.fontSize = 12;
                     txt.color = Color.white;
@@ -146,7 +146,7 @@ namespace MistikKiraathane.UI
 
                     BuffInstance buffToRem = b;
                     removeButton.onClick.AddListener(() => {
-                        EventBus.FireLogMessage($"{buffToRem.buffData.displayName}, {dice.diceData.displayName} üzerinden çıkarıldı.");
+                        EventBus.FireLogMessage($"{buffToRem.buffData.displayName} removed from {dice.diceData.displayName}.");
                         _gm.diceManager.RemoveBuff(buffToRem, dice);
                     });
 
@@ -157,7 +157,7 @@ namespace MistikKiraathane.UI
             // Last roll
             if (dice.hasBeenRolledThisTurn)
             {
-                SetText(lastRollText, $"Son atış: {dice.lastRollFinalDamage}");
+                SetText(lastRollText, $"Last roll: {dice.lastRollFinalDamage}");
             }
             else
             {

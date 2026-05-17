@@ -12,63 +12,63 @@ namespace MistikKiraathane.UI
                 Vector2.zero, Vector2.one,
                 new Vector2(6f, 6f), new Vector2(-6f, -6f));
 
-            AddSectionCard(content, "OYUN DÖNGÜSÜ", PlaytestUIStyles.BadgeRoll,
-                "1.  Market Fazı — buff satın al, zarına equip et.\n" +
-                "2.  Atiş Fazı — zar at, hasar biriktir.\n" +
-                "3.  Tur sonu — hasar ≥ hedef ise altın kazan ve devam et.\n" +
-                "    Kaçırırsan 1 HP kaybedersin.",
+            AddSectionCard(content, "GAME LOOP", PlaytestUIStyles.BadgeRoll,
+                "1.  Market Phase — buy buffs, equip them to your dice.\n" +
+                "2.  Roll Phase — roll your dice, accumulate damage.\n" +
+                "3.  End Turn — if damage ≥ target, earn gold and continue.\n" +
+                "    Miss the target and you lose 1 HP.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "KAYNAKLAR", PlaytestUIStyles.BtnGold,
-                $"❤  CAN        3 ile başlarsın. 0 olursa oyun biter.\n" +
-                $"◆  ALTIN     30g ile başlarsın. Hedef isabetinde kazanırsın.\n" +
-                $"⬡  AKSİYON  Her tur 5 AP yenilenir, max 8. Her atış 1 AP harcar.\n" +
-                $"   HASAR    Atis Fazında hedef değerine ulaşman gerekir.",
+            AddSectionCard(content, "RESOURCES", PlaytestUIStyles.BtnGold,
+                $"❤  HP      Start with 3. Reach 0 and the run ends.\n" +
+                $"◆  GOLD   Start with 30g. Earn more by hitting targets.\n" +
+                $"⬡  AP     5 AP refreshed each turn, max 8. Each roll costs 1 AP.\n" +
+                $"   DMG   In Roll Phase you must reach the target damage value.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "PATRON TURU  (T8, T16...)", PlaytestUIStyles.BadgeBoss,
-                "Her 8 turda bir patron turu gelir.\n" +
-                "Hedefi kaçırırsan 1 HP kaybedersin.\n" +
-                "⚠  Uyarıyı görünce bir sonraki tur için güçlü build hazırla!",
+            AddSectionCard(content, "BOSS TURN  (T8, T16...)", PlaytestUIStyles.BadgeBoss,
+                "A boss appears every 8 turns.\n" +
+                "Miss the target and you lose 1 HP.\n" +
+                "⚠  When you see the warning, prepare a strong build for the next turn!",
                 PlaytestUIStyles.ColBoss);
 
-            AddSectionCard(content, "BUFFLAR", PlaytestUIStyles.BadgeUncommon,
-                "Market → buff al → Envanter'e gider.\n" +
-                "Envanter → zarına equip et (kapasite sınırlı).\n\n" +
-                "Pasif buff:          Zarın tamamına equip et; atışta tetiklenir.\n" +
-                "Yüz-bağımlı buff:    Belirli yüze bağla; sadece o yüz çıkınca tetiklenir.\n\n" +
-                "Equip: Envanter'de buffu seç → sol panelde zarı/yüzü seç → TAK.",
+            AddSectionCard(content, "BUFFS", PlaytestUIStyles.BadgeUncommon,
+                "Market → buy buff → goes to Inventory.\n" +
+                "Inventory → equip to a die (capacity limited).\n\n" +
+                "Passive buff:       Equip to the whole die; triggers on any roll.\n" +
+                "Face-aware buff:    Attach to a specific face; triggers only when that face lands.\n\n" +
+                "Equip: select buff in Inventory → select die/face in left panel → ATTACH.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "KÜRESEL PASİF", PlaytestUIStyles.BadgeRare,
-                "3 kalıcı GP slotu — tüm zarları ve turu etkiler.\n" +
-                "T2'den itibaren her Market Fazında 2 GP teklifi çıkar.\n" +
-                "[?] butonu ile detay kartını görüntüleyebilirsin.",
+            AddSectionCard(content, "PASSIVES", PlaytestUIStyles.BadgeRare,
+                "3 permanent passive slots — affect all dice and every turn.\n" +
+                "From Turn 2, 2 passive offers appear each Market Phase.\n" +
+                "Use [?] to view the detail card for any passive.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "MARKET İPUÇLARI", PlaytestUIStyles.BadgeMarket,
-                "REROLL:   Market ürünlerini yeniler. Her rerollda maliyet artar.\n" +
-                "SEVİYE:   Daha nadir ürünler çıkar. Geri alınamaz, dikkatli kullan.\n" +
-                "Altın yetersizse AL butonu pasif kalır.",
+            AddSectionCard(content, "MARKET TIPS", PlaytestUIStyles.BadgeMarket,
+                "REROLL:    Refresh the market offers. Cost increases each reroll.\n" +
+                "LEVEL UP:  Unlocks rarer items. Irreversible — use carefully.\n" +
+                "BUY button is disabled if you don't have enough gold.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "ZAR MARKETİ", PlaytestUIStyles.BadgeRoll,
-                "Ek zar satın alabilirsin. Her tur tüm zarların otomatik atılır.\n" +
-                "Daha fazla zar = daha fazla hasar + daha fazla buff kapasitesi.",
+            AddSectionCard(content, "DICE SHOP", PlaytestUIStyles.BadgeRoll,
+                "Buy additional dice. All dice roll automatically each turn.\n" +
+                "More dice = more damage + more buff capacity.",
                 PlaytestUIStyles.TextPrimary);
 
-            AddSectionCard(content, "KONTROLLER", PlaytestUIStyles.BadgeCommon,
-                "ATIŞ FAZINA GEÇ  — Market Fazında aktif.\n" +
-                "TUR BİTİR        — Atiş Fazında aktif; turu çözümler.\n" +
-                "GEÇ              — Hasar atmadan turu geç.\n" +
-                "YENİ RUN         — Yeni oyun başlat.",
+            AddSectionCard(content, "CONTROLS", PlaytestUIStyles.BadgeCommon,
+                "START ROLL  — active in Market Phase.\n" +
+                "END TURN    — active in Roll Phase; resolves the turn.\n" +
+                "SKIP        — pass the turn without dealing damage.\n" +
+                "NEW RUN     — start a new run.",
                 PlaytestUIStyles.TextSecondary);
 
             // Start hint
             var hintGo = new GameObject("StartHint");
             hintGo.transform.SetParent(content, false);
             var hintT = hintGo.AddComponent<TextMeshProUGUI>();
-            hintT.text      = "—  Sol panelden  YENİ RUN  ile başla.  —";
+            hintT.text      = "—  Press  NEW RUN  in the left panel to start.  —";
             hintT.fontSize  = PlaytestUIStyles.FontSmall;
             hintT.color     = PlaytestUIStyles.TextDisabled;
             hintT.alignment = TextAlignmentOptions.Center;

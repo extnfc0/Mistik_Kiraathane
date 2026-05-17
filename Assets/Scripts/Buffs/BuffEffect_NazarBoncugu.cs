@@ -17,7 +17,7 @@ namespace MistikKiraathane.Buffs
             if (buff.isSpent) return false;
 
             buff.isSpent = true;
-            EventBus.FireLogMessage("Nazar Boncuğu can kaybını engelledi! (Tek kullanımlık — artık harcandı.)");
+            EventBus.FireLogMessage("Nazar Boncuğu blocked HP loss! (One-use — now spent.)");
             EventBus.FireBuffTriggered(buff);
             return true; // Block the health loss
         }

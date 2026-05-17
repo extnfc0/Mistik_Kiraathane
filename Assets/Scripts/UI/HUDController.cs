@@ -89,7 +89,7 @@ namespace MistikKiraathane.UI
             var run = _gm.CurrentRun;
             var turn = _gm.turnManager?.CurrentTurnState;
 
-            SetText(turnText, $"Tur: {run.currentTurn}");
+            SetText(turnText, $"Turn: {run.currentTurn}");
             UpdateGold();
             UpdateAP();
             UpdateHealth();
@@ -101,7 +101,7 @@ namespace MistikKiraathane.UI
         private void UpdateGold()
         {
             if (_gm?.CurrentRun == null) return;
-            SetText(goldText, $"Altın: {_gm.CurrentRun.gold}");
+            SetText(goldText, $"Gold: {_gm.CurrentRun.gold}");
         }
 
         private void UpdateAP()
@@ -113,7 +113,7 @@ namespace MistikKiraathane.UI
         private void UpdateHealth()
         {
             if (_gm?.CurrentRun == null) return;
-            SetText(healthText, $"Can: {_gm.CurrentRun.health}");
+            SetText(healthText, $"HP: {_gm.CurrentRun.health}");
             if (healthText != null)
             {
                 healthText.color = _gm.CurrentRun.health <= 1 ? Color.red : new Color(0.96f, 0.78f, 0.26f);
@@ -123,13 +123,13 @@ namespace MistikKiraathane.UI
         private void UpdateMarketLevel()
         {
             if (_gm?.CurrentRun == null) return;
-            SetText(marketLevelText, $"Market Svye: {_gm.CurrentRun.marketLevel}");
+            SetText(marketLevelText, $"Market Lvl: {_gm.CurrentRun.marketLevel}");
         }
 
         private void UpdateTargetScore()
         {
             if (_gm?.CurrentRun == null) return;
-            SetText(targetScoreText, $"Hedef: {_gm.CurrentRun.GetCurrentTargetScore()}");
+            SetText(targetScoreText, $"Target: {_gm.CurrentRun.GetCurrentTargetScore()}");
         }
 
         private void UpdateTurnDamage()
@@ -138,7 +138,7 @@ namespace MistikKiraathane.UI
             var turn = _gm.turnManager?.CurrentTurnState;
             int damage = turn?.totalDamage ?? 0;
             int target = turn?.targetScore ?? _gm.CurrentRun.GetCurrentTargetScore();
-            SetText(turnDamageText, $"Hasar: {damage}/{target}");
+            SetText(turnDamageText, $"DMG: {damage}/{target}");
 
             if (turnDamageText != null)
             {
@@ -150,11 +150,11 @@ namespace MistikKiraathane.UI
         {
             string phaseName = phase switch
             {
-                GamePhase.MarketPhase => "Market Fazı",
-                GamePhase.BuffManagement => "Buff Yönetimi",
-                GamePhase.RollPhase => "Atış Fazı",
-                GamePhase.TurnEnd => "Tur Sonu",
-                GamePhase.RunOver => "Run Bitti",
+                GamePhase.MarketPhase => "Market Phase",
+                GamePhase.BuffManagement => "Buff Management",
+                GamePhase.RollPhase => "Roll Phase",
+                GamePhase.TurnEnd => "Turn End",
+                GamePhase.RunOver => "Run Over",
                 _ => ""
             };
             SetText(phaseText, phaseName);

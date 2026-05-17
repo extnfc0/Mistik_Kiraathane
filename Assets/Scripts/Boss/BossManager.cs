@@ -34,7 +34,7 @@ namespace MistikKiraathane.Boss
             // Create the appropriate modifier
             _currentModifier = new BossModifier_ZabitaBaskini();
 
-            EventBus.FireLogMessage($"⚔️ {_bossData.displayName} başladı! HP: {_bossData.maxHP}");
+            EventBus.FireLogMessage($"⚔️ {_bossData.displayName} activated! HP: {_bossData.maxHP}");
             EventBus.FireBossActivated();
         }
 
@@ -58,11 +58,11 @@ namespace MistikKiraathane.Boss
             bool defeated = _runState.currentBoss.TakeDamage(damage);
             EventBus.FireBossDamaged(damage);
 
-            EventBus.FireLogMessage($"{_bossData.displayName} HP: {_runState.currentBoss.currentHP}/{_bossData.maxHP} (-{damage} hasar)");
+            EventBus.FireLogMessage($"{_bossData.displayName} HP: {_runState.currentBoss.currentHP}/{_bossData.maxHP} (-{damage} dmg)");
 
             if (defeated)
             {
-                EventBus.FireLogMessage($"🎉 {_bossData.displayName} yenildi! +{_bossData.goldReward} Altın.");
+                EventBus.FireLogMessage($"🎉 {_bossData.displayName} defeated! +{_bossData.goldReward}g.");
                 _runState.AddGold(_bossData.goldReward);
                 EventBus.FireBossDefeated();
             }

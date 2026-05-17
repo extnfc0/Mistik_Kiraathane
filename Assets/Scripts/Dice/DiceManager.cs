@@ -342,7 +342,7 @@ namespace MistikKiraathane.Dice
             _runState.inventory.Remove(buff);
             dice.EquipBuff(buff);
 
-            EventBus.FireLogMessage($"{buff.buffData.displayName} -> {dice.diceData.displayName} zarına takıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireLogMessage($"{buff.buffData.displayName} → {dice.diceData.displayName} equipped. Capacity: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
             EventBus.FireBuffEquipped(buff, dice);
             return null;
         }
@@ -353,11 +353,11 @@ namespace MistikKiraathane.Dice
         public string RemoveBuff(BuffInstance buff, DiceInstance dice)
         {
             if (!dice.RemoveBuff(buff))
-                return "Buff bu zardan cikarilmadi.";
+                return "Buff could not be removed from this die.";
 
             _runState.inventory.Add(buff);
 
-            EventBus.FireLogMessage($"{buff.buffData.displayName} <- {dice.diceData.displayName} zarından çıkarıldı. Kapasite: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
+            EventBus.FireLogMessage($"{buff.buffData.displayName} ← {dice.diceData.displayName} removed. Capacity: {dice.currentUsedCapacity}/{dice.diceData.capacity}");
             EventBus.FireBuffRemoved(buff, dice);
             return null;
         }

@@ -76,7 +76,7 @@ namespace MistikKiraathane.UI
                 titleGo = new GameObject("TitleText");
                 titleGo.transform.SetParent(this.transform, false);
                 var title = titleGo.AddComponent<TextMeshProUGUI>();
-                title.text = "ENVANTER";
+                title.text = "INVENTORY";
                 title.fontSize = 20;
                 title.color = Color.white;
                 title.alignment = TextAlignmentOptions.Center;
@@ -181,7 +181,7 @@ namespace MistikKiraathane.UI
         {
             if (_selectedBuff == null || _dicePanelUI.SelectedDice == null)
             {
-                EventBus.FireLogMessage("Önce bir buff ve zar seçmelisin.");
+                EventBus.FireLogMessage("Select a buff and a die first.");
                 return;
             }
 
@@ -203,7 +203,7 @@ namespace MistikKiraathane.UI
             bool canEquip = _selectedBuff != null && _dicePanelUI.SelectedDice != null;
             equipButton.interactable = canEquip;
 
-            string text = "Zara Tak";
+            string text = "Attach to Die";
             if (_selectedBuff != null && _dicePanelUI.SelectedDice != null)
             {
                 text = $"{_selectedBuff.buffData.displayName} → {_dicePanelUI.SelectedDice.diceData.displayName}";
@@ -215,11 +215,11 @@ namespace MistikKiraathane.UI
                 if (_selectedBuff != null)
                 {
                     SetText(selectedBuffInfoText,
-                        $"{_selectedBuff.buffData.displayName} | Kapasite: {_selectedBuff.buffData.capacityCost} | {_selectedBuff.buffData.description}");
+                        $"{_selectedBuff.buffData.displayName} | Capacity: {_selectedBuff.buffData.capacityCost} | {_selectedBuff.buffData.description}");
                 }
                 else
                 {
-                    SetText(selectedBuffInfoText, "Envanter'den buff seçin, ardından zarı seçin.");
+                    SetText(selectedBuffInfoText, "Select a buff from Inventory, then select a die.");
                 }
             }
         }

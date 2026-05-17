@@ -98,10 +98,10 @@ namespace MistikKiraathane.Core
 
             EventBus.FireRunStarted();
             EventBus.FireLogMessage("═══════════════════════════════════════");
-            EventBus.FireLogMessage("      MİSTİK KIRAATHANE — Yeni Run      ");
+            EventBus.FireLogMessage("         OVER ROLL — New Run         ");
             EventBus.FireLogMessage("═══════════════════════════════════════");
-            EventBus.FireLogMessage($"Can: {CurrentRun.health} | Altın: {CurrentRun.gold} | AP: {CurrentRun.currentAP}/{CurrentRun.maxAP}");
-            EventBus.FireLogMessage($"Başlangıç zarı: {d6Data?.displayName ?? "?"}");
+            EventBus.FireLogMessage($"HP: {CurrentRun.health} | Gold: {CurrentRun.gold} | AP: {CurrentRun.currentAP}/{CurrentRun.maxAP}");
+            EventBus.FireLogMessage($"Starting die: {d6Data?.displayName ?? "?"}");
             EventBus.FireLogMessage($"Seed: {CurrentRun.runSeed}");
 
             // Start first turn
@@ -114,7 +114,7 @@ namespace MistikKiraathane.Core
         public void DebugAddGold(int amount)
         {
             CurrentRun.AddGold(amount);
-            EventBus.FireLogMessage($"[DEBUG] +{amount} Altın");
+            EventBus.FireLogMessage($"[DEBUG] +{amount} Gold");
         }
 
         /// <summary>
@@ -124,7 +124,7 @@ namespace MistikKiraathane.Core
         {
             CurrentRun.currentAP = CurrentRun.maxAP;
             EventBus.FireAPChanged(CurrentRun.currentAP, CurrentRun.maxAP);
-            EventBus.FireLogMessage("[DEBUG] AP tam dolduruldu.");
+            EventBus.FireLogMessage("[DEBUG] AP refilled.");
         }
 
         /// <summary>
@@ -134,7 +134,7 @@ namespace MistikKiraathane.Core
         {
             CurrentRun.health = GameConstants.StartingHealth;
             EventBus.FireHealthChanged(CurrentRun.health, 0);
-            EventBus.FireLogMessage("[DEBUG] Can tam dolduruldu.");
+            EventBus.FireLogMessage("[DEBUG] HP refilled.");
         }
 
         /// <summary>
@@ -145,13 +145,13 @@ namespace MistikKiraathane.Core
             var candidates = allBuffData.FindAll(b => b.rarity == rarity);
             if (candidates.Count == 0)
             {
-                EventBus.FireLogMessage($"[DEBUG] {rarity} rarity buff bulunamadı.");
+                EventBus.FireLogMessage($"[DEBUG] No {rarity} rarity buff found.");
                 return;
             }
             var data = candidates[Random.Range(0, candidates.Count)];
             var instance = new BuffInstance(data);
             CurrentRun.inventory.Add(instance);
-            EventBus.FireLogMessage($"[DEBUG] {data.displayName} ({rarity}) envantere eklendi.");
+            EventBus.FireLogMessage($"[DEBUG] {data.displayName} ({rarity}) added to inventory.");
             EventBus.FireBuffBought(instance);
         }
 
@@ -163,12 +163,12 @@ namespace MistikKiraathane.Core
             var data = allDiceData.Find(d => d.diceType == type);
             if (data == null)
             {
-                EventBus.FireLogMessage($"[DEBUG] {type} zar verisi bulunamadı.");
+                EventBus.FireLogMessage($"[DEBUG] {type} die data not found.");
                 return;
             }
             if (CurrentRun.allDice.Count >= GameConstants.MaxDiceCount)
             {
-                EventBus.FireLogMessage($"[DEBUG] Maksimum zar sayısına ulaşıldı.");
+                EventBus.FireLogMessage($"[DEBUG] Max dice count reached.");
                 return;
             }
             var dice = new DiceInstance(data);

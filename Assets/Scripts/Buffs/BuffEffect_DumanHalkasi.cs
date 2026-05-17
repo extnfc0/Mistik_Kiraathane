@@ -26,7 +26,7 @@ namespace MistikKiraathane.Buffs
             log.AddStep(new DamageStep(
                 "Duman Halkası", firstRoll, chosen,
                 $"max({firstRoll}, {secondRoll})",
-                $"İki atış yapıldı: {firstRoll} ve {secondRoll}. {chosen} seçildi."
+                $"Two rolls: {firstRoll} and {secondRoll}. Chose {chosen}."
             ));
 
             return chosen;

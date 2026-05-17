@@ -105,16 +105,16 @@ namespace MistikKiraathane.UI
             {
                 string phaseLine;
                 if (!runActive)
-                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>— bekleniyor —</color>\n" +
-                                $"<color={PlaytestUIStyles.HexDim}>[ NEW RUN ] ile başla</color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexMuted}>— standby —</color>\n" +
+                                $"<color={PlaytestUIStyles.HexDim}>Press [ NEW RUN ] to start</color>";
                 else if (bossActive && inMarket)
-                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTIF</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ BOSS ACTIVE</b></color>";
                 else if (bossActive && inRoll)
-                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON — ATIS FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexBoss}><b>★ BOSS — ROLL PHASE</b></color>";
                 else if (inMarket)
-                    phaseLine = $"<color={PlaytestUIStyles.HexGold}><b>◆ MARKET FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexGold}><b>◆ MARKET PHASE</b></color>";
                 else if (inRoll)
-                    phaseLine = $"<color={PlaytestUIStyles.HexSuccess}><b>▶ ATIS FAZI</b></color>";
+                    phaseLine = $"<color={PlaytestUIStyles.HexSuccess}><b>▶ ROLL PHASE</b></color>";
                 else
                     phaseLine = $"<color={PlaytestUIStyles.HexMuted}>{phase}</color>";
 
@@ -123,7 +123,7 @@ namespace MistikKiraathane.UI
                 {
                     string outcomeColor = _lastHit ? PlaytestUIStyles.HexSuccess : PlaytestUIStyles.HexHP;
                     string outcomeSym   = _lastHit ? "✓" : "✗";
-                    string outcomeWord  = _lastHit ? "BAŞARILI" : "KAÇIRDI";
+                    string outcomeWord  = _lastHit ? "HIT" : "MISS";
                     phaseLine += $"\n<color={outcomeColor}>{outcomeSym} T{_lastTurnN} {outcomeWord} — {_lastDmg}/{_lastTgt}</color>";
                 }
 

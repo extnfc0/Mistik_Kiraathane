@@ -69,7 +69,7 @@ namespace MistikKiraathane.UI
             navVLG.childForceExpandWidth  = true;
             navVLG.childForceExpandHeight = false;
 
-            string[] navLabels  = { "OYUN", "MARKET", "ENVANTER", "GLOBAL PASİF", "ZAR MARKETİ", "YARDIM" };
+            string[] navLabels  = { "PLAY", "MARKET", "INVENTORY", "PASSIVES", "DICE SHOP", "HELP" };
             _navImages = new Image[6];
             for (int i = 0; i < 6; i++)
             {
@@ -95,7 +95,7 @@ namespace MistikKiraathane.UI
             var titleGo = new GameObject("Title");
             titleGo.transform.SetParent(hud.transform, false);
             var titleT = titleGo.AddComponent<TextMeshProUGUI>();
-            titleT.text      = "<b>MİSTİK\nKIRAATHANE</b>";
+            titleT.text      = "<b>OVER\nROLL</b>";
             titleT.fontSize  = PlaytestUIStyles.FontTitle;
             titleT.color     = new Color(0.85f, 0.75f, 1f, 1f);
             titleT.richText  = true;
@@ -124,7 +124,7 @@ namespace MistikKiraathane.UI
             var pbTGo = new GameObject("T");
             pbTGo.transform.SetParent(phaseBadgeGo.transform, false);
             _phaseBadgeText = pbTGo.AddComponent<TextMeshProUGUI>();
-            _phaseBadgeText.text      = "BEKLEMEDE";
+            _phaseBadgeText.text      = "STANDBY";
             _phaseBadgeText.fontSize  = PlaytestUIStyles.FontSmall;
             _phaseBadgeText.color     = Color.white;
             _phaseBadgeText.fontStyle = FontStyles.Bold;
@@ -148,7 +148,7 @@ namespace MistikKiraathane.UI
             var turnGo = new GameObject("Turn");
             turnGo.transform.SetParent(turnRow.transform, false);
             _turnText = turnGo.AddComponent<TextMeshProUGUI>();
-            _turnText.text      = "TUR —";
+            _turnText.text      = "TURN —";
             _turnText.fontSize  = PlaytestUIStyles.FontStat;
             _turnText.color     = PlaytestUIStyles.TextPrimary;
             _turnText.fontStyle = FontStyles.Bold;
@@ -160,7 +160,7 @@ namespace MistikKiraathane.UI
             var tgtGo = new GameObject("Target");
             tgtGo.transform.SetParent(turnRow.transform, false);
             _targetText = tgtGo.AddComponent<TextMeshProUGUI>();
-            _targetText.text      = "Hdf —";
+            _targetText.text      = "TGT —";
             _targetText.fontSize  = PlaytestUIStyles.FontSmall;
             _targetText.color     = PlaytestUIStyles.TextSecondary;
             _targetText.richText  = true;
@@ -174,15 +174,15 @@ namespace MistikKiraathane.UI
 
             // ── HP resource row ────────────────────────────────────────────
             _hpValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "❤", "—", "CAN", PlaytestUIStyles.ColHP, 20f);
+                "❤", "—", "HP", PlaytestUIStyles.ColHP, 20f);
 
             // ── AP resource row ────────────────────────────────────────────
             _apValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "⬡", "— / —", "AKSİYON", PlaytestUIStyles.ColAP, 17f);
+                "⬡", "— / —", "AP", PlaytestUIStyles.ColAP, 17f);
 
             // ── Gold resource row ──────────────────────────────────────────
             _goldValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "◆", "—g", "ALTIN", PlaytestUIStyles.ColGold, 20f);
+                "◆", "—g", "GOLD", PlaytestUIStyles.ColGold, 20f);
 
             PlaytestUIHelpers.CreateDivider(hud.transform);
 
@@ -190,7 +190,7 @@ namespace MistikKiraathane.UI
             var dmgLblGo = new GameObject("DmgLbl");
             dmgLblGo.transform.SetParent(hud.transform, false);
             _damageLabel = dmgLblGo.AddComponent<TextMeshProUGUI>();
-            _damageLabel.text      = "HASAR  0 / 0";
+            _damageLabel.text      = "DMG  0 / 0";
             _damageLabel.fontSize  = PlaytestUIStyles.FontMicro;
             _damageLabel.color     = PlaytestUIStyles.TextSecondary;
             _damageLabel.richText  = true;
@@ -238,7 +238,7 @@ namespace MistikKiraathane.UI
             var bossLbl = new GameObject("BossLbl");
             bossLbl.transform.SetParent(_bossBanner.transform, false);
             var bossLblT = bossLbl.AddComponent<TextMeshProUGUI>();
-            bossLblT.text      = "★  PATRON TURU";
+            bossLblT.text      = "★  BOSS TURN";
             bossLblT.fontSize  = PlaytestUIStyles.FontSmall;
             bossLblT.color     = PlaytestUIStyles.ColBoss;
             bossLblT.fontStyle = FontStyles.Bold;
@@ -263,15 +263,15 @@ namespace MistikKiraathane.UI
 
             // ── Action buttons ─────────────────────────────────────────────
             _enterRollBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
-                "▶  ATIŞ FAZINA GEÇ", onEnterRoll, PlaytestUIStyles.BtnSuccess, 36f, 14f);
+                "▶  START ROLL", onEnterRoll, PlaytestUIStyles.BtnSuccess, 36f, 14f);
             _endTurnBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
-                "✓  TUR BİTİR", onEndTurn, PlaytestUIStyles.BtnDanger, 36f, 14f);
+                "✓  END TURN", onEndTurn, PlaytestUIStyles.BtnDanger, 36f, 14f);
             _passTurnBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
-                "⊘  GEÇ", onPassTurn, PlaytestUIStyles.BtnWarning, 28f, 13f);
+                "⊘  SKIP", onPassTurn, PlaytestUIStyles.BtnWarning, 28f, 13f);
             PlaytestUIHelpers.CreateActionButton(hud.transform,
-                "↺  YENİ RUN", onNewRun, PlaytestUIStyles.BtnMuted, 28f, 13f);
+                "↺  NEW RUN", onNewRun, PlaytestUIStyles.BtnMuted, 28f, 13f);
             PlaytestUIHelpers.CreateActionButton(hud.transform,
-                "★  PATRON BAŞLAT", onStartBoss, PlaytestUIStyles.BtnBoss, 28f, 13f);
+                "★  FIGHT BOSS", onStartBoss, PlaytestUIStyles.BtnBoss, 28f, 13f);
         }
 
         internal void Refresh(bool lastHit, int lastDmg, int lastTgt, int lastTurnN)
@@ -288,22 +288,22 @@ namespace MistikKiraathane.UI
             {
                 if (!active)
                 {
-                    _phaseBadgeText.text   = "BEKLEMEDE";
+                    _phaseBadgeText.text   = "STANDBY";
                     _phaseBadgeImage.color = PlaytestUIStyles.BtnMuted;
                 }
                 else if (boss)
                 {
-                    _phaseBadgeText.text   = "★  PATRON TURU";
+                    _phaseBadgeText.text   = "★  BOSS TURN";
                     _phaseBadgeImage.color = PlaytestUIStyles.BadgeBoss;
                 }
                 else if (inRoll)
                 {
-                    _phaseBadgeText.text   = "▶  ATIŞ FAZI";
+                    _phaseBadgeText.text   = "▶  ROLL PHASE";
                     _phaseBadgeImage.color = PlaytestUIStyles.BadgeRoll;
                 }
                 else
                 {
-                    _phaseBadgeText.text   = "◆  MARKET FAZI";
+                    _phaseBadgeText.text   = "◆  MARKET PHASE";
                     _phaseBadgeImage.color = PlaytestUIStyles.BadgeMarket;
                 }
             }
@@ -313,12 +313,12 @@ namespace MistikKiraathane.UI
             {
                 bool isBoss = active && GameConstants.IsBossTurn(run.currentTurn);
                 string bossTag = isBoss ? $"  <color={PlaytestUIStyles.HexBoss}>★</color>" : "";
-                _turnText.text = active ? $"TUR {run.currentTurn}{bossTag}" : "TUR —";
+                _turnText.text = active ? $"TURN {run.currentTurn}{bossTag}" : "TURN —";
             }
             if (_targetText != null && run != null && active)
             {
                 int tgt = run.GetCurrentTargetScore();
-                _targetText.text  = $"<color={PlaytestUIStyles.HexMuted}>Hdf </color><b>{tgt}</b>";
+                _targetText.text  = $"<color={PlaytestUIStyles.HexMuted}>TGT </color><b>{tgt}</b>";
             }
 
             // ── HP ─────────────────────────────────────────────────────────
@@ -350,8 +350,8 @@ namespace MistikKiraathane.UI
                 if (_damageLabel != null)
                 {
                     string lbl = hit
-                        ? $"<color={PlaytestUIStyles.HexSuccess}>✓ HASAR  {dmg} / {tgt}</color>"
-                        : $"<color={PlaytestUIStyles.HexMuted}>HASAR</color>  <b>{dmg}</b> / {tgt}";
+                        ? $"<color={PlaytestUIStyles.HexSuccess}>✓ DMG  {dmg} / {tgt}</color>"
+                        : $"<color={PlaytestUIStyles.HexMuted}>DMG</color>  <b>{dmg}</b> / {tgt}";
                     _damageLabel.text = lbl;
                 }
                 if (_damageFill != null)
@@ -369,7 +369,7 @@ namespace MistikKiraathane.UI
                 {
                     string col = lastHit ? PlaytestUIStyles.HexSuccess : PlaytestUIStyles.HexBoss;
                     string sym = lastHit ? "✓" : "✗";
-                    string word = lastHit ? "BAŞARILI" : "KAÇIRDI";
+                    string word = lastHit ? "HIT" : "MISS";
                     _outcomeText.text = $"<color={col}>{sym} T{lastTurnN} {word}  {lastDmg}/{lastTgt}</color>";
                 }
                 else

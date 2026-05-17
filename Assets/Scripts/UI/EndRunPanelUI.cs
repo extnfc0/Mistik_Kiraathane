@@ -39,12 +39,12 @@ namespace MistikKiraathane.UI
 
             if (won)
             {
-                SetText(titleText, "TEBRİKLER!");
+                SetText(titleText, "VICTORY!");
                 if (titleText != null) titleText.color = new Color(0.96f, 0.78f, 0.26f); // Gold
             }
             else
             {
-                SetText(titleText, "RUN SONA ERDİ");
+                SetText(titleText, "RUN OVER");
                 if (titleText != null) titleText.color = new Color(0.9f, 0.2f, 0.2f); // Red
             }
 
@@ -52,17 +52,17 @@ namespace MistikKiraathane.UI
             if (_gm?.CurrentRun != null)
             {
                 var run = _gm.CurrentRun;
-                string stats = $"Tur: {run.currentTurn}\n" +
-                               $"Kalan Can: {run.health}\n" +
-                               $"Son Altın: {run.gold}\n" +
-                               $"Zar Sayısı: {run.allDice.Count}\n" +
-                               $"Envanter Buff: {run.inventory.Count}\n" +
-                               $"Takılı Buff: {run.GetAllEquippedBuffs().Count}";
+                string stats = $"Turn: {run.currentTurn}\n" +
+                               $"HP Remaining: {run.health}\n" +
+                               $"Gold: {run.gold}\n" +
+                               $"Dice Count: {run.allDice.Count}\n" +
+                               $"Inventory Buffs: {run.inventory.Count}\n" +
+                               $"Equipped Buffs: {run.GetAllEquippedBuffs().Count}";
 
                 if (run.currentBoss != null)
                 {
                     if (run.currentBoss.isDefeated)
-                        stats += "\nBoss: Yenildi ✓";
+                        stats += "\nBoss: Defeated ✓";
                     else
                         stats += $"\nBoss HP: {run.currentBoss.currentHP}/{run.currentBoss.bossData.maxHP}";
                 }
@@ -70,7 +70,7 @@ namespace MistikKiraathane.UI
                 SetText(statsText, stats);
             }
 
-            SetText(restartButtonText, "Yeni Run Başlat");
+            SetText(restartButtonText, "Start New Run");
         }
 
         private void OnRestartClicked()

@@ -19,7 +19,7 @@ namespace MistikKiraathane.Buffs
             int fixedValue = 25;
             log.AddStep(new DamageStep(
                 "Yıldız Falı", currentBase, fixedValue,
-                $"→ {fixedValue}", $"Zar sonucu yok sayıldı. Taban hasar sabit {fixedValue}."
+                $"→ {fixedValue}", $"Roll ignored. Base damage fixed at {fixedValue}."
             ));
             return fixedValue;
         }

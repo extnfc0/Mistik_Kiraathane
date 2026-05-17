@@ -16,7 +16,7 @@ namespace MistikKiraathane.UI
             _gm = gm;
 
             _titleText = PlaytestUIHelpers.CreateText("Title", parent,
-                "MİSTİK KIRAATHANE", PlaytestUIStyles.FontTitle, Color.yellow);
+                "OVER ROLL", PlaytestUIStyles.FontTitle, Color.yellow);
             _titleText.alignment    = TextAlignmentOptions.Left;
             _titleText.overflowMode = TextOverflowModes.Overflow;
             _titleText.richText     = true;
@@ -25,7 +25,7 @@ namespace MistikKiraathane.UI
                 new Vector2(6f, 4f), new Vector2(-2f, -4f));
 
             _statusText = PlaytestUIHelpers.CreateText("Status", parent,
-                "Run başlamadı.", PlaytestUIStyles.FontNormal, Color.white);
+                "Run not started.", PlaytestUIStyles.FontNormal, Color.white);
             _statusText.alignment    = TextAlignmentOptions.Left;
             _statusText.overflowMode = TextOverflowModes.Overflow;
             _statusText.richText     = true;
@@ -50,7 +50,7 @@ namespace MistikKiraathane.UI
             var run = _gm?.CurrentRun;
             if (run == null)
             {
-                _statusText.text = $"<color={PlaytestUIStyles.HexMuted}>Run başlamadı.</color>";
+                _statusText.text = $"<color={PlaytestUIStyles.HexMuted}>Run not started.</color>";
                 _bossText.text   = "";
                 return;
             }
@@ -94,14 +94,14 @@ namespace MistikKiraathane.UI
             {
                 string hpBar = BuildProgressBar(bossHP, bossMaxHP, 10);
                 _bossText.text =
-                    $"<color={PlaytestUIStyles.HexBoss}><b>★ PATRON AKTİF</b></color>\n" +
+                    $"<color={PlaytestUIStyles.HexBoss}><b>★ BOSS ACTIVE</b></color>\n" +
                     $"<color={PlaytestUIStyles.HexBoss}>{hpBar} {bossHP}/{bossMaxHP}</color>";
             }
             else if (nextIsBoss)
             {
                 _bossText.text =
-                    $"<color={PlaytestUIStyles.HexBossWarn}><b>⚠ PATRON YAKINLAŞIYOR</b></color>\n" +
-                    $"<color={PlaytestUIStyles.HexBossWarn}>T{run.currentTurn + 1} patron turu</color>";
+                    $"<color={PlaytestUIStyles.HexBossWarn}><b>⚠ BOSS INCOMING</b></color>\n" +
+                    $"<color={PlaytestUIStyles.HexBossWarn}>T{run.currentTurn + 1} is boss turn</color>";
             }
             else
             {

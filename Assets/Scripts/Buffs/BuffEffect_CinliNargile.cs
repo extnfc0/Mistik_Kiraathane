@@ -20,7 +20,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Cinli Nargile", totalDamage, totalDamage,
-                    "×1 (zaten uygulandı)", "Birden fazla kopya yığılmaz."
+                    "×1 (already applied)", "Multiple copies don't stack."
                 ));
                 return totalDamage;
             }
@@ -29,9 +29,9 @@ namespace MistikKiraathane.Buffs
             int newTotal = totalDamage * 2;
             log.AddStep(new DamageStep(
                 "Cinli Nargile", totalDamage, newTotal,
-                "×2", $"Tur sonu toplam hasar ×2: {totalDamage} → {newTotal}"
+                "×2", $"Turn-end total dmg ×2: {totalDamage} → {newTotal}"
             ));
-            EventBus.FireLogMessage($"💨 Cinli Nargile tetiklendi! Toplam hasar ×2: {totalDamage} → {newTotal}");
+            EventBus.FireLogMessage($"💨 Cinli Nargile triggered! Total dmg ×2: {totalDamage} → {newTotal}");
             return newTotal;
         }
     }

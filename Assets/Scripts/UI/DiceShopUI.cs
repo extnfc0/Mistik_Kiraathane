@@ -50,10 +50,10 @@ namespace MistikKiraathane.UI
             int maxDiceCount = GameConstants.MaxDiceCount;
 
             // Title
-            CreateText("Zar Dükkanı");
-            
+            CreateText("Dice Shop");
+
             // Dice Count
-            CreateText($"Mevcut Zarlar: {currentDiceCount} / {maxDiceCount}", 16, Color.white);
+            CreateText($"Dice: {currentDiceCount} / {maxDiceCount}", 16, Color.white);
 
             foreach (var diceData in _gm.diceShopManager.AvailableDice)
             {
@@ -89,7 +89,7 @@ namespace MistikKiraathane.UI
             var txtGo = new GameObject("Text");
             txtGo.transform.SetParent(btnGo.transform, false);
             var txt = txtGo.AddComponent<TextMeshProUGUI>();
-            txt.text = $"{diceData.displayName} Satın Al ({diceData.purchaseCost} Altın)";
+            txt.text = $"Buy {diceData.displayName} ({diceData.purchaseCost}g)";
             txt.fontSize = 16;
             txt.color = Color.white;
             txt.alignment = TextAlignmentOptions.Center;

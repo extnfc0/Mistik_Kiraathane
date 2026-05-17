@@ -166,17 +166,17 @@ namespace MistikKiraathane.UI
 
             if (boss.isDefeated)
             {
-                SetText(manipulationText, "Yenildi!");
+                SetText(manipulationText, "Defeated!");
                 return;
             }
 
             int sealCount = boss.GetCurrentSealCount();
             bool enhanced = boss.currentHP < boss.bossData.enhancedSealThreshold;
 
-            string info = $"Her tur {sealCount} buff mühürlenir.";
+            string info = $"Seals {sealCount} buff(s) per turn.";
             if (enhanced)
             {
-                info += $"\n⚠️ HP {boss.bossData.enhancedSealThreshold} altında — güçlenmiş mühürleme!";
+                info += $"\n⚠️ Below {boss.bossData.enhancedSealThreshold} HP — enhanced sealing!";
             }
             SetText(manipulationText, info);
         }
@@ -188,11 +188,11 @@ namespace MistikKiraathane.UI
 
             if (boss.sealedBuffIds == null || boss.sealedBuffIds.Count == 0)
             {
-                SetText(sealedBuffsText, "Mühürlü buff yok.");
+                SetText(sealedBuffsText, "No sealed buffs.");
                 return;
             }
 
-            string text = "Mühürlü: ";
+            string text = "Sealed: ";
             foreach (var id in boss.sealedBuffIds)
             {
                 var buff = _gm.CurrentRun.FindBuff(id);

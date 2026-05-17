@@ -26,13 +26,13 @@ namespace MistikKiraathane.Boss
 
             if (sealCandidates.Count == 0)
             {
-                EventBus.FireLogMessage("Zabıta mühürleyecek buff bulamadı — tüm bufflar boşta veya harcandı.");
+                EventBus.FireLogMessage("Boss: no buffs to seal — all idle or spent.");
                 return;
             }
 
             if (boss.currentHP < boss.bossData.enhancedSealThreshold && sealCount > 1)
             {
-                EventBus.FireLogMessage($"HP {boss.bossData.enhancedSealThreshold} altına indi: Zabıta artık {sealCount} buff mühürlüyor.");
+                EventBus.FireLogMessage($"Boss below {boss.bossData.enhancedSealThreshold} HP — now sealing {sealCount} buffs.");
             }
 
             // Randomly seal buffs
@@ -52,7 +52,7 @@ namespace MistikKiraathane.Boss
                 buff.isSealedThisTurn = true;
                 boss.sealedBuffIds.Add(buff.uniqueId);
                 sealed_++;
-                EventBus.FireLogMessage($"Zabıta, {buff.buffData.displayName} buffını mühürledi.");
+                EventBus.FireLogMessage($"Boss sealed: {buff.buffData.displayName}.");
             }
         }
 

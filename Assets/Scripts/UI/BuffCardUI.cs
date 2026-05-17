@@ -37,8 +37,8 @@ namespace MistikKiraathane.UI
             _onSelected = onSelected;
 
             SetText(nameText, buff.buffData.displayName);
-            SetText(priceText, $"{buff.buffData.price} Altın");
-            SetText(capacityText, $"Kap: {buff.buffData.capacityCost}");
+            SetText(priceText, $"{buff.buffData.price}g");
+            SetText(capacityText, $"Cap: {buff.buffData.capacityCost}");
             SetText(descText, buff.buffData.description);
 
             Color rarityCol = GetRarityColor(buff.buffData.rarity);
@@ -59,8 +59,8 @@ namespace MistikKiraathane.UI
         public void SetupForMarket(BuffData data)
         {
             SetText(nameText, data.displayName);
-            SetText(priceText, $"{data.price} Altın");
-            SetText(capacityText, $"Kap: {data.capacityCost}");
+            SetText(priceText, $"{data.price}g");
+            SetText(capacityText, $"Cap: {data.capacityCost}");
             SetText(descText, data.description);
 
             Color rarityCol = GetRarityColor(data.rarity);

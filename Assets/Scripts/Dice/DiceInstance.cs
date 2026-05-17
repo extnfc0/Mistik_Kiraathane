@@ -77,17 +77,17 @@ namespace MistikKiraathane.Dice
                 return "Buff bulunamadi.";
 
             if (buff.isEquipped)
-                return $"{buff.buffData.displayName} zaten baska bir zara takili.";
+                return $"{buff.buffData.displayName} is already equipped on another die.";
 
             if (!buff.buffData.CanFitOnDice(diceData.diceType))
             {
                 if (buff.buffData.d20Only)
-                    return $"{buff.buffData.displayName} sadece D20 zarına takılabilir.";
-                return $"{buff.buffData.displayName} en az {buff.buffData.minDiceType} zari gerektirir.";
+                    return $"{buff.buffData.displayName} can only be attached to a D20.";
+                return $"{buff.buffData.displayName} requires at least a {buff.buffData.minDiceType} die.";
             }
 
             if (currentUsedCapacity + buff.buffData.capacityCost > diceData.capacity)
-                return $"Bu buff bu zara sigmıyor: {currentUsedCapacity + buff.buffData.capacityCost}/{diceData.capacity} kapasite";
+                return $"Not enough capacity on this die: {currentUsedCapacity + buff.buffData.capacityCost}/{diceData.capacity}";
 
             return null;
         }

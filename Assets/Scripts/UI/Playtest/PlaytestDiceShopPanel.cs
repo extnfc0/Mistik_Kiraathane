@@ -50,7 +50,7 @@ namespace MistikKiraathane.UI
             var titleGo = new GameObject("T");
             titleGo.transform.SetParent(hdrGo.transform, false);
             var titleT = titleGo.AddComponent<TextMeshProUGUI>();
-            titleT.text      = "⬡  ZAR MARKETİ";
+            titleT.text      = "⬡  DICE SHOP";
             titleT.fontSize  = PlaytestUIStyles.FontSmall;
             titleT.color     = Color.white;
             titleT.fontStyle = FontStyles.Bold;
@@ -70,10 +70,10 @@ namespace MistikKiraathane.UI
             _shopBuyBtns   = new Button[4];
             _shopBuyLabels = new TextMeshProUGUI[4];
             string[] placeholders = {
-                "D6 / Kahve Zarı / 20g",
-                "D8 / Nargile Zarı / 35g",
-                "D12 / Rakı Zarı / 60g",
-                "D20 / Efendi Zarı / 100g"
+                "D6 / Coffee Die / 20g",
+                "D8 / Hookah Die / 35g",
+                "D12 / Raki Die / 60g",
+                "D20 / Master Die / 100g"
             };
             for (int i = 0; i < 4; i++)
             {
@@ -121,7 +121,7 @@ namespace MistikKiraathane.UI
                 var buyLE = buyGo.AddComponent<LayoutElement>();
                 buyLE.preferredWidth = 54f;
                 buyLE.minWidth       = 54f;
-                PlaytestUIHelpers.AttachBtnLabel(buyGo.transform, "SATIN AL", PlaytestUIStyles.FontMicro);
+                PlaytestUIHelpers.AttachBtnLabel(buyGo.transform, "BUY", PlaytestUIStyles.FontMicro);
 
                 _shopBuyBtns[i] = buyBtn;
             }

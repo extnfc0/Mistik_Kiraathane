@@ -38,7 +38,7 @@ namespace MistikKiraathane.UI
             var slots = _gm?.marketManager?.CurrentSlots;
             if (slots == null || slots.Count == 0)
             {
-                AddEmptyState("Market boş veya henüz yenilenmedi.");
+                AddEmptyState("Market empty or not yet refreshed.");
                 return;
             }
 
@@ -77,11 +77,11 @@ namespace MistikKiraathane.UI
             string statusStr;
             Color  statusCol;
             if (cheapest == int.MaxValue)
-            { statusStr = "Satılık ürün yok"; statusCol = PlaytestUIStyles.TextDisabled; }
+            { statusStr = "No items for sale"; statusCol = PlaytestUIStyles.TextDisabled; }
             else if (affordable > 0)
-            { statusStr = $"{affordable} ürün karşılanabilir"; statusCol = PlaytestUIStyles.ColSuccess; }
+            { statusStr = $"{affordable} items affordable"; statusCol = PlaytestUIStyles.ColSuccess; }
             else
-            { statusStr = $"Yetersiz altın (min {cheapest}g)"; statusCol = PlaytestUIStyles.ColBoss; }
+            { statusStr = $"Not enough gold (min {cheapest}g)"; statusCol = PlaytestUIStyles.ColBoss; }
 
             AddInlineText(goldRow.transform, statusStr, 13f, statusCol);
 
@@ -128,7 +128,7 @@ namespace MistikKiraathane.UI
                 if (slot.isSold)
                 {
                     AddInlineText(r3.transform,
-                        $"<color={PlaytestUIStyles.HexDim}>SATILDI</color>", 13f);
+                        $"<color={PlaytestUIStyles.HexDim}>SOLD</color>", 13f);
                     var flex = new GameObject("Flex");
                     flex.transform.SetParent(r3.transform, false);
                     flex.AddComponent<LayoutElement>().flexibleWidth = 1f;
@@ -157,11 +157,11 @@ namespace MistikKiraathane.UI
                     Color buyCol  = canBuy ? PlaytestUIStyles.BtnSuccess
                                           : new Color(0.15f, 0.20f, 0.15f, 0.5f);
                     var buyBtn = AddRowBtn(r3.transform,
-                        isMarket && canBuy ? "AL" : canBuy ? "AL" : "AL",
+                        "BUY",
                         70f,
                         () => {
                             if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
-                            { EventBus.FireLogMessage("Market sadece Market Fazında kullanılabilir."); return; }
+                            { EventBus.FireLogMessage("Market only available during Market Phase."); return; }
                             var e = _gm.marketManager.BuyBuff(slotIdx);
                             if (e != null) EventBus.FireLogMessage(e);
                             _onRefresh?.Invoke();
@@ -181,7 +181,7 @@ namespace MistikKiraathane.UI
                 $"↺  REROLL  ({rerollCost}g)", -1f,
                 () => {
                     if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
-                    { EventBus.FireLogMessage("Market sadece Market Fazında kullanılabilir."); return; }
+                    { EventBus.FireLogMessage("Market only available during Market Phase."); return; }
                     var e = _gm.marketManager.RerollMarket();
                     if (e != null) EventBus.FireLogMessage(e);
                     _onRefresh?.Invoke();
@@ -201,10 +201,10 @@ namespace MistikKiraathane.UI
                         if (lvl.level == _gm.CurrentRun.marketLevel + 1) { nc = lvl.levelUpCost; break; }
 
                 var lvlBtn = AddRowBtn(actRow.transform,
-                    $"↑  SEVİYE  ({nc}g)", -1f,
+                    $"↑  LEVEL UP  ({nc}g)", -1f,
                     () => {
                         if (_gm.turnManager.CurrentPhase != GamePhase.MarketPhase)
-                        { EventBus.FireLogMessage("Market sadece Market Fazında kullanılabilir."); return; }
+                        { EventBus.FireLogMessage("Market only available during Market Phase."); return; }
                         var e = _gm.marketManager.LevelUpMarket();
                         if (e != null) EventBus.FireLogMessage(e);
                         _onRefresh?.Invoke();

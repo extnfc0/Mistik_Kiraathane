@@ -36,7 +36,7 @@ namespace MistikKiraathane.UI
             _onRemoveFromFace = onRemoveFromFace;
 
             // Header
-            PlaytestUIHelpers.CreateScreenHeader(parent, "■  ENVANTER")
+            PlaytestUIHelpers.CreateScreenHeader(parent, "■  INVENTORY")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(0f, -36f), new Vector2(0f, 0f));
 
@@ -53,11 +53,11 @@ namespace MistikKiraathane.UI
             btnHLG.childForceExpandWidth  = true;
             btnHLG.childForceExpandHeight = true;
 
-            _equipBtn = AddActionBtn(btnRow.transform, "ZAR'A TAK", () => _onEquip?.Invoke(),
+            _equipBtn = AddActionBtn(btnRow.transform, "ATTACH TO DIE", () => _onEquip?.Invoke(),
                 PlaytestUIStyles.BtnSuccess);
-            _equipToFaceBtn = AddActionBtn(btnRow.transform, "YÜZE TAK", () => _onEquipToFace?.Invoke(),
+            _equipToFaceBtn = AddActionBtn(btnRow.transform, "ATTACH TO FACE", () => _onEquipToFace?.Invoke(),
                 PlaytestUIStyles.BtnPrimary);
-            _removeFromFaceBtn = AddActionBtn(btnRow.transform, "KALDIR", () => _onRemoveFromFace?.Invoke(),
+            _removeFromFaceBtn = AddActionBtn(btnRow.transform, "REMOVE", () => _onRemoveFromFace?.Invoke(),
                 PlaytestUIStyles.BtnDanger);
 
             // Status card (fixed below buttons)
@@ -107,8 +107,8 @@ namespace MistikKiraathane.UI
             string buffStr = selectedBuff == null ? "—"
                 : $"{selectedBuff.buffData.displayName}";
 
-            AddStatusLine(_statusCardContent, "ZAR",  dieStr, selectedDice  != null);
-            AddStatusLine(_statusCardContent, "YÜZ",  faceStr,selectedFace != null);
+            AddStatusLine(_statusCardContent, "DIE",  dieStr, selectedDice  != null);
+            AddStatusLine(_statusCardContent, "FACE", faceStr,selectedFace != null);
             AddStatusLine(_statusCardContent, "BUFF", buffStr, selectedBuff != null);
 
             PlaytestUIHelpers.CreateDivider(_statusCardContent);
@@ -136,27 +136,27 @@ namespace MistikKiraathane.UI
         private static void DetermineGuidance(DiceInstance die, BuffInstance buff, DieFaceSlot face,
             bool inMarket, out string msg, out Color col)
         {
-            if (!inMarket)             { msg = "Market fazında değilsin."; col = PlaytestUIStyles.TextSecondary; return; }
-            if (buff == null)          { msg = "Bir buff seç.";             col = PlaytestUIStyles.TextSecondary; return; }
-            if (die  == null)          { msg = "Bir zar seç.";              col = PlaytestUIStyles.TextSecondary; return; }
+            if (!inMarket)             { msg = "Not in market phase.";      col = PlaytestUIStyles.TextSecondary; return; }
+            if (buff == null)          { msg = "Select a buff.";             col = PlaytestUIStyles.TextSecondary; return; }
+            if (die  == null)          { msg = "Select a die.";              col = PlaytestUIStyles.TextSecondary; return; }
 
             if (!buff.buffData.isFaceAware)
             {
                 bool capOk = die.currentUsedCapacity + buff.buffData.capacityCost <= die.diceData.capacity;
-                if (!capOk) { msg = "Kapasite dolu."; col = PlaytestUIStyles.ColBoss; return; }
-                msg = "ZAR'A TAK hazır ✓";
+                if (!capOk) { msg = "Not enough capacity."; col = PlaytestUIStyles.ColBoss; return; }
+                msg = "ATTACH TO DIE ready ✓";
                 col = PlaytestUIStyles.ColSuccess;
                 return;
             }
 
-            if (face == null)          { msg = "Bir yüz seç.";             col = PlaytestUIStyles.TextSecondary; return; }
-            if (face.isLocked)         { msg = "Yüz kilitli.";             col = PlaytestUIStyles.ColBoss;      return; }
-            if (face.attachedBuff != null) { msg = "Yüz dolu.";            col = PlaytestUIStyles.ColBoss;      return; }
+            if (face == null)          { msg = "Select a face.";            col = PlaytestUIStyles.TextSecondary; return; }
+            if (face.isLocked)         { msg = "Face locked.";              col = PlaytestUIStyles.ColBoss;      return; }
+            if (face.attachedBuff != null) { msg = "Face occupied.";        col = PlaytestUIStyles.ColBoss;      return; }
             if (!IsFaceCompatible(face, buff.buffData.faceAttachRule))
-            { msg = $"Yüz uyumsuz."; col = PlaytestUIStyles.ColBoss; return; }
+            { msg = "Wrong face type."; col = PlaytestUIStyles.ColBoss; return; }
             bool capOk2 = die.currentUsedCapacity + buff.buffData.capacityCost <= die.diceData.capacity;
-            if (!capOk2)               { msg = "Kapasite dolu.";           col = PlaytestUIStyles.ColBoss;      return; }
-            msg = "YÜZE TAK hazır ✓";  col = PlaytestUIStyles.ColSuccess;
+            if (!capOk2)               { msg = "Not enough capacity.";      col = PlaytestUIStyles.ColBoss;      return; }
+            msg = "ATTACH TO FACE ready ✓";  col = PlaytestUIStyles.ColSuccess;
         }
 
         private void RefreshButtons(DiceInstance selectedDice, BuffInstance selectedBuff, DieFaceSlot selectedFace)
@@ -183,7 +183,7 @@ namespace MistikKiraathane.UI
             PlaytestUIHelpers.ClearChildren(_inventoryContent);
             var run = _gm?.CurrentRun;
             if (run == null || run.inventory.Count == 0)
-            { PlaytestUIHelpers.AddEmptyRow(_inventoryContent, "Envanter boş."); return; }
+            { PlaytestUIHelpers.AddEmptyRow(_inventoryContent, "Inventory empty."); return; }
 
             foreach (var buff in run.inventory)
             {
@@ -230,10 +230,10 @@ namespace MistikKiraathane.UI
                 var selLE = selGo.AddComponent<LayoutElement>();
                 selLE.preferredWidth = 40f;
                 selLE.minWidth       = 40f;
-                PlaytestUIHelpers.AttachBtnLabel(selGo.transform, sel ? "◀" : "SEÇ", PlaytestUIStyles.FontMicro);
+                PlaytestUIHelpers.AttachBtnLabel(selGo.transform, sel ? "◀" : "SELECT", PlaytestUIStyles.FontMicro);
 
                 // Sub-line: type + attach mode + cap
-                string attachMode = buff.buffData.isFaceAware ? "Yüz" : "Pasif";
+                string attachMode = buff.buffData.isFaceAware ? "Face" : "Passive";
                 string meta = $"{BuffDisplayHelper.GetTypeLabel(buff.buffData)}  ·  {attachMode}  ·  Cap {buff.buffData.capacityCost}";
                 var metaGo = new GameObject("Meta");
                 metaGo.transform.SetParent(body, false);

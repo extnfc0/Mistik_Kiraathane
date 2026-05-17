@@ -44,11 +44,11 @@ namespace MistikKiraathane.UI
 
             if (panel != null) panel.SetActive(true);
 
-            SetText(titleText, "Falcının Küresi");
+            SetText(titleText, "The Seer's Orb");
             SetText(rollValueText, $"{request.rollValue}");
-            SetText(infoText, $"{request.diceName} — Atış sonucu: {request.rollValue}/{request.effectiveMax}\nKabul mü, yeniden mi?");
-            SetText(acceptButtonText, "Kabul Et");
-            SetText(rerollButtonText, "Yeniden At");
+            SetText(infoText, $"{request.diceName} — Roll result: {request.rollValue}/{request.effectiveMax}\nAccept or reroll?");
+            SetText(acceptButtonText, "Accept");
+            SetText(rerollButtonText, "Reroll");
         }
 
         private void Respond(bool accepted)

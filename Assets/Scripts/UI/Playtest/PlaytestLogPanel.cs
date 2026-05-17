@@ -50,29 +50,27 @@ namespace MistikKiraathane.UI
             if (low.Contains("patron") || low.Contains("boss") || low.Contains("★"))
                 return $"<color={PlaytestUIStyles.HexBoss}>{msg}</color>";
             // Turn headers
-            if (low.Contains("=== tur"))
+            if (low.Contains("=== turn") || low.Contains("=== tur"))
                 return $"<color={PlaytestUIStyles.HexBossWarn}><b>{msg}</b></color>";
             // HP / damage loss
-            if (low.Contains("can kayb") || low.Contains("-2 hp") || low.Contains("-1 hp")
-                || low.Contains("hasar") && low.Contains("hp"))
+            if (low.Contains("-2 hp") || low.Contains("-1 hp") || low.Contains("hp depleted"))
                 return $"<color={PlaytestUIStyles.HexHP}>{msg}</color>";
             // Gold gains
-            if (low.Contains("altın") || low.Contains("kazandı") || low.Contains("+20g")
-                || low.Contains("ödül") || low.Contains("gold"))
+            if (low.Contains("+") && low.Contains("g") || low.Contains("gold") || low.Contains("reward"))
                 return $"<color={PlaytestUIStyles.HexGold}>{msg}</color>";
             // Purchase / equip successes
-            if (low.Contains("satın") || low.Contains("alındı") || low.Contains("takıldı")
-                || low.Contains("takildi") || low.Contains("equipped") || low.Contains("reroll"))
+            if (low.Contains("purchased") || low.Contains("equipped") || low.Contains("reroll")
+                || low.Contains("bought") || low.Contains("removed"))
                 return $"<color={PlaytestUIStyles.HexSuccess}>{msg}</color>";
             // Phase transitions
-            if (low.Contains("[faz]") || low.Contains("fazına") || low.Contains("fazi ba"))
+            if (low.Contains("[phase]") || low.Contains("phase started") || low.Contains("roll phase"))
                 return $"<color={PlaytestUIStyles.HexPhase}>{msg}</color>";
             // Errors / invalid
-            if (low.Contains("hata") || low.Contains("geçersiz") || low.Contains("gecersiz")
-                || low.Contains("sadece") || low.Contains("yetersiz") || low.Contains("invalid"))
+            if (low.Contains("not enough") || low.Contains("invalid") || low.Contains("cannot")
+                || low.Contains("only") || low.Contains("error"))
                 return $"<color={PlaytestUIStyles.HexHP}>{msg}</color>";
             // Warnings
-            if (low.Contains("[uyar") || low.Contains("yaklaş"))
+            if (low.Contains("[warn") || low.Contains("incoming") || low.Contains("boss turn"))
                 return $"<color={PlaytestUIStyles.HexBossWarn}>{msg}</color>";
             // Default: dim gray
             return $"<color={PlaytestUIStyles.HexMuted}>{msg}</color>";
@@ -115,7 +113,7 @@ namespace MistikKiraathane.UI
             sr.content = contentRT;
 
             var t = contentGo.AddComponent<TextMeshProUGUI>();
-            t.text          = $"<color={PlaytestUIStyles.HexDim}>(log boş)</color>";
+            t.text          = $"<color={PlaytestUIStyles.HexDim}>(log empty)</color>";
             t.fontSize      = PlaytestUIStyles.FontMicro;
             t.color         = Color.white;
             t.richText      = true;

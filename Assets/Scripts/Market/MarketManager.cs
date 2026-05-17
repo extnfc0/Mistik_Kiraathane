@@ -150,17 +150,17 @@ namespace MistikKiraathane.Market
         public string BuyBuff(int slotIndex)
         {
             if (slotIndex < 0 || slotIndex >= _currentSlots.Count)
-                return "Geçersiz market slotu.";
+                return "Invalid market slot.";
 
             var slot = _currentSlots[slotIndex];
             if (slot.isSold)
-                return "Bu slot zaten satıldı.";
+                return "Slot already sold.";
 
             if (slot.buffData == null)
-                return "Bu slotta buff yok.";
+                return "No buff in this slot.";
 
             if (_runState.gold < slot.slotPrice)
-                return $"Yetersiz altın. {slot.buffData.displayName} için {slot.slotPrice} Altın gerekli, mevcut: {_runState.gold}";
+                return $"Not enough gold. Need {slot.slotPrice}g for {slot.buffData.displayName}, have {_runState.gold}g";
 
             // Purchase
             _runState.AddGold(-slot.slotPrice);
@@ -168,7 +168,7 @@ namespace MistikKiraathane.Market
             _runState.inventory.Add(buffInstance);
             slot.isSold = true;
 
-            EventBus.FireLogMessage($"{slot.buffData.displayName} satın alındı! (-{slot.slotPrice} Altın)");
+            EventBus.FireLogMessage($"{slot.buffData.displayName} purchased! (-{slot.slotPrice}g)");
             EventBus.FireBuffBought(buffInstance);
             return null;
         }
@@ -181,11 +181,11 @@ namespace MistikKiraathane.Market
         {
             int cost = CurrentRerollCost;
             if (_runState.gold < cost)
-                return $"Yetersiz altın. Reroll için {cost} Altın gerekli, mevcut: {_runState.gold}";
+                return $"Not enough gold. Need {cost}g for reroll, have {_runState.gold}g";
 
             _runState.AddGold(-cost);
             _runState.rerollCountThisTurn++;
-            EventBus.FireLogMessage($"Market yeniden atıldı. (-{cost} Altın)");
+            EventBus.FireLogMessage($"Market refreshed. (-{cost}g)");
             GenerateMarket();
             return null;
         }
@@ -197,7 +197,7 @@ namespace MistikKiraathane.Market
         public string LevelUpMarket()
         {
             if (_runState.marketLevel >= GameConstants.MaxMarketLevel)
-                return $"Market zaten maksimum seviyede ({GameConstants.MaxMarketLevel}).";
+                return $"Market already at max level ({GameConstants.MaxMarketLevel}).";
 
             // Find next level data
             MarketLevelData nextLevel = null;
@@ -211,14 +211,14 @@ namespace MistikKiraathane.Market
             }
 
             if (nextLevel == null)
-                return "Sonraki market seviyesi bulunamadı.";
+                return "Next market level data not found.";
 
             if (_runState.gold < nextLevel.levelUpCost)
-                return $"Yetersiz altın. Seviye atlama için {nextLevel.levelUpCost} Altın gerekli, mevcut: {_runState.gold}";
+                return $"Not enough gold. Need {nextLevel.levelUpCost}g to level up, have {_runState.gold}g";
 
             _runState.AddGold(-nextLevel.levelUpCost);
             _runState.marketLevel++;
-            EventBus.FireLogMessage($"Market seviyesi yükseltildi! Seviye {_runState.marketLevel} (-{nextLevel.levelUpCost} Altın)");
+            EventBus.FireLogMessage($"Market leveled up! Level {_runState.marketLevel} (-{nextLevel.levelUpCost}g)");
             EventBus.FireMarketLevelUp(_runState.marketLevel);
 
             // Regenerate market with new level

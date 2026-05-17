@@ -121,7 +121,7 @@ namespace MistikKiraathane.UI
                 titleGo = new GameObject("DiceTitle");
                 titleGo.transform.SetParent(this.transform, false);
                 var title = titleGo.AddComponent<TextMeshProUGUI>();
-                title.text = "ZARLAR";
+                title.text = "DICE";
                 title.fontSize = 20;
                 title.color = Color.white;
                 title.alignment = TextAlignmentOptions.Center;
@@ -146,7 +146,7 @@ namespace MistikKiraathane.UI
                 var noGo = new GameObject("NoDiceText");
                 noGo.transform.SetParent(this.transform, false);
                 _noDiceText = noGo.AddComponent<TextMeshProUGUI>();
-                _noDiceText.text = "Zar bulunamadı";
+                _noDiceText.text = "No dice found";
                 _noDiceText.fontSize = 16;
                 _noDiceText.color = Color.white;
                 _noDiceText.alignment = TextAlignmentOptions.Center;

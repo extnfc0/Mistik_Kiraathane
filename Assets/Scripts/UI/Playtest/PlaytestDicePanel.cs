@@ -26,7 +26,7 @@ namespace MistikKiraathane.UI
             _onSelectFace = onSelectFace;
             _onRefresh    = onRefresh;
 
-            PlaytestUIHelpers.CreateScreenHeader(parent, "⬡  YÜKLENMIŞ ZARLAR")
+            PlaytestUIHelpers.CreateScreenHeader(parent, "⬡  LOADED DICE")
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(0f, -36f), new Vector2(0f, 0f));
 
@@ -41,7 +41,7 @@ namespace MistikKiraathane.UI
             PlaytestUIHelpers.ClearChildren(_diceContent);
             var run = _gm?.CurrentRun;
             if (run == null || run.allDice.Count == 0)
-            { PlaytestUIHelpers.AddEmptyRow(_diceContent, "Zar yok."); return; }
+            { PlaytestUIHelpers.AddEmptyRow(_diceContent, "No dice found."); return; }
 
             bool isRollPhase = _gm?.turnManager?.CurrentPhase == GamePhase.RollPhase;
 
@@ -90,13 +90,13 @@ namespace MistikKiraathane.UI
             int used  = dice.currentUsedCapacity;
             string capBar = BuildCapBar(used, cap, 8);
             AddBodyText(body,
-                $"{capBar}  {used}/{cap} kapasite",
+                $"{capBar}  {used}/{cap} capacity",
                 used >= cap ? PlaytestUIStyles.ColBoss : PlaytestUIStyles.TextSecondary);
 
             // Row 3: equipped buffs
             string buffStr = dice.equippedBuffs.Count > 0
                 ? string.Join("  ·  ", dice.equippedBuffs.ConvertAll(b => b.buffData.displayName))
-                : "— buff yok —";
+                : "— no buffs —";
             AddBodyText(body, buffStr,
                 dice.equippedBuffs.Count > 0 ? PlaytestUIStyles.TextPrimary : PlaytestUIStyles.TextDisabled);
 
@@ -104,7 +104,7 @@ namespace MistikKiraathane.UI
             if (rolled)
             {
                 AddBodyText(body,
-                    $"→  {dice.lastRollFinalDamage} hasar",
+                    $"→  {dice.lastRollFinalDamage} dmg",
                     PlaytestUIStyles.ColSuccess);
             }
 
@@ -117,7 +117,7 @@ namespace MistikKiraathane.UI
             // Row 6: select + roll buttons
             var r6 = MakeHRow(body, 30f);
             var selBtn = AddRowBtn(r6.transform,
-                sel ? "◀  SEÇILI" : "[SEÇ]", -1f,
+                sel ? "◀  SELECTED" : "[SELECT]", -1f,
                 () => _onSelectDie?.Invoke(dc),
                 sel ? PlaytestUIStyles.BtnPrimary : PlaytestUIStyles.BtnMuted);
             selBtn.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1f;
@@ -125,9 +125,9 @@ namespace MistikKiraathane.UI
             string rollLbl;
             Color  rollCol;
             if (!isRollPhase)
-            { rollLbl = "KAPALI"; rollCol = PlaytestUIStyles.BtnMuted; }
+            { rollLbl = "LOCKED"; rollCol = PlaytestUIStyles.BtnMuted; }
             else if (!canRoll)
-            { rollLbl = "AP YETERSİZ"; rollCol = new Color(0.3f, 0.1f, 0.1f, 1f); }
+            { rollLbl = "LOW AP"; rollCol = new Color(0.3f, 0.1f, 0.1f, 1f); }
             else
             { rollLbl = $"ROLL  {dice.diceData.apCost}AP"; rollCol = PlaytestUIStyles.BtnPrimary; }
 
@@ -148,7 +148,7 @@ namespace MistikKiraathane.UI
             var hdrT = new GameObject("T");
             hdrT.transform.SetParent(hdrRow.transform, false);
             var hdrTMP = hdrT.AddComponent<TextMeshProUGUI>();
-            hdrTMP.text      = $"YÜZLER  ·  {dice.diceData.displayName}";
+            hdrTMP.text      = $"FACES  ·  {dice.diceData.displayName}";
             hdrTMP.fontSize  = PlaytestUIStyles.FontSmall;
             hdrTMP.color     = PlaytestUIStyles.ColAP;
             hdrTMP.fontStyle = FontStyles.Bold;
@@ -209,13 +209,13 @@ namespace MistikKiraathane.UI
                 string stateStr;
                 Color  stateCol;
                 if (locked)
-                { stateStr = $"KILITLI"; stateCol = PlaytestUIStyles.ColBoss; }
+                { stateStr = "LOCKED"; stateCol = PlaytestUIStyles.ColBoss; }
                 else if (hasBuff)
                 { stateStr = face.attachedBuff.buffData.displayName; stateCol = PlaytestUIStyles.ColSuccess; }
                 else if (highlightActive)
-                { stateStr = compatible ? "UYGUN" : "UYUMSUZ"; stateCol = compatible ? PlaytestUIStyles.ColAP : PlaytestUIStyles.TextDisabled; }
+                { stateStr = compatible ? "COMPATIBLE" : "INCOMPATIBLE"; stateCol = compatible ? PlaytestUIStyles.ColAP : PlaytestUIStyles.TextDisabled; }
                 else
-                { stateStr = "BOŞ"; stateCol = PlaytestUIStyles.TextDisabled; }
+                { stateStr = "EMPTY"; stateCol = PlaytestUIStyles.TextDisabled; }
 
                 var stateGo = new GameObject("State");
                 stateGo.transform.SetParent(fRow.transform, false);
@@ -230,7 +230,7 @@ namespace MistikKiraathane.UI
                 stateLE.minWidth       = 70f;
 
                 // Select button
-                var selBtn = AddRowBtn(fRow.transform, isSel ? "◀" : "[SEÇ]", 40f,
+                var selBtn = AddRowBtn(fRow.transform, isSel ? "◀" : "[SELECT]", 40f,
                     () => _onSelectFace?.Invoke(fc),
                     isSel ? PlaytestUIStyles.BtnPrimary : PlaytestUIStyles.BtnMuted);
             }
@@ -241,13 +241,13 @@ namespace MistikKiraathane.UI
             if (buff == null) return "";
             var bd = buff.buffData;
             if (!bd.CanFitOnDice(dice.diceData.diceType))
-                return bd.d20Only ? "D20 gerekli" : "Zar tipi uyumsuz";
+                return bd.d20Only ? "Requires D20" : "Wrong die type";
             bool capOk = dice.currentUsedCapacity + bd.capacityCost <= dice.diceData.capacity;
-            if (!capOk) return "Kapasite dolu";
-            if (!bd.isFaceAware) return "Zar uygun ✓";
-            if (!isSelectedDie || selectedFace == null) return "Yüz seçin";
+            if (!capOk) return "Not enough capacity";
+            if (!bd.isFaceAware) return "Die compatible ✓";
+            if (!isSelectedDie || selectedFace == null) return "Select a face";
             bool faceOk = IsFaceCompatible(selectedFace, bd.faceAttachRule);
-            return faceOk ? "Yüz uygun ✓" : "Yanlış yüz tipi";
+            return faceOk ? "Face compatible ✓" : "Wrong face type";
         }
 
         private static bool IsFaceCompatible(DieFaceSlot face, FaceAttachRule rule)

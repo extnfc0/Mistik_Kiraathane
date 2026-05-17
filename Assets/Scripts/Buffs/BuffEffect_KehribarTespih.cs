@@ -17,7 +17,7 @@ namespace MistikKiraathane.Buffs
             int newValue = UnityEngine.Mathf.CeilToInt(currentValue * 1.5f);
             log.AddStep(new DamageStep(
                 "Kehribar Tespih", currentValue, newValue,
-                "×1.5 ↑", $"×1.5, yukarı yuvarlandı. {currentValue} → {newValue}"
+                "×1.5 ↑", $"×1.5, rounded up. {currentValue} → {newValue}"
             ));
             return newValue;
         }

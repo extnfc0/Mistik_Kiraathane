@@ -23,7 +23,7 @@ namespace MistikKiraathane.Buffs
                 int newValue = currentValue * 2;
                 log.AddStep(new DamageStep(
                     "Mangal Közü", currentValue, newValue,
-                    "×2", $"Bu tur {totalRolled} zar atıldı (≥3) — hasar ×2."
+                    "×2", $"{totalRolled} dice rolled this turn (≥3) — dmg ×2."
                 ));
                 return newValue;
             }
@@ -31,7 +31,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Mangal Közü", currentValue, currentValue,
-                    "×1", $"Bu tur {totalRolled} zar atıldı (<3) — etki yok."
+                    "×1", $"{totalRolled} dice rolled this turn (<3) — no effect."
                 ));
                 return currentValue;
             }

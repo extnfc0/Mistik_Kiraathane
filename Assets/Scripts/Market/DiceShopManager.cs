@@ -39,9 +39,9 @@ namespace MistikKiraathane.Market
         public string CanBuyDice(DiceData diceData)
         {
             if (_runState.allDice.Count >= GameConstants.MaxDiceCount)
-                return $"Maksimum zar sayısına ulaşıldı ({GameConstants.MaxDiceCount}).";
+                return $"Max dice count reached ({GameConstants.MaxDiceCount}).";
             if (_runState.gold < diceData.purchaseCost)
-                return $"Yetersiz altın. {diceData.displayName} için {diceData.purchaseCost} Altın gerekli.";
+                return $"Not enough gold. Need {diceData.purchaseCost}g for {diceData.displayName}.";
             return null;
         }
     }

@@ -53,15 +53,15 @@ namespace MistikKiraathane.Core
         public string BuyGlobalPassive(GlobalPassiveData data)
         {
             if (_runState.ownedGlobalPassives.Count >= _runState.globalPassiveSlots)
-                return $"Küresel Pasif slotları dolu ({_runState.globalPassiveSlots}/{_runState.globalPassiveSlots}).";
+                return $"Global Passive slots full ({_runState.globalPassiveSlots}/{_runState.globalPassiveSlots}).";
             if (_runState.gold < data.price)
-                return $"Yetersiz altın. {data.displayName} için {data.price} altın gerekli, mevcut: {_runState.gold}";
+                return $"Not enough gold. Need {data.price}g for {data.displayName}, have {_runState.gold}g";
             if (_runState.ownedGlobalPassives.Exists(gp => gp.data.id == data.id))
-                return $"{data.displayName} zaten sahipsiniz.";
+                return $"{data.displayName} already owned.";
 
             _runState.AddGold(-data.price);
             _runState.ownedGlobalPassives.Add(new GlobalPassiveInstance(data, data.price));
-            EventBus.FireLogMessage($"{data.displayName} satın alındı! (-{data.price} Altın) [Küresel Pasif]");
+            EventBus.FireLogMessage($"{data.displayName} purchased! (-{data.price}g) [Global Passive]");
             EventBus.FireMarketRefreshed();
             return null;
         }
@@ -72,13 +72,13 @@ namespace MistikKiraathane.Core
         public string SellGlobalPassive(int index)
         {
             if (index < 0 || index >= _runState.ownedGlobalPassives.Count)
-                return "Geçersiz Küresel Pasif slotu.";
+                return "Invalid Global Passive slot.";
 
             var gp        = _runState.ownedGlobalPassives[index];
             int sellValue = gp.SellValue;
             _runState.ownedGlobalPassives.RemoveAt(index);
             _runState.AddGold(sellValue);
-            EventBus.FireLogMessage($"{gp.data.displayName} satıldı. (+{sellValue} Altın) [Küresel Pasif]");
+            EventBus.FireLogMessage($"{gp.data.displayName} sold. (+{sellValue}g) [Global Passive]");
             EventBus.FireMarketRefreshed();
             return null;
         }
@@ -109,7 +109,7 @@ namespace MistikKiraathane.Core
                 if (gpGold > 0)
                 {
                     runState.AddGold(gpGold);
-                    EventBus.FireLogMessage($"Envanter Yatırımcısı: +{gpGold} altın ({unequipped} envanter buff'ı)");
+                    EventBus.FireLogMessage($"Inventory Investor: +{gpGold}g ({unequipped} inventory buffs)");
                 }
             }
         }
@@ -133,7 +133,7 @@ namespace MistikKiraathane.Core
                         {
                             turnState.thirdRollBonusUsedThisTurn = true;
                             totalBonus += 5;
-                            EventBus.FireLogMessage("Üçüncü Atış Bonusu: +5 hasar");
+                            EventBus.FireLogMessage("Third Roll Bonus: +5 dmg");
                         }
                         break;
 
@@ -141,7 +141,7 @@ namespace MistikKiraathane.Core
                         if (rawRoll <= 2)
                         {
                             totalBonus += 2;
-                            EventBus.FireLogMessage($"Düşük Yüz Güçlendirmesi: +2 hasar (atış {rawRoll})");
+                            EventBus.FireLogMessage($"Low Face Boost: +2 dmg (roll {rawRoll})");
                         }
                         break;
 
@@ -150,7 +150,7 @@ namespace MistikKiraathane.Core
                         {
                             turnState.oddPreferenceUsedThisTurn = true;
                             totalBonus += 4;
-                            EventBus.FireLogMessage($"Tek Tercih: +4 hasar (atış {rawRoll})");
+                            EventBus.FireLogMessage($"Odd Preference: +4 dmg (roll {rawRoll})");
                         }
                         break;
 
@@ -164,7 +164,7 @@ namespace MistikKiraathane.Core
                                 runState.currentAP = newAP;
                                 EventBus.FireAPChanged(runState.currentAP, runState.maxAP);
                             }
-                            EventBus.FireLogMessage($"Çift İade: +1 AP iade edildi (atış {rawRoll})");
+                            EventBus.FireLogMessage($"Even Refund: +1 AP refunded (roll {rawRoll})");
                         }
                         break;
                 }
@@ -188,7 +188,7 @@ namespace MistikKiraathane.Core
                         if (_nonEchoRollsThisTurn == 1)
                         {
                             totalBonus += 4;
-                            EventBus.FireLogMessage("Tek Zar Başlangıcı: +4 hasar (tek atış turu)");
+                            EventBus.FireLogMessage("Single Die Starter: +4 dmg (one-roll turn)");
                         }
                         break;
 
@@ -197,7 +197,7 @@ namespace MistikKiraathane.Core
                         if (faceCount >= 3)
                         {
                             totalBonus += 15;
-                            EventBus.FireLogMessage($"Yüz Koleksiyoncusu: +15 hasar ({faceCount} farklı yüz buff'ı ateşlendi)");
+                            EventBus.FireLogMessage($"Face Collector: +15 dmg ({faceCount} different face buffs triggered)");
                         }
                         break;
                 }

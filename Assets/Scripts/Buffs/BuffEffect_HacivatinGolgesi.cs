@@ -22,7 +22,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Hacivat'ın Gölgesi", currentBase, currentBase,
-                    "→ kendi", "Bu tur daha önce zar atılmadı — kendi değerini kullanıyor."
+                    "→ self", "No dice rolled yet this turn — using own value."
                 ));
                 return -1; // No override
             }
@@ -31,7 +31,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Hacivat'ın Gölgesi", currentBase, highestPrevious,
-                    $"→ {highestPrevious}", $"Bu turdaki en yüksek değer kopyalandı: {highestPrevious}"
+                    $"→ {highestPrevious}", $"Copied highest value this turn: {highestPrevious}"
                 ));
                 return highestPrevious;
             }
@@ -39,7 +39,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Hacivat'ın Gölgesi", currentBase, currentBase,
-                    "→ kendi", $"Kendi değeri ({currentBase}) zaten en yüksek — değişiklik yok."
+                    "→ self", $"Own value ({currentBase}) is already highest — no change."
                 ));
                 return -1; // No override, own value is better
             }

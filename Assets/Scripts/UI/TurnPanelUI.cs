@@ -33,15 +33,15 @@ namespace MistikKiraathane.UI
             }
 
             // Create buttons
-            CreateButton("Zar Atma Fazına Geç", () => {
+            CreateButton("Enter Roll Phase", () => {
                 Debug.Log("[PHASE DEBUG] Enter Roll Phase button clicked");
                 _gm.turnManager.EnterRollPhase();
             });
-            CreateButton("Turu Bitir", () => {
+            CreateButton("End Turn", () => {
                 Debug.Log("[PHASE DEBUG] End Turn button clicked");
                 _gm.turnManager.EndTurn();
             });
-            CreateButton("Pas Geç", () => {
+            CreateButton("Pass", () => {
                 Debug.Log("[PHASE DEBUG] Pass Turn button clicked");
                 _gm.turnManager.PassTurn();
             });

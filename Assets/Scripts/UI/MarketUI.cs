@@ -250,7 +250,7 @@ namespace MistikKiraathane.UI
             if (rerollButton != null)
             {
                 rerollButton.interactable = _gm.CurrentRun.gold >= levelData.rerollCost;
-                SetText(rerollButtonText, $"Yenile ({levelData.rerollCost} Altın)");
+                SetText(rerollButtonText, $"Reroll ({levelData.rerollCost}g)");
             }
 
             // Level Up button
@@ -260,7 +260,7 @@ namespace MistikKiraathane.UI
                 if (maxLevel)
                 {
                     levelUpButton.interactable = false;
-                    SetText(levelUpButtonText, "Maks Seviye");
+                    SetText(levelUpButtonText, "Max Level");
                 }
                 else
                 {
@@ -275,7 +275,7 @@ namespace MistikKiraathane.UI
                         }
                     }
                     levelUpButton.interactable = _gm.CurrentRun.gold >= nextCost;
-                    SetText(levelUpButtonText, $"Seviye At ({nextCost} Altın)");
+                    SetText(levelUpButtonText, $"Level Up ({nextCost}g)");
                 }
             }
 
@@ -284,7 +284,7 @@ namespace MistikKiraathane.UI
             {
                 var ld = levelData;
                 SetText(marketLevelInfoText,
-                    $"Svye {ld.level} — Yaygın:{ld.commonChance}% Nadir:{ld.rareChance}% Efsanevi:{ld.legendaryChance}%");
+                    $"Lvl {ld.level} — Common:{ld.commonChance}% Rare:{ld.rareChance}% Legendary:{ld.legendaryChance}%");
             }
         }
 

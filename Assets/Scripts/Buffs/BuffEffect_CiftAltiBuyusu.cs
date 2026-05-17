@@ -21,7 +21,7 @@ namespace MistikKiraathane.Buffs
             {
                 log.AddStep(new DamageStep(
                     "Çift Altı Büyüsü", totalDamage, totalDamage,
-                    "×1 (zaten uygulandı)", "Birden fazla kopya yığılmaz."
+                    "×1 (already applied)", "Multiple copies don't stack."
                 ));
                 return totalDamage;
             }
@@ -32,16 +32,16 @@ namespace MistikKiraathane.Buffs
                 turnState.ciftAltiBuyusuApplied = true;
                 log.AddStep(new DamageStep(
                     "Çift Altı Büyüsü", totalDamage, newTotal,
-                    "×3", $"Bu tur iki zar aynı taban değeri üretti — toplam hasar ×3!"
+                    "×3", $"Two dice matched base value this turn — total dmg ×3!"
                 ));
-                EventBus.FireLogMessage($"✨ Çift Altı Büyüsü tetiklendi! Toplam hasar ×3: {totalDamage} → {newTotal}");
+                EventBus.FireLogMessage($"✨ Çift Altı Büyüsü triggered! Total dmg ×3: {totalDamage} → {newTotal}");
                 return newTotal;
             }
             else
             {
                 log.AddStep(new DamageStep(
                     "Çift Altı Büyüsü", totalDamage, totalDamage,
-                    "×1", "Eşleşen taban değer yok — etki yok."
+                    "×1", "No matching base values — no effect."
                 ));
                 return totalDamage;
             }
