@@ -152,6 +152,19 @@ namespace MistikKiraathane.UI
             }
 
             StartCoroutine(FlashRollFeedback(result));
+
+            if (result.triggeredBuffs != null && result.triggeredBuffs.Count > 0)
+            {
+                _dicePanel.TriggerBuffFlash(result.diceId, result.triggeredBuffs);
+                StartCoroutine(ClearBuffFlashAfterDelay(1.6f));
+            }
+
+            RefreshAll();
+        }
+
+        private IEnumerator ClearBuffFlashAfterDelay(float delay)
+        {
+            yield return new WaitForSeconds(delay);
             RefreshAll();
         }
 

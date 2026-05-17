@@ -16,7 +16,7 @@ namespace MistikKiraathane.Core
 
         // Gold rewards
         public const int GoldEfficiencyBonus = 10;
-        public const int GoldBossKill = 30;
+        // Boss kill gold reward is driven by BossData.goldReward (currently 20g). No constant needed.
 
         // Market defaults
         public const int MarketSlotCount = 4;

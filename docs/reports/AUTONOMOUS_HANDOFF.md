@@ -1,9 +1,9 @@
-# Autonomous Handoff — Visual Reframe v0.9
+# Autonomous Handoff — v1.0 Playtest-Ready Sprint
 
-> **Updated**: 2026-05-17  
-> **Branch**: `studio/release-polish-v1`  
-> **Session type**: Visual reframe (v0.9.2 → v0.9.3)  
-> **Status**: LAYOUT + ANIMATION COMPLETE — Unity Play Mode verification required
+> **Updated**: 2026-05-17
+> **Branch**: `studio/release-polish-v1`
+> **Session type**: Producer orchestration — sprint v1.0
+> **Status**: SPRINT COMPLETE — owner Play Mode verification required before merge
 
 ---
 
@@ -12,65 +12,97 @@
 | Field | Value |
 |-------|-------|
 | **Branch** | `studio/release-polish-v1` |
-| **HEAD commit** | `e3754ea` — "v0.9.3 dice roll feedback and verification docs" |
-| **Tags pushed** | `v0.9.2` |
-| **Verification checklist** | `docs/reports/v093_visual_reframe_verification.md` |
-| **Unity state** | Closed during session; Play Mode required for layout + animation verify |
-| **Last compile-verified** | v0.9 compile fix (`e3872f5`) |
+| **HEAD commit** | `11ee983` — "add producer studio orchestration agent" |
+| **Latest game tag** | `v0.9.9` — Visual Design Recovery; MCP Play Mode PASS |
+| **Owner gate** | Play Mode go/no-go PENDING (checklist at `docs/reports/v100_playtest_ready_owner_checklist.md`) |
+| **Sprint status** | All 5 tasks complete (T2–T6) |
 
 ---
 
-## 2. What Was Completed This Session
+## 2. Sprint v1.0 — What Was Done
 
-### v0.9 — Compile Fix
-- `PlaytestStatusPanel.cs`: `MiddleLeft`→`Left`, `MiddleCenter`→`Center`, `maxHP`→`bossData.maxHP`
+### T2 — Remove `GameConstants.GoldBossKill` Dead Code (`Assets/Scripts/Core/GameConstants.cs`)
+- Removed constant `public const int GoldBossKill = 30` (line 19)
+- Replaced with comment: `// Boss kill gold reward is driven by BossData.goldReward (currently 20g). No constant needed.`
+- Zero callers found (confirmed by grep). One string literal in `AutomatedPlaytestRunner.cs` (line 398) is an inert documentation string — no change needed.
+- Confirmed: `bossManager.ActivateBoss()` IS wired to auto-trigger at T8 via `TurnManager.StartTurn()` (lines 80–82). MEDIUM bug was already resolved. Closed.
 
-### v0.9.2 — Three-Column UI Reframe
-- **`PlaytestUIRoot.cs`**: Full rewrite. Three-column layout: 200px left rail + 250px dice column + main content. Screen-based navigation (GameScreen enum, 6 screens). Dice roll animation coroutine with gold/orange/green flash. Auto screen switch on phase change.
-- **`PlaytestLeftRailPanel.cs`** (new): Persistent left rail. Stats (HP/AP/Gold/Damage bar/Boss bar), nav buttons (6), action buttons (5).
-- **`PlaytestUIStyles.cs`**: Added `FontStat`, `BgRail`, `BgHeader`, `BgFeedback`, `BtnNavActive`, `BtnNavInactive`.
-- **`docs/reports/v092_visual_reframe_plan.md`** (new): Architecture plan.
+### T3 — Mid-Roll Buff Trigger Visual Feedback
+**`Assets/Scripts/UI/Playtest/PlaytestDicePanel.cs`**
+- Added `_activeFlashes: Dictionary<string, (List<string> buffNames, float expiresAt)>` — time-gated flash state
+- Added `TriggerBuffFlash(diceId, buffNames)` — sets 1.5s flash window on a die's row
+- Cleanup in `Refresh()`: removes expired entries before rebuild
+- Flash override in `BuildDiceCard()`: amber background (`new Color(0.35f, 0.28f, 0.04f)`) + gold border when active
+- Row 5b in card body: `"★ BUFF_NAME"` in `ColGold` text, shown only during active flash
 
-### v0.9.3 — Die Row Roll Feedback
-- **`PlaytestDicePanel.cs`**: Die rows show `→ N hasar ✓` (green) when `dice.hasBeenRolledThisTurn` is true.
-- **`docs/reports/v093_dice_animation_report.md`** (new): Animation design rationale.
-- **`docs/reports/v093_visual_reframe_verification.md`** (new): Full Play Mode verification checklist.
+**`Assets/Scripts/UI/Playtest/PlaytestUIRoot.cs`**
+- In `OnDiceRolled`: after existing `FlashRollFeedback` coroutine start, calls `_dicePanel.TriggerBuffFlash(result.diceId, result.triggeredBuffs)` and `StartCoroutine(ClearBuffFlashAfterDelay(1.6f))` when `triggeredBuffs.Count > 0`
+- New coroutine: `ClearBuffFlashAfterDelay(float delay)` — waits 1.6s then calls `RefreshAll()` to revert flash
+- Coexists cleanly with existing `FlashRollFeedback` (targets `_rollFeedbackText`, a different element)
+
+### T4 — Documentation Refresh
+- `docs/current-state.md` — fully rewritten: project renamed OVER ROLL, branch/HEAD/tag corrected, AP=5, T8=65, three-column UI documented, bugs updated, next milestone updated
+- `docs/reports/STUDIO_PROGRESS.md` — v0.9.9 + v1.0 sprint entries prepended; milestone map table updated with v0.8, v0.9.9, v1.0 rows
+
+### T5 — Owner Verification Checklist
+- Created `docs/reports/v100_playtest_ready_owner_checklist.md`
+- 21 items across 9 sections, all code-traced to actual file/line references
+- Includes Section 9: Overall Verdict with APPROVED/REJECTED sign-off
+
+### T6 — This file.
 
 ---
 
-## 3. What Remains
+## 3. What Remains Before Merge
 
-### Must verify in Unity Play Mode
-See `docs/reports/v093_visual_reframe_verification.md` for the full 40-item checklist. Key risks:
-1. Left rail LayoutElement height overflow (should be fine — ~350px used of ~780px available)
-2. DiceShopPanel ShopWrap 320px height may need tuning
-3. Multiple RefreshAll() calls per event (GC risk at high turn counts)
+The branch is feature-complete for the v1.0 Playtest-Ready milestone.
 
-### Pending docs/polish
-- `roadmap.md` not yet updated with v0.9 milestone
-- Phase 4 (Feedback/Juice) and Phase 5 (Readability) from the visual reframe directive are not started
-- `docs/reports/STUDIO_PROGRESS.md` not yet created
+**Owner must do:**
+1. Open Unity on `studio/release-polish-v1`
+2. Enter Play Mode
+3. Work through `docs/reports/v100_playtest_ready_owner_checklist.md` (21 items, ~15 min)
+4. Sign off APPROVED or REJECTED at the bottom
+5. If APPROVED: merge `studio/release-polish-v1` → `main`, tag `v1.0`
+
+**Do NOT do before owner approval:**
+- Do not merge to main
+- Do not force push
+- Do not start Phase 2 OVER ROLL migration (ScriptableObject names) until playtest data exists
 
 ---
 
-## 4. File Locations
+## 4. Known Open Items (Post-Sprint)
+
+| Priority | Item |
+|----------|------|
+| LOW | No win condition — `EndRun(true)` never called. Intentional for prototype. |
+| LOW | No run-end/death screen. Intentional for prototype. |
+| LOW | `MarketLevelData.slotCount` orphaned field. No runtime impact. |
+| DEFERRED | Phase 4 (Feedback/Juice) and Phase 5 (Readability) from visual reframe plan |
+| DEFERRED | OVER ROLL Phase 2 — ScriptableObject display name migration |
+| DEFERRED | Boss + Greed Systems (debt, cursed buffs, boss deals) — after playtest data |
+
+---
+
+## 5. File Locations
 
 | File | Role |
 |------|------|
-| `Assets/Scripts/UI/Playtest/PlaytestUIRoot.cs` | Main UI MonoBehaviour — three-column layout |
-| `Assets/Scripts/UI/Playtest/PlaytestLeftRailPanel.cs` | Persistent left info rail |
-| `Assets/Scripts/UI/Playtest/PlaytestUIStyles.cs` | Visual constants |
-| `Assets/Scripts/UI/Playtest/PlaytestDicePanel.cs` | Dice column — roll feedback added |
-| `docs/reports/v092_visual_reframe_plan.md` | Architecture reference |
-| `docs/reports/v093_visual_reframe_verification.md` | Play Mode checklist |
-| `docs/reports/v093_dice_animation_report.md` | Animation design doc |
+| `Assets/Scripts/Core/GameConstants.cs` | Dead code cleaned (T2) |
+| `Assets/Scripts/UI/Playtest/PlaytestDicePanel.cs` | Buff flash state + card override (T3) |
+| `Assets/Scripts/UI/Playtest/PlaytestUIRoot.cs` | Buff flash trigger + cleanup coroutine (T3) |
+| `docs/current-state.md` | Refreshed project state (T4) |
+| `docs/reports/STUDIO_PROGRESS.md` | v0.9.9 + v1.0 entries added (T4) |
+| `docs/reports/v100_playtest_ready_owner_checklist.md` | Owner go/no-go checklist (T5) |
+| `docs/reports/v096_visual_design_recovery_verification.md` | v0.9.9 MCP verification report |
+| `docs/reports/v100_over_roll_transition_plan.md` | OVER ROLL Phase 1 migration plan |
 
 ---
 
-## 5. How to Resume
+## 6. How to Resume Next Session
 
-1. Open Unity, enter Play Mode
-2. Work through `docs/reports/v093_visual_reframe_verification.md` checklist
-3. Fix any layout issues found (most likely: ShopWrap height, LayoutElement overflow)
-4. Tag `v0.9.3` after Play Mode verify passes
-5. Continue with Phase 4 (Feedback/Juice) if time permits
+1. Check `BLOCKED_NOTEBOOKLM.md` — if it exists, clear Chrome lock before starting
+2. Query NotebookLM: "What is the current OVER ROLL sprint status?"
+3. If owner approved v0.9.9: confirm merge happened, then plan first playtest session
+4. If owner rejected v0.9.9: producer assesses what changed and plans visual recovery v2
+5. First playtest target: run at least 3 human sessions, record metrics listed in `docs/current-state.md` acceptance criteria

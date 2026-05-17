@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -15,6 +17,15 @@ namespace MistikKiraathane.UI
         private Action<DiceInstance> _onSelectDie;
         private Action<DieFaceSlot>  _onSelectFace;
         private Action _onRefresh;
+
+        // Buff flash state: diceId → (buffNames, expiresAt)
+        private readonly Dictionary<string, (List<string> buffNames, float expiresAt)> _activeFlashes =
+            new Dictionary<string, (List<string>, float)>();
+
+        internal void TriggerBuffFlash(string diceId, List<string> buffNames)
+        {
+            _activeFlashes[diceId] = (new List<string>(buffNames), UnityEngine.Time.time + 1.5f);
+        }
 
         internal void Build(Transform parent, GameManager gm,
             Action<DiceInstance> onSelectDie,
@@ -38,6 +49,14 @@ namespace MistikKiraathane.UI
         internal void Refresh(DiceInstance selected, DieFaceSlot selectedFace, BuffInstance selectedBuff)
         {
             if (_diceContent == null) return;
+
+            // Clean up expired buff flash entries
+            foreach (var key in _activeFlashes.Keys.ToList())
+            {
+                if (UnityEngine.Time.time >= _activeFlashes[key].expiresAt)
+                    _activeFlashes.Remove(key);
+            }
+
             PlaytestUIHelpers.ClearChildren(_diceContent);
             var run = _gm?.CurrentRun;
             if (run == null || run.allDice.Count == 0)
@@ -64,6 +83,15 @@ namespace MistikKiraathane.UI
                          :          PlaytestUIStyles.BorderNormal;
             Color bg     = sel    ? PlaytestUIStyles.BgCardHover
                          :          PlaytestUIStyles.BgCard;
+
+            // Buff flash override: amber background + gold border for 1.5s after buff triggers
+            bool hasFlash = _activeFlashes.TryGetValue(dice.uniqueId, out var flash)
+                            && UnityEngine.Time.time < flash.expiresAt;
+            if (hasFlash)
+            {
+                bg     = new Color(0.35f, 0.28f, 0.04f, 1f);
+                border = PlaytestUIStyles.ColGold;
+            }
 
             var (cardFrame, body) = PlaytestUIHelpers.CreateCard(_diceContent, bg, border);
             DiceInstance dc = dice;
@@ -113,6 +141,12 @@ namespace MistikKiraathane.UI
             if (!string.IsNullOrEmpty(hint))
                 AddBodyText(body, hint,
                     hint.Contains("✓") ? PlaytestUIStyles.ColSuccess : PlaytestUIStyles.TextSecondary);
+
+            // Row 5b: buff triggered flash row (amber card state)
+            if (hasFlash)
+                AddBodyText(body,
+                    "★ " + string.Join(", ", flash.buffNames),
+                    PlaytestUIStyles.ColGold);
 
             // Row 6: select + roll buttons
             var r6 = MakeHRow(body, 30f);

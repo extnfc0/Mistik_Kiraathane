@@ -6,6 +6,33 @@
 
 ---
 
+## Current State — 2026-05-17 (v1.0 Sprint — Playtest-Ready)
+
+| Field | Value |
+|-------|-------|
+| Branch | `studio/release-polish-v1` |
+| HEAD commit | `11ee983` — "add producer studio orchestration agent" |
+| Active milestone | **v1.0 Playtest-Ready** |
+| Scope | Owner approval gate (v0.9.9 PENDING) + mid-roll flash fix (T3) + OVER ROLL rename Phase 2 |
+| Blocking gate | Owner sign-off on v0.9.9 dark palette + card layout |
+| Next target | Owner approves → T3 complete → Phase 2 asset rename → first human playtest |
+
+---
+
+## Current State — 2026-05-17 (v0.9.9 Visual Design Recovery — MCP PASS)
+
+| Field | Value |
+|-------|-------|
+| Branch | `studio/release-polish-v1` |
+| Tag | `v0.9.9` |
+| Verification | **MCP PASS** — all visual design checks passed in Play Mode |
+| Owner gate | **PENDING** — owner must approve dark palette + card layout before v1.0 proceeds |
+| Scope | Full visual redesign after v0.9.3 owner rejection: dark palette, HUD, card-based layout |
+| Key changes | Dark background (~#1A1A2E), card surfaces (#16213E), gold accent (#E8C547), red accent (#C94040) |
+| Report | `docs/reports/v099_visual_design_recovery_verification.md` |
+
+---
+
 ## Current State — 2026-05-17 (v1.0 OVER ROLL Transition — Phase 1 Complete)
 
 | Field | Value |
@@ -53,9 +80,10 @@
 | **v0.5.1** | ✅ DONE (analytical) | T8 boss target 82→65; runtime confirm pending | branch `studio/release-polish-v1` |
 | **v0.6** | ✅ DONE | UI color pass: status bar, log colorization, phase labels | branch |
 | **v0.7** | ✅ DONE | Roll logging, nav tab highlight, market gold price | `de0471f` / tag `v0.7` |
-| **v0.8** | ✅ DONE | Owner review report written | `docs/reports/v080_owner_review.md` |
-| Runtime verify | ⏳ NEXT | Owner opens Unity, runs vertical slice (§8 of v080_owner_review.md) | — |
-| Merge to main | ⏳ PENDING | After runtime verify passes | — |
+| **v0.8** | ✅ DONE | Release Polish: boss fix (T8=65), UI color pass, roll logging, AP base=5 | `docs/reports/v080_owner_review.md` |
+| **v0.9.9** | ✅ MCP PASS | Visual Design Recovery: dark palette, HUD, card layout — owner gate PENDING | tag `v0.9.9` |
+| **v1.0 Sprint** | ⏳ IN PROGRESS | Playtest-Ready: owner approval + mid-roll flash fix + rename Phase 2 + first human playtest | `11ee983` |
+| Merge to main | ⏳ PENDING | After v1.0 Sprint complete and owner approved | — |
 
 ---
 
