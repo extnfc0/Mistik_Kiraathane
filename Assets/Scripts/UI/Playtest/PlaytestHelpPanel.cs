@@ -116,7 +116,7 @@ namespace MistikKiraathane.UI
             bodyT.color     = bodyColor;
             bodyT.richText  = true;
             bodyT.raycastTarget      = false;
-            bodyT.enableWordWrapping = true;
+            bodyT.textWrappingMode = TMPro.TextWrappingModes.Normal;
             bodyT.overflowMode       = TextOverflowModes.Overflow;
             bodyT.lineSpacing        = 3f;
         }

@@ -127,7 +127,7 @@ namespace MistikKiraathane.UI
             guidT.color     = guidCol;
             guidT.richText  = true;
             guidT.raycastTarget      = false;
-            guidT.enableWordWrapping = true;
+            guidT.textWrappingMode = TMPro.TextWrappingModes.Normal;
             var guidLE = guidGo.AddComponent<LayoutElement>();
             guidLE.preferredHeight = 18f;
             guidLE.minHeight       = 18f;

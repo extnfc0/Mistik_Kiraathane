@@ -297,7 +297,7 @@ namespace MistikKiraathane.UI
             t.color     = color;
             t.richText  = true;
             t.raycastTarget   = false;
-            t.enableWordWrapping = false;
+            t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             t.overflowMode    = TextOverflowModes.Ellipsis;
         }
 

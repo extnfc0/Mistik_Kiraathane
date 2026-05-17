@@ -461,7 +461,7 @@ namespace MistikKiraathane.UI
             _rollFeedbackText.alignment    = TextAlignmentOptions.Center;
             _rollFeedbackText.overflowMode = TextOverflowModes.Overflow;
             _rollFeedbackText.richText     = true;
-            _rollFeedbackText.enableWordWrapping = false;
+            _rollFeedbackText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             PlaytestUIHelpers.SetAnchors(_rollFeedbackText.gameObject,
                 new Vector2(0f, 0.35f), new Vector2(1f, 1f),
                 new Vector2(8f, 0f), new Vector2(-8f, -26f));

@@ -244,7 +244,7 @@ namespace MistikKiraathane.UI
             t.color     = color;
             t.richText  = true;
             t.raycastTarget      = false;
-            t.enableWordWrapping = true;
+            t.textWrappingMode = TMPro.TextWrappingModes.Normal;
             t.overflowMode       = TextOverflowModes.Overflow;
         }
 

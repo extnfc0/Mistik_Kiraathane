@@ -156,9 +156,9 @@ namespace MistikKiraathane.UI
         {
             switch (p)
             {
-                case GamePhase.Market: return ColGold;
-                case GamePhase.Roll:   return ColAP;
-                default:               return TextSecondary;
+                case GamePhase.MarketPhase: return ColGold;
+                case GamePhase.RollPhase:   return ColAP;
+                default:                    return TextSecondary;
             }
         }
 
@@ -166,9 +166,9 @@ namespace MistikKiraathane.UI
         {
             switch (p)
             {
-                case GamePhase.Market: return "MARKET FAZI";
-                case GamePhase.Roll:   return "ATIŞ FAZI";
-                default:               return p.ToString().ToUpper();
+                case GamePhase.MarketPhase: return "MARKET FAZI";
+                case GamePhase.RollPhase:   return "ATIŞ FAZI";
+                default:                    return p.ToString().ToUpper();
             }
         }
     }

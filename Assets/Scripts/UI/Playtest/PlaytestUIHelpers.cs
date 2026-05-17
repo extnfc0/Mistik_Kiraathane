@@ -307,11 +307,11 @@ namespace MistikKiraathane.UI
 
         // ── NEW: Screen header bar ─────────────────────────────────────────
         internal static TextMeshProUGUI CreateScreenHeader(Transform parent,
-            string text, Color bg)
+            string text, Color bg = default)
         {
             var go = new GameObject("ScreenHeader");
             go.transform.SetParent(parent, false);
-            go.AddComponent<Image>().color = bg;
+            go.AddComponent<Image>().color = bg == default ? PlaytestUIStyles.BgHeader : bg;
             var le = go.AddComponent<LayoutElement>();
             le.preferredHeight = 36f;
             le.minHeight       = 36f;
