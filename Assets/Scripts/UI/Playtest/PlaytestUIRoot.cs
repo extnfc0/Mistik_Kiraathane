@@ -375,12 +375,19 @@ namespace MistikKiraathane.UI
                 new Vector2(0f, -42f), new Vector2(0f, 0f),
                 PlaytestUIStyles.BgHeader);
 
+            // Left accent bar
+            var accent = PlaytestUIHelpers.CreateRegion("Accent", header.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0f), new Vector2(3f, 0f),
+                PlaytestUIStyles.BorderAccent);
+
             _screenTitleText = PlaytestUIHelpers.CreateText("ScreenTitle", header.transform,
-                ScreenTitle(_activeScreen), PlaytestUIStyles.FontTitle, Color.yellow);
+                ScreenTitle(_activeScreen), PlaytestUIStyles.FontTitle, PlaytestUIStyles.TextHeader);
             _screenTitleText.alignment = TextAlignmentOptions.Left;
+            _screenTitleText.fontStyle = FontStyles.Bold;
             _screenTitleText.richText  = true;
             PlaytestUIHelpers.SetAnchors(_screenTitleText.gameObject,
-                Vector2.zero, Vector2.one, new Vector2(10f, 2f), new Vector2(-10f, -2f));
+                Vector2.zero, Vector2.one, new Vector2(14f, 2f), new Vector2(-10f, -2f));
         }
 
         private void BuildScreenArea(Transform parent)
@@ -417,17 +424,17 @@ namespace MistikKiraathane.UI
 
         private void BuildRollScreen(Transform parent)
         {
-            // Top strip: roll feedback (25% of height)
+            // Top 28%: die spotlight / roll feedback
             var feedbackRegion = PlaytestUIHelpers.CreateRegion("RollFeedback", parent,
-                new Vector2(0f, 0.75f), new Vector2(1f, 1f),
-                new Vector2(0f, 2f), new Vector2(0f, -2f),
+                new Vector2(0f, 0.72f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
                 PlaytestUIStyles.BgFeedback);
             BuildRollFeedbackArea(feedbackRegion.transform);
 
-            // Bottom: log (fills remaining 75%)
+            // Bottom 72%: log
             var logRegion = PlaytestUIHelpers.CreateRegion("RollLog", parent,
-                new Vector2(0f, 0f), new Vector2(1f, 0.75f),
-                new Vector2(0f, 0f), new Vector2(0f, -2f),
+                new Vector2(0f, 0f), new Vector2(1f, 0.72f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
                 new Color(0f, 0f, 0f, 0f));
             _logPanel = new PlaytestLogPanel(30);
             _logPanel.Build(logRegion.transform);
@@ -435,19 +442,38 @@ namespace MistikKiraathane.UI
 
         private void BuildRollFeedbackArea(Transform parent)
         {
-            PlaytestUIHelpers.CreateText("FbTitle", parent,
-                "■ SON ATIŞ", PlaytestUIStyles.FontSmall, new Color(0.55f, 0.55f, 0.75f))
+            // Section label
+            PlaytestUIHelpers.CreateText("FbLabel", parent,
+                "SON ATIŞ", PlaytestUIStyles.FontMicro, PlaytestUIStyles.TextSecondary)
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
-                    new Vector2(8f, -26f), new Vector2(-8f, -2f));
+                    new Vector2(12f, -20f), new Vector2(-12f, -4f));
 
+            // Horizontal rule below label
+            PlaytestUIHelpers.CreateRegion("FbDiv", parent,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, -22f), new Vector2(0f, -21f),
+                PlaytestUIStyles.Divider);
+
+            // Main feedback text (large, centered area)
             _rollFeedbackText = PlaytestUIHelpers.CreateText("FbText", parent,
-                "— henüz atış yapılmadı —", PlaytestUIStyles.FontNormal, Color.gray);
-            _rollFeedbackText.alignment    = TextAlignmentOptions.Left;
+                "—  henüz atış yapılmadı  —",
+                PlaytestUIStyles.FontTitle, PlaytestUIStyles.TextDisabled);
+            _rollFeedbackText.alignment    = TextAlignmentOptions.Center;
             _rollFeedbackText.overflowMode = TextOverflowModes.Overflow;
             _rollFeedbackText.richText     = true;
+            _rollFeedbackText.enableWordWrapping = false;
             PlaytestUIHelpers.SetAnchors(_rollFeedbackText.gameObject,
-                new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(8f, 4f), new Vector2(-8f, -28f));
+                new Vector2(0f, 0.35f), new Vector2(1f, 1f),
+                new Vector2(8f, 0f), new Vector2(-8f, -26f));
+
+            // Hint text at bottom of feedback region
+            var hintT = PlaytestUIHelpers.CreateText("FbHint", parent,
+                "Zar Paneli'nden zarı seçin ve ROLL basın →",
+                PlaytestUIStyles.FontMicro, PlaytestUIStyles.TextDisabled);
+            hintT.alignment = TextAlignmentOptions.Center;
+            PlaytestUIHelpers.SetAnchors(hintT.gameObject,
+                new Vector2(0f, 0f), new Vector2(1f, 0.35f),
+                new Vector2(8f, 4f), new Vector2(-8f, -4f));
         }
 
         private void BuildMarketScreen(Transform parent)
