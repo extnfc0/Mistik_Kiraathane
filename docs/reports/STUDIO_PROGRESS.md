@@ -6,6 +6,27 @@
 
 ---
 
+## Current State — 2026-05-18 (Workflow v2.0 — STRICT SOURCE ACCESS MODE)
+
+| Field | Value |
+|-------|-------|
+| Branch | `studio/release-polish-v1` |
+| Change | Workflow enforcement — `autonomous_workflow.md` v1.0 → v2.0 |
+| Scope | Docs only — no source files changed |
+| Files updated | `docs/tooling/autonomous_workflow.md`, `docs/reports/AUTONOMOUS_HANDOFF.md`, `docs/reports/STUDIO_PROGRESS.md` |
+
+**What changed:**
+- STRICT SOURCE ACCESS MODE codified as §2 in autonomous_workflow.md
+- Repo files locked by default — Producer must declare allowed list before any agent reads source
+- File budgets enforced: tiny=3, medium=6, large=10 with justification
+- NotebookLM failure = STOP (not fallback to source reads)
+- No broad repo scans, no duplicate reads across agents
+- Final session reports must include: NotebookLM success, allowed files, agents used, budget status
+- Chrome lock recovery procedure documented at §2.7
+- AUTONOMOUS_HANDOFF.md updated with §6 session report template and §7 strict resume procedure
+
+---
+
 ## Current State — 2026-05-17 (v1.0 Sprint — Playtest-Ready)
 
 | Field | Value |

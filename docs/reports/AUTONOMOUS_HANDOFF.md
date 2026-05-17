@@ -1,9 +1,10 @@
 # Autonomous Handoff — v1.0 Playtest-Ready Sprint
 
-> **Updated**: 2026-05-17
+> **Updated**: 2026-05-18
 > **Branch**: `studio/release-polish-v1`
-> **Session type**: Producer orchestration — sprint v1.0
+> **Session type**: Producer orchestration — sprint v1.0 + workflow enforcement
 > **Status**: SPRINT COMPLETE — owner Play Mode verification required before merge
+> **Workflow version**: autonomous_workflow.md v2.0 — STRICT SOURCE ACCESS MODE active
 
 ---
 
@@ -99,10 +100,42 @@ The branch is feature-complete for the v1.0 Playtest-Ready milestone.
 
 ---
 
-## 6. How to Resume Next Session
+## 6. Session Report — v1.0 Sprint (2026-05-17)
 
-1. Check `BLOCKED_NOTEBOOKLM.md` — if it exists, clear Chrome lock before starting
-2. Query NotebookLM: "What is the current OVER ROLL sprint status?"
-3. If owner approved v0.9.9: confirm merge happened, then plan first playtest session
-4. If owner rejected v0.9.9: producer assesses what changed and plans visual recovery v2
-5. First playtest target: run at least 3 human sessions, record metrics listed in `docs/current-state.md` acceptance criteria
+| Field | Value |
+|-------|-------|
+| NotebookLM query success | YES — session `4465e37e` (context), `aadf1196` (gap analysis) |
+| File budget declared | LARGE (10 file cap) |
+| Files actually read | `GameConstants.cs`, `TurnManager.cs`, `BossManager.cs`, `PlaytestDicePanel.cs`, `PlaytestUIRoot.cs`, `DiceRollResult.cs`, `PlaytestUIStyles.cs`, `PlaytestStatusPanel.cs`, `PlaytestMarketPanel.cs`, `AutomatedPlaytestRunner.cs` |
+| Files read by agent | gameplay-programmer: 2, game-feel-animation: 5, qa-tester: 6, documentation-lead: 2 |
+| Budget used | 10 / 10 (large milestone cap — justified: full three-column UI system) |
+| Budget exceeded | NO |
+| Agents used | gameplay-programmer, game-feel-animation, documentation-lead, qa-tester, producer |
+| Commit hash | `d360f11` |
+| Push result | `11ee983..d360f11` → `origin/studio/release-polish-v1` ✓ |
+
+---
+
+## 7. How to Resume Next Session
+
+### Mandatory pre-flight (STRICT SOURCE ACCESS MODE)
+
+1. NotebookLM health check: `get_health` → `authenticated: true`
+   - If Chrome lock: kill MCP Chrome processes (see `autonomous_workflow.md` §2.7) and retry
+   - If still failing: write `BLOCKED_NOTEBOOKLM.md` and stop — do not read source files
+2. Query NotebookLM: "What is the current OVER ROLL sprint status and what requires owner action?"
+3. Read `docs/reports/AUTONOMOUS_HANDOFF.md` (this file)
+4. **Producer declares file budget before any agent reads source**
+
+### Resume steps
+
+5. If owner approved v0.9.9: confirm merge happened, then plan first playtest session
+6. If owner rejected v0.9.9: producer assesses what changed and plans visual recovery v2
+7. First playtest target: run at least 3 human sessions, record metrics listed in `docs/current-state.md` acceptance criteria
+
+### File budget for next session (estimated)
+
+Next work is likely: owner verification follow-up OR first-playtest prep.
+- Owner rejects visual: **medium** (up to 6 files — UI panels only)
+- Owner approves, playtest prep: **tiny** (up to 3 files — docs only)
+- Playtest data analysis: **tiny** (0 source files — NotebookLM + docs only)
