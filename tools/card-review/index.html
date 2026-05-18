@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVER ROLL — Card Review Tool</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #111;
+    --surface: #1a1a1a;
+    --card-bg: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #e0e0e0;
+    --muted: #888;
+    --accent: #4a9eff;
+    --green: #4caf50;
+    --yellow: #ffc107;
+    --red: #f44336;
+    --purple: #9c27b0;
+    --cursed: #e91e63;
+    --common: #9e9e9e;
+    --uncommon: #4caf50;
+    --rare: #2196f3;
+    --legendary: #ff9800;
+    --font: 'Segoe UI', system-ui, sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { font-size: 16px; font-weight: 700; color: var(--accent); letter-spacing: 2px; }
+  .counters { display: flex; gap: 12px; font-size: 13px; }
+  .counter { display: flex; align-items: center; gap: 4px; }
+  .counter-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-pending { background: var(--muted); }
+  .dot-approved { background: var(--green); }
+  .dot-rework { background: var(--yellow); }
+  .dot-rejected { background: var(--red); }
+  .progress-bar { width: 200px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+  /* CONTROLS BAR */
+  .controls-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .controls-bar select, .controls-bar input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  .controls-bar button {
+    background: var(--border);
+    border: none;
+    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .controls-bar button:hover { background: #333; }
+  .sep { width: 1px; height: 20px; background: var(--border); }
+
+  /* MAIN LAYOUT */
+  .main { display: flex; height: calc(100vh - 94px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    min-width: 200px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar-list { padding: 4px; }
+  .sidebar-item {
+    padding: 7px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+  }
+  .sidebar-item:hover { background: var(--border); }
+  .sidebar-item.active { background: #2a2a3a; border-color: var(--accent); }
+  .sidebar-item .item-id { color: var(--muted); font-size: 11px; min-width: 55px; }
+  .sidebar-item .item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-item .item-status { font-size: 10px; border-radius: 3px; padding: 1px 5px; }
+  .status-pending { background: #333; color: var(--muted); }
+  .status-approved { background: #1a3a1a; color: var(--green); }
+  .status-rework { background: #3a3a1a; color: var(--yellow); }
+  .status-rejected { background: #3a1a1a; color: var(--red); }
+
+  /* CARD AREA */
+  .card-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* CARD */
+  .card {
+    width: 100%;
+    max-width: 640px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-name { font-size: 20px; font-weight: 700; }
+  .card-id { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .card-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-common { background: #333; color: var(--common); }
+  .badge-uncommon { background: #1a2a1a; color: var(--uncommon); }
+  .badge-rare { background: #1a2030; color: var(--rare); }
+  .badge-legendary { background: #2a1a00; color: var(--legendary); }
+  .badge-cursed { background: #2a001a; color: var(--cursed); }
+  .badge-type { background: #1e2a3a; color: var(--accent); }
+
+  .card-body { padding: 16px 18px; }
+  .card-effect {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    background: #161616;
+    border-radius: 6px;
+    border-left: 3px solid var(--accent);
+  }
+  .card-long { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .card-field { font-size: 12px; }
+  .field-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .field-value { color: var(--text); }
+
+  .tags-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    background: #252525;
+    border-radius: 3px;
+    color: var(--muted);
+  }
+  .tag-archetype { background: #1a2030; color: #6ab0ff; }
+  .tag-risk { background: #2a1a1a; color: var(--red); }
+  .tag-synergy { background: #1a2a1a; color: #80c080; }
+
+  .power-complexity { display: flex; gap: 16px; margin-bottom: 12px; }
+  .pc-item { font-size: 12px; }
+  .pc-label { color: var(--muted); font-size: 11px; }
+  .pc-dots { display: flex; gap: 3px; margin-top: 3px; }
+  .pc-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--border); }
+  .pc-dot.filled-power { background: var(--accent); }
+  .pc-dot.filled-complexity { background: var(--yellow); }
+
+  .card-notes {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 12px;
+    background: #161616;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  /* REVIEWER NOTES */
+  .reviewer-notes-wrap { margin-bottom: 12px; }
+  .reviewer-notes-wrap label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 4px; }
+  .reviewer-notes-wrap textarea {
+    width: 100%;
+    background: #161616;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 4px;
+    padding: 8px;
+    font-size: 13px;
+    font-family: var(--font);
+    resize: vertical;
+    min-height: 60px;
+  }
+
+  /* ACTION BUTTONS */
+  .action-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-reject, .btn-rework, .btn-approve {
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: opacity 0.1s;
+  }
+  .btn-reject { background: #5c1a1a; color: var(--red); border: 1px solid var(--red); }
+  .btn-rework { background: #5c5c1a; color: var(--yellow); border: 1px solid var(--yellow); }
+  .btn-approve { background: #1a5c1a; color: var(--green); border: 1px solid var(--green); }
+  .btn-reject:hover { background: #7c2a2a; }
+  .btn-rework:hover { background: #7c7c2a; }
+  .btn-approve:hover { background: #2a7c2a; }
+  .btn-shortcut { font-size: 11px; opacity: 0.7; display: block; margin-top: 4px; }
+
+  /* NAV */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 640px;
+    font-size: 13px;
+  }
+  .nav-row button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .nav-row button:hover { background: var(--border); }
+  .nav-pos { color: var(--muted); }
+
+  /* EMPTY / LOAD STATES */
+  .load-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: var(--muted);
+    text-align: center;
+    padding: 40px;
+  }
+  .load-screen h2 { color: var(--text); font-size: 20px; }
+  .load-btn {
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .load-btn:hover { opacity: 0.85; }
+
+  /* EXPORT BAR */
+  .export-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .export-bar span { color: var(--muted); font-size: 12px; }
+  .export-btn {
+    background: var(--border);
+    border: none;
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .export-btn:hover { background: #333; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: var(--text);
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+
+  /* NO CARDS */
+  .no-results {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+    padding: 40px;
+    flex: 1;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    .sidebar { display: none; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>OVER ROLL — CARD REVIEW</h1>
+  <div class="counters">
+    <div class="counter"><div class="counter-dot dot-pending"></div><span id="cnt-pending">0</span> pending</div>
+    <div class="counter"><div class="counter-dot dot-approved"></div><span id="cnt-approved">0</span> approved</div>
+    <div class="counter"><div class="counter-dot dot-rework"></div><span id="cnt-rework">0</span> rework</div>
+    <div class="counter"><div class="counter-dot dot-rejected"></div><span id="cnt-rejected">0</span> rejected</div>
+  </div>
+  <div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:3px;text-align:right"><span id="progress-text">0 / 0 reviewed</span></div>
+  </div>
+</header>
+
+<div class="controls-bar">
+  <input type="file" id="file-input" accept=".json" style="display:none" onchange="loadFile(this)">
+  <button onclick="document.getElementById('file-input').click()">Load JSON</button>
+  <div class="sep"></div>
+  <select id="filter-type" onchange="applyFilters()">
+    <option value="">All Types</option>
+    <option value="FaceBuff">Face Buff</option>
+    <option value="DieJoker">Die Joker</option>
+    <option value="EconomyJoker">Economy Joker</option>
+    <option value="BossJoker">Boss Joker</option>
+    <option value="RiskJoker">Risk Joker</option>
+  </select>
+  <select id="filter-rarity" onchange="applyFilters()">
+    <option value="">All Rarities</option>
+    <option value="Common">Common</option>
+    <option value="Uncommon">Uncommon</option>
+    <option value="Rare">Rare</option>
+    <option value="Legendary">Legendary</option>
+    <option value="Cursed">Cursed</option>
+  </select>
+  <select id="filter-status" onchange="applyFilters()">
+    <option value="">All Statuses</option>
+    <option value="pending">Pending</option>
+    <option value="approved">Approved</option>
+    <option value="rework">Rework</option>
+    <option value="rejected">Rejected</option>
+  </select>
+  <select id="filter-archetype" onchange="applyFilters()">
+    <option value="">All Archetypes</option>
+    <option value="LowRoll">Low Roll</option>
+    <option value="HighRoll">High Roll</option>
+    <option value="Odd">Odd</option>
+    <option value="Even">Even</option>
+    <option value="SingleDie">Single Die</option>
+    <option value="ManyDice">Many Dice</option>
+    <option value="BossSlayer">Boss Slayer</option>
+    <option value="GoldEconomy">Gold Economy</option>
+    <option value="APEngine">AP Engine</option>
+    <option value="RerollControl">Reroll Control</option>
+    <option value="FaceCollector">Face Collector</option>
+    <option value="RiskCurse">Risk/Curse</option>
+    <option value="FirstRoll">First Roll</option>
+    <option value="LastAP">Last AP</option>
+    <option value="SameValue">Same Value</option>
+    <option value="DifferentDice">Different Dice</option>
+    <option value="ShopBuild">Shop Build</option>
+  </select>
+  <select id="filter-risk" onchange="applyFilters()">
+    <option value="">No Risk Filter</option>
+    <option value="InfiniteAPRisk">Infinite AP Risk</option>
+    <option value="InfiniteGoldRisk">Infinite Gold Risk</option>
+    <option value="RerollAbuseRisk">Reroll Abuse Risk</option>
+    <option value="BossTrivializationRisk">Boss Trivialize Risk</option>
+    <option value="SelfTriggerRisk">Self Trigger Risk</option>
+    <option value="TooComplex">Too Complex</option>
+    <option value="EconomyBreak">Economy Break</option>
+    <option value="ScalingTooFast">Scaling Too Fast</option>
+  </select>
+  <input type="text" id="filter-search" placeholder="Search name..." oninput="applyFilters()" style="width:140px">
+  <div class="sep"></div>
+  <button onclick="clearFilters()">Clear Filters</button>
+  <button onclick="goToNextPending()">Next Pending →</button>
+</div>
+
+<div style="display:flex;flex-direction:column;height:calc(100vh - 130px)">
+  <div class="main" id="main-area">
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-list" id="sidebar-list"></div>
+    </div>
+    <div class="card-area" id="card-area">
+      <div class="load-screen" id="load-screen">
+        <h2>OVER ROLL Card Review</h2>
+        <p>Load your <code>overroll_card_candidates.json</code> file to begin reviewing.</p>
+        <button class="load-btn" onclick="document.getElementById('file-input').click()">Load Cards</button>
+        <p style="font-size:12px;margin-top:20px">Keyboard shortcuts:<br>← Reject &nbsp; ↑ Rework &nbsp; → Approve</p>
+      </div>
+    </div>
+  </div>
+  <div class="export-bar" id="export-bar" style="display:none">
+    <span>Export:</span>
+    <button class="export-btn" onclick="exportCards('approved')">Approved JSON</button>
+    <button class="export-btn" onclick="exportCards('rework')">Rework JSON</button>
+    <button class="export-btn" onclick="exportCards('rejected')">Rejected JSON</button>
+    <button class="export-btn" onclick="exportCards('all-reviewed')">All Reviewed</button>
+    <button class="export-btn" onclick="exportCards('all')">Full Export</button>
+    <button class="export-btn" onclick="clearAllDecisions()" style="margin-left:auto;color:#f44;">Reset All Decisions</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let allCards = [];
+let filteredCards = [];
+let currentIndex = 0;
+const STORAGE_KEY = 'overroll_review_decisions';
+let decisions = {}; // id -> { status, reviewerNotes }
+
+// ─── LOAD ─────────────────────────────────────────────────────────────────────
+function loadFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      allCards = Array.isArray(data) ? data : (data.cards || []);
+      loadDecisions();
+      applyDecisionsToCards();
+      applyFilters();
+      document.getElementById('load-screen').style.display = 'none';
+      document.getElementById('export-bar').style.display = 'flex';
+      updateCounters();
+      toast(`Loaded ${allCards.length} cards`);
+    } catch(err) {
+      toast('Error: invalid JSON file');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function loadDecisions() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    decisions = stored ? JSON.parse(stored) : {};
+  } catch { decisions = {}; }
+}
+
+function saveDecisions() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(decisions));
+}
+
+function applyDecisionsToCards() {
+  allCards.forEach(card => {
+    const d = decisions[card.id];
+    if (d) {
+      card.reviewStatus = d.status;
+      card.reviewerNotes = d.notes || '';
+    }
+  });
+}
+
+// ─── FILTERS ──────────────────────────────────────────────────────────────────
+function applyFilters() {
+  const type = document.getElementById('filter-type').value;
+  const rarity = document.getElementById('filter-rarity').value;
+  const status = document.getElementById('filter-status').value;
+  const archetype = document.getElementById('filter-archetype').value;
+  const risk = document.getElementById('filter-risk').value;
+  const search = document.getElementById('filter-search').value.toLowerCase();
+
+  filteredCards = allCards.filter(c => {
+    if (type && c.type !== type) return false;
+    if (rarity && c.rarity !== rarity) return false;
+    if (status && c.reviewStatus !== status) return false;
+    if (archetype && !(c.buildArchetypes || []).includes(archetype)) return false;
+    if (risk && !(c.riskFlags || []).includes(risk)) return false;
+    if (search && !c.name.toLowerCase().includes(search) && !(c.id||'').toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  currentIndex = 0;
+  renderSidebar();
+  renderCard();
+}
+
+function clearFilters() {
+  document.getElementById('filter-type').value = '';
+  document.getElementById('filter-rarity').value = '';
+  document.getElementById('filter-status').value = '';
+  document.getElementById('filter-archetype').value = '';
+  document.getElementById('filter-risk').value = '';
+  document.getElementById('filter-search').value = '';
+  applyFilters();
+}
+
+// ─── SIDEBAR ──────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  const list = document.getElementById('sidebar-list');
+  if (!filteredCards.length) { list.innerHTML = '<div style="padding:20px;color:#555;font-size:12px;text-align:center">No cards match filters</div>'; return; }
+  list.innerHTML = filteredCards.map((c, i) => `
+    <div class="sidebar-item ${i === currentIndex ? 'active' : ''}" onclick="goTo(${i})" id="si-${i}">
+      <span class="item-id">${c.id}</span>
+      <span class="item-name">${c.name}</span>
+      <span class="item-status status-${c.reviewStatus||'pending'}">${(c.reviewStatus||'pending').charAt(0).toUpperCase()}</span>
+    </div>
+  `).join('');
+  scrollSidebarToItem(currentIndex);
+}
+
+function scrollSidebarToItem(i) {
+  const el = document.getElementById('si-' + i);
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+
+// ─── CARD RENDER ──────────────────────────────────────────────────────────────
+function renderCard() {
+  const area = document.getElementById('card-area');
+  const loadScreen = document.getElementById('load-screen');
+
+  if (!filteredCards.length) {
+    if (allCards.length > 0) {
+      area.innerHTML = '<div class="no-results">No cards match the current filters.</div>';
+    }
+    return;
+  }
+
+  const c = filteredCards[currentIndex];
+  const rarityClass = 'badge-' + (c.rarity||'common').toLowerCase();
+  const power = c.estimatedPower || 1;
+  const complexity = c.complexity || 1;
+  const powerDots = [1,2,3,4,5].map(n => `<div class="pc-dot ${n<=power?'filled-power':''}"></div>`).join('');
+  const complexDots = [1,2,3,4,5].map(n => `<div class="pc-dot ${n<=complexity?'filled-complexity':''}"></div>`).join('');
+  const archetypes = (c.buildArchetypes||[]).map(a => `<span class="tag tag-archetype">${a}</span>`).join('');
+  const riskTags = (c.riskFlags||[]).map(r => `<span class="tag tag-risk">⚠ ${r}</span>`).join('');
+  const synTags = (c.synergyTags||[]).map(s => `<span class="tag tag-synergy">↔ ${s}</span>`).join('');
+  const basicTags = (c.tags||[]).map(t => `<span class="tag">${t}</span>`).join('');
+  const effectVal = c.effect ? `${c.effect.value} ${c.effect.unit}` : '';
+  const secondaryEff = c.effect && c.effect.secondary ? ` + ${c.effect.secondary.value} ${c.effect.secondary.unit}` : '';
+
+  area.innerHTML = `
+    <div class="nav-row">
+      <button onclick="goTo(currentIndex-1)">← Prev</button>
+      <span class="nav-pos">${currentIndex+1} / ${filteredCards.length}</span>
+      <button onclick="goTo(currentIndex+1)">Next →</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-name">${c.name}</div>
+          <div class="card-id">${c.id} &mdash; ${c.trigger||''} &mdash; freq: ${c.triggerFrequency||''}</div>
+        </div>
+        <div class="card-badges">
+          <span class="badge badge-type">${c.type}</span>
+          <span class="badge ${rarityClass}">${c.rarity}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-effect">${c.shortText || '—'}</div>
+        ${c.longText ? `<div class="card-long">${c.longText}</div>` : ''}
+        <div class="card-grid">
+          <div class="card-field"><div class="field-label">Trigger</div><div class="field-value">${c.trigger||'—'}</div></div>
+          <div class="card-field"><div class="field-label">Condition</div><div class="field-value">${c.condition||'None'}</div></div>
+          <div class="card-field"><div class="field-label">Effect</div><div class="field-value">${c.effect?c.effect.type:''}: ${effectVal}${secondaryEff}</div></div>
+          <div class="card-field"><div class="field-label">Limit</div><div class="field-value">${c.limit||'None'}</div></div>
+          <div class="card-field"><div class="field-label">Valid Dice</div><div class="field-value">${(c.validDice||[]).join(', ')||'Any'}</div></div>
+          <div class="card-field"><div class="field-label">Valid Faces</div><div class="field-value">${(c.validFaces||[]).join(', ')||'N/A'}</div></div>
+          <div class="card-field"><div class="field-label">Subtype</div><div class="field-value">${c.subtype||'—'}</div></div>
+          <div class="card-field"><div class="field-label">Status</div><div class="field-value">${c.reviewStatus||'pending'}</div></div>
+        </div>
+        <div class="power-complexity">
+          <div class="pc-item">
+            <div class="pc-label">Power (${power}/5)</div>
+            <div class="pc-dots">${powerDots}</div>
+          </div>
+          <div class="pc-item">
+            <div class="pc-label">Complexity (${complexity}/5)</div>
+            <div class="pc-dots">${complexDots}</div>
+          </div>
+        </div>
+        ${archetypes ? `<div class="tags-row">${archetypes}</div>` : ''}
+        ${riskTags ? `<div class="tags-row">${riskTags}</div>` : ''}
+        ${basicTags ? `<div class="tags-row">${basicTags}</div>` : ''}
+        ${synTags ? `<div class="tags-row">${synTags}</div>` : ''}
+        ${c.balanceNotes ? `<div class="card-notes"><b>Balance:</b> ${c.balanceNotes}</div>` : ''}
+        ${c.implementationNotes && c.implementationNotes !== 'Standard' ? `<div class="card-notes"><b>Impl:</b> ${c.implementationNotes}</div>` : ''}
+        <div class="reviewer-notes-wrap">
+          <label>Reviewer Notes</label>
+          <textarea id="reviewer-notes" placeholder="Optional note...">${c.reviewerNotes||''}</textarea>
+        </div>
+        <div class="action-row">
+          <button class="btn-reject" onclick="decide('rejected')">REJECT<span class="btn-shortcut">← Arrow</span></button>
+          <button class="btn-rework" onclick="decide('rework')">REWORK<span class="btn-shortcut">↑ Arrow</span></button>
+          <button class="btn-approve" onclick="decide('approved')">APPROVE<span class="btn-shortcut">→ Arrow</span></button>
+        </div>
+      </div>
+    </div>
+  `;
+  updateSidebarActive();
+}
+
+function updateSidebarActive() {
+  document.querySelectorAll('.sidebar-item').forEach((el, i) => {
+    el.classList.toggle('active', i === currentIndex);
+  });
+  scrollSidebarToItem(currentIndex);
+}
+
+// ─── DECISIONS ────────────────────────────────────────────────────────────────
+function decide(status) {
+  if (!filteredCards.length) return;
+  const c = filteredCards[currentIndex];
+  const notes = (document.getElementById('reviewer-notes')||{}).value || '';
+  c.reviewStatus = status;
+  c.reviewerNotes = notes;
+  decisions[c.id] = { status, notes };
+  saveDecisions();
+  updateCounters();
+  // Update sidebar item
+  const si = document.getElementById('si-' + currentIndex);
+  if (si) {
+    si.querySelector('.item-status').className = 'item-status status-' + status;
+    si.querySelector('.item-status').textContent = status.charAt(0).toUpperCase();
+  }
+  toast(status.charAt(0).toUpperCase() + status.slice(1) + '!');
+  // Auto-advance to next
+  if (currentIndex < filteredCards.length - 1) goTo(currentIndex + 1);
+  else renderCard();
+}
+
+function goTo(i) {
+  if (!filteredCards.length) return;
+  currentIndex = Math.max(0, Math.min(filteredCards.length - 1, i));
+  renderCard();
+  updateSidebarActive();
+}
+
+function goToNextPending() {
+  const start = currentIndex;
+  for (let i = 0; i < filteredCards.length; i++) {
+    const idx = (start + i + 1) % filteredCards.length;
+    if ((filteredCards[idx].reviewStatus || 'pending') === 'pending') {
+      goTo(idx);
+      return;
+    }
+  }
+  toast('No more pending cards in current filter');
+}
+
+// ─── COUNTERS ─────────────────────────────────────────────────────────────────
+function updateCounters() {
+  const counts = { pending: 0, approved: 0, rework: 0, rejected: 0 };
+  allCards.forEach(c => { counts[c.reviewStatus||'pending'] = (counts[c.reviewStatus||'pending']||0) + 1; });
+  document.getElementById('cnt-pending').textContent = counts.pending;
+  document.getElementById('cnt-approved').textContent = counts.approved;
+  document.getElementById('cnt-rework').textContent = counts.rework;
+  document.getElementById('cnt-rejected').textContent = counts.rejected;
+  const reviewed = counts.approved + counts.rework + counts.rejected;
+  const total = allCards.length;
+  document.getElementById('progress-text').textContent = `${reviewed} / ${total} reviewed`;
+  document.getElementById('progress-fill').style.width = total ? (reviewed / total * 100) + '%' : '0%';
+}
+
+// ─── EXPORT ───────────────────────────────────────────────────────────────────
+function exportCards(mode) {
+  let cards;
+  if (mode === 'all') cards = allCards;
+  else if (mode === 'all-reviewed') cards = allCards.filter(c => (c.reviewStatus||'pending') !== 'pending');
+  else cards = allCards.filter(c => c.reviewStatus === mode);
+
+  const blob = new Blob([JSON.stringify(cards, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `overroll_cards_${mode}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  toast(`Exported ${cards.length} cards (${mode})`);
+}
+
+function clearAllDecisions() {
+  if (!confirm('Reset ALL review decisions? This cannot be undone.')) return;
+  decisions = {};
+  localStorage.removeItem(STORAGE_KEY);
+  allCards.forEach(c => { c.reviewStatus = 'pending'; c.reviewerNotes = ''; });
+  applyFilters();
+  updateCounters();
+  toast('All decisions reset');
+}
+
+// ─── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (!filteredCards.length) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); decide('rejected'); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); decide('rework'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); decide('approved'); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); goToNextPending(); }
+});
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+</script>
+</body>
+</html>
