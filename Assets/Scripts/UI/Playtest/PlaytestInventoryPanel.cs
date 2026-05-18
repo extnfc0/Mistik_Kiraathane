@@ -44,7 +44,7 @@ namespace MistikKiraathane.UI
             var btnRow = PlaytestUIHelpers.CreateRegion("BtnRow", parent,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -76f), new Vector2(0f, -38f),
-                new Color(0.06f, 0.06f, 0.12f, 1f));
+                PlaytestUIStyles.BgSurface);
             var btnHLG = btnRow.AddComponent<HorizontalLayoutGroup>();
             btnHLG.spacing = 2f;
             btnHLG.padding = new RectOffset(4, 4, 3, 3);

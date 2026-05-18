@@ -56,13 +56,21 @@ namespace MistikKiraathane.UI
         {
             _gm = gm;
 
-            // ── Nav bar (bottom, fixed 198px) ──────────────────────────────
+            // ── Nav bar (bottom-anchored, fixed 204px) ─────────────────────
+            // Has a 2px BorderAccent top separator line.
             var navBar = PlaytestUIHelpers.CreateRegion("NavBar", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(0f, 0f), new Vector2(0f, 198f),
-                new Color(0.04f, 0.03f, 0.10f, 1f));
+                new Vector2(0f, 0f), new Vector2(0f, 204f),
+                PlaytestUIStyles.BgRail);
+
+            // 2px BorderAccent top separator line
+            var navTopLine = PlaytestUIHelpers.CreateRegion("NavTopLine", navBar.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, -2f), new Vector2(0f, 0f),
+                PlaytestUIStyles.BorderAccent);
+
             var navVLG = navBar.AddComponent<VerticalLayoutGroup>();
-            navVLG.padding = new RectOffset(4, 4, 4, 4);
+            navVLG.padding = new RectOffset(4, 4, 6, 4); // top pad 6 to clear accent line
             navVLG.spacing = 3f;
             navVLG.childControlWidth    = true;
             navVLG.childControlHeight   = false;
@@ -81,42 +89,55 @@ namespace MistikKiraathane.UI
             // ── HUD area (fills above nav bar) ─────────────────────────────
             var hud = PlaytestUIHelpers.CreateRegion("HUD", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(0f, 202f), new Vector2(0f, 0f),
+                new Vector2(0f, 208f), new Vector2(0f, 0f),
                 new Color(0f, 0f, 0f, 0f));
             var hudVLG = hud.AddComponent<VerticalLayoutGroup>();
-            hudVLG.padding = new RectOffset(6, 6, 8, 4);
-            hudVLG.spacing = 5f;
+            hudVLG.padding = new RectOffset(0, 0, 0, 0);
+            hudVLG.spacing = 0f;
             hudVLG.childControlWidth    = true;
             hudVLG.childControlHeight   = false;
             hudVLG.childForceExpandWidth  = true;
             hudVLG.childForceExpandHeight = false;
 
-            // ── Title ──────────────────────────────────────────────────────
+            // ── ZONE 1: Identity (BgHeader, 80px, BorderNormal bottom) ─────
+            var identityZone = new GameObject("IdentityZone");
+            identityZone.transform.SetParent(hud.transform, false);
+            identityZone.AddComponent<Image>().color = PlaytestUIStyles.BgHeader;
+            var identityLE = identityZone.AddComponent<LayoutElement>();
+            identityLE.preferredHeight = 80f;
+            identityLE.minHeight       = 80f;
+            var identityVLG = identityZone.AddComponent<VerticalLayoutGroup>();
+            identityVLG.padding = new RectOffset(6, 6, 8, 6);
+            identityVLG.spacing = 4f;
+            identityVLG.childControlWidth    = true;
+            identityVLG.childControlHeight   = false;
+            identityVLG.childForceExpandWidth  = true;
+            identityVLG.childForceExpandHeight = false;
+
+            // Title: OVER ROLL in TextHeader color
             var titleGo = new GameObject("Title");
-            titleGo.transform.SetParent(hud.transform, false);
+            titleGo.transform.SetParent(identityZone.transform, false);
             var titleT = titleGo.AddComponent<TextMeshProUGUI>();
             titleT.text      = "<b>OVER\nROLL</b>";
             titleT.fontSize  = PlaytestUIStyles.FontTitle;
-            titleT.color     = new Color(0.85f, 0.75f, 1f, 1f);
+            titleT.color     = PlaytestUIStyles.TextHeader;
             titleT.richText  = true;
             titleT.raycastTarget = false;
             titleT.alignment = TextAlignmentOptions.Center;
             var titleLE = titleGo.AddComponent<LayoutElement>();
-            titleLE.preferredHeight = 44f;
-            titleLE.minHeight       = 44f;
+            titleLE.preferredHeight = 40f;
+            titleLE.minHeight       = 40f;
 
-            PlaytestUIHelpers.CreateDivider(hud.transform);
-
-            // ── Phase badge ────────────────────────────────────────────────
+            // Phase badge inside identity zone
             var phaseBadgeGo = new GameObject("PhaseBadge");
-            phaseBadgeGo.transform.SetParent(hud.transform, false);
+            phaseBadgeGo.transform.SetParent(identityZone.transform, false);
             _phaseBadgeImage = phaseBadgeGo.AddComponent<Image>();
             _phaseBadgeImage.color = PlaytestUIStyles.BadgeRoll;
             var pbLE = phaseBadgeGo.AddComponent<LayoutElement>();
-            pbLE.preferredHeight = 30f;
-            pbLE.minHeight       = 30f;
+            pbLE.preferredHeight = 24f;
+            pbLE.minHeight       = 24f;
             var pbHLG = phaseBadgeGo.AddComponent<HorizontalLayoutGroup>();
-            pbHLG.padding = new RectOffset(6, 6, 4, 4);
+            pbHLG.padding = new RectOffset(6, 6, 3, 3);
             pbHLG.childControlWidth  = true;
             pbHLG.childControlHeight = true;
             pbHLG.childForceExpandWidth  = true;
@@ -131,9 +152,35 @@ namespace MistikKiraathane.UI
             _phaseBadgeText.alignment = TextAlignmentOptions.Center;
             _phaseBadgeText.raycastTarget = false;
 
-            // ── Turn / Target row ──────────────────────────────────────────
+            // DIVIDER 1: bottom border of identity zone (BorderNormal, 1px)
+            PlaytestUIHelpers.CreateRegion("IdentityBottom", hud.transform,
+                Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero,
+                PlaytestUIStyles.BorderNormal);
+            var div1 = new GameObject("Div1");
+            div1.transform.SetParent(hud.transform, false);
+            div1.AddComponent<Image>().color = PlaytestUIStyles.BorderNormal;
+            var div1LE = div1.AddComponent<LayoutElement>();
+            div1LE.preferredHeight = 1f;
+            div1LE.minHeight       = 1f;
+
+            // ── ZONE 2: Stats block (BgSurface, 78px) ─────────────────────
+            var statsZone = new GameObject("StatsZone");
+            statsZone.transform.SetParent(hud.transform, false);
+            statsZone.AddComponent<Image>().color = PlaytestUIStyles.BgSurface;
+            var statsLE = statsZone.AddComponent<LayoutElement>();
+            statsLE.preferredHeight = 78f;
+            statsLE.minHeight       = 78f;
+            var statsVLG = statsZone.AddComponent<VerticalLayoutGroup>();
+            statsVLG.padding = new RectOffset(8, 8, 8, 8);
+            statsVLG.spacing = 3f;
+            statsVLG.childControlWidth    = true;
+            statsVLG.childControlHeight   = false;
+            statsVLG.childForceExpandWidth  = true;
+            statsVLG.childForceExpandHeight = false;
+
+            // Turn / Target row
             var turnRow = new GameObject("TurnRow");
-            turnRow.transform.SetParent(hud.transform, false);
+            turnRow.transform.SetParent(statsZone.transform, false);
             var trHLG = turnRow.AddComponent<HorizontalLayoutGroup>();
             trHLG.spacing = 4f;
             trHLG.padding = new RectOffset(0, 0, 0, 0);
@@ -142,14 +189,14 @@ namespace MistikKiraathane.UI
             trHLG.childForceExpandWidth  = false;
             trHLG.childForceExpandHeight = true;
             var trLE = turnRow.AddComponent<LayoutElement>();
-            trLE.preferredHeight = 30f;
-            trLE.minHeight       = 30f;
+            trLE.preferredHeight = 20f;
+            trLE.minHeight       = 20f;
 
             var turnGo = new GameObject("Turn");
             turnGo.transform.SetParent(turnRow.transform, false);
             _turnText = turnGo.AddComponent<TextMeshProUGUI>();
             _turnText.text      = "TURN —";
-            _turnText.fontSize  = PlaytestUIStyles.FontStat;
+            _turnText.fontSize  = PlaytestUIStyles.FontSmall;
             _turnText.color     = PlaytestUIStyles.TextPrimary;
             _turnText.fontStyle = FontStyles.Bold;
             _turnText.richText  = true;
@@ -170,25 +217,47 @@ namespace MistikKiraathane.UI
             tgtLE.preferredWidth = 54f;
             tgtLE.minWidth       = 54f;
 
-            PlaytestUIHelpers.CreateDivider(hud.transform);
+            // HP row — label in TextSecondary, value in TextPrimary bold at FontTitle size
+            _hpValue = BuildStatRow(statsZone.transform, "HP",
+                PlaytestUIStyles.TextSecondary, PlaytestUIStyles.ColHP,
+                PlaytestUIStyles.FontTitle);
 
-            // ── HP resource row ────────────────────────────────────────────
-            _hpValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "❤", "—", "HP", PlaytestUIStyles.ColHP, 20f);
+            // Gold row — TextSecondary label, ColGold value at FontTitle size
+            _goldValue = BuildStatRow(statsZone.transform, "GOLD",
+                PlaytestUIStyles.TextSecondary, PlaytestUIStyles.ColGold,
+                PlaytestUIStyles.FontTitle);
 
-            // ── AP resource row ────────────────────────────────────────────
-            _apValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "⬡", "— / —", "AP", PlaytestUIStyles.ColAP, 17f);
+            // AP row — smaller
+            _apValue = BuildStatRow(statsZone.transform, "AP",
+                PlaytestUIStyles.TextSecondary, PlaytestUIStyles.ColAP,
+                PlaytestUIStyles.FontSmall);
 
-            // ── Gold resource row ──────────────────────────────────────────
-            _goldValue = PlaytestUIHelpers.CreateResourceRow(hud.transform,
-                "◆", "—g", "GOLD", PlaytestUIStyles.ColGold, 20f);
+            // DIVIDER 2: below stats block
+            var div2 = new GameObject("Div2");
+            div2.transform.SetParent(hud.transform, false);
+            div2.AddComponent<Image>().color = PlaytestUIStyles.BorderNormal;
+            var div2LE = div2.AddComponent<LayoutElement>();
+            div2LE.preferredHeight = 1f;
+            div2LE.minHeight       = 1f;
 
-            PlaytestUIHelpers.CreateDivider(hud.transform);
+            // ── Combat progress section ────────────────────────────────────
+            var combatZone = new GameObject("CombatZone");
+            combatZone.transform.SetParent(hud.transform, false);
+            combatZone.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
+            var combatLE = combatZone.AddComponent<LayoutElement>();
+            combatLE.preferredHeight = 56f;
+            combatLE.minHeight       = 56f;
+            var combatVLG = combatZone.AddComponent<VerticalLayoutGroup>();
+            combatVLG.padding = new RectOffset(6, 6, 4, 4);
+            combatVLG.spacing = 3f;
+            combatVLG.childControlWidth    = true;
+            combatVLG.childControlHeight   = false;
+            combatVLG.childForceExpandWidth  = true;
+            combatVLG.childForceExpandHeight = false;
 
-            // ── Damage progress label ──────────────────────────────────────
+            // Damage progress label
             var dmgLblGo = new GameObject("DmgLbl");
-            dmgLblGo.transform.SetParent(hud.transform, false);
+            dmgLblGo.transform.SetParent(combatZone.transform, false);
             _damageLabel = dmgLblGo.AddComponent<TextMeshProUGUI>();
             _damageLabel.text      = "DMG  0 / 0";
             _damageLabel.fontSize  = PlaytestUIStyles.FontMicro;
@@ -200,14 +269,14 @@ namespace MistikKiraathane.UI
             dmgLblLE.minHeight       = 16f;
 
             // Damage progress bar
-            var (_, dmgFill) = PlaytestUIHelpers.CreateProgressBar(hud.transform,
-                new Color(0.12f, 0.12f, 0.22f, 1f),
+            var (_, dmgFill) = PlaytestUIHelpers.CreateProgressBar(combatZone.transform,
+                new Color(0.12f, 0.09f, 0.05f, 1f),
                 PlaytestUIStyles.ColDamage, 12f);
             _damageFill = dmgFill;
 
-            // ── Outcome line ───────────────────────────────────────────────
+            // Outcome line
             var outcomeGo = new GameObject("Outcome");
-            outcomeGo.transform.SetParent(hud.transform, false);
+            outcomeGo.transform.SetParent(combatZone.transform, false);
             _outcomeText = outcomeGo.AddComponent<TextMeshProUGUI>();
             _outcomeText.text      = "";
             _outcomeText.fontSize  = PlaytestUIStyles.FontMicro;
@@ -219,14 +288,14 @@ namespace MistikKiraathane.UI
             outLE.preferredHeight = 18f;
             outLE.minHeight       = 18f;
 
-            // ── Boss banner (hidden until boss turn) ───────────────────────
+            // Boss banner (hidden until boss turn)
             _bossBanner = new GameObject("BossBanner");
             _bossBanner.transform.SetParent(hud.transform, false);
             var bbImg = _bossBanner.AddComponent<Image>();
-            bbImg.color = PlaytestUIStyles.BgBossCard;
+            bbImg.color = PlaytestUIStyles.BgHeader;
             var bbLE = _bossBanner.AddComponent<LayoutElement>();
-            bbLE.preferredHeight = 44f;
-            bbLE.minHeight       = 44f;
+            bbLE.preferredHeight = 52f;  // was 44
+            bbLE.minHeight       = 52f;
             var bbVLG = _bossBanner.AddComponent<VerticalLayoutGroup>();
             bbVLG.padding = new RectOffset(6, 6, 4, 4);
             bbVLG.spacing = 2f;
@@ -234,6 +303,11 @@ namespace MistikKiraathane.UI
             bbVLG.childControlHeight   = true;
             bbVLG.childForceExpandWidth  = true;
             bbVLG.childForceExpandHeight = false;
+            // 2px BorderAccent border via outline image (use outline approach: parent border frame)
+            // Simpler: set color to BorderAccent as a 2px thick outline — achieved via a wrapper
+            var bbOutline = _bossBanner.GetComponent<Outline>() ?? _bossBanner.AddComponent<Outline>();
+            bbOutline.effectColor    = PlaytestUIStyles.BorderAccent;
+            bbOutline.effectDistance = new Vector2(2f, 2f);
 
             var bossLbl = new GameObject("BossLbl");
             bossLbl.transform.SetParent(_bossBanner.transform, false);
@@ -259,19 +333,83 @@ namespace MistikKiraathane.UI
             _bossBannerFill = bossFill;
             _bossBanner.SetActive(false);
 
-            PlaytestUIHelpers.CreateDivider(hud.transform);
+            // ── Action group (BgCard, BorderNormal, minHeight 144px) ───────
+            // Flex spacer BEFORE action group to push actions + nav to bottom
+            PlaytestUIHelpers.AddFlexSpacer(hud.transform);
 
-            // ── Action buttons ─────────────────────────────────────────────
-            _enterRollBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
+            var actionGroup = new GameObject("ActionGroup");
+            actionGroup.transform.SetParent(hud.transform, false);
+            actionGroup.AddComponent<Image>().color = PlaytestUIStyles.BgCard;
+            var agLE = actionGroup.AddComponent<LayoutElement>();
+            agLE.minHeight       = 144f;
+            agLE.preferredHeight = 144f;
+            var agVLG = actionGroup.AddComponent<VerticalLayoutGroup>();
+            agVLG.padding = new RectOffset(6, 6, 6, 6);
+            agVLG.spacing = 4f;
+            agVLG.childControlWidth    = true;
+            agVLG.childControlHeight   = false;
+            agVLG.childForceExpandWidth  = true;
+            agVLG.childForceExpandHeight = false;
+            // BorderNormal 1px border via Outline
+            var agOutline = actionGroup.AddComponent<Outline>();
+            agOutline.effectColor    = PlaytestUIStyles.BorderNormal;
+            agOutline.effectDistance = new Vector2(1f, 1f);
+
+            _enterRollBtn = PlaytestUIHelpers.CreateActionButton(actionGroup.transform,
                 "▶  START ROLL", onEnterRoll, PlaytestUIStyles.BtnSuccess, 36f, 14f);
-            _endTurnBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
+            _endTurnBtn = PlaytestUIHelpers.CreateActionButton(actionGroup.transform,
                 "✓  END TURN", onEndTurn, PlaytestUIStyles.BtnDanger, 36f, 14f);
-            _passTurnBtn = PlaytestUIHelpers.CreateActionButton(hud.transform,
+            _passTurnBtn = PlaytestUIHelpers.CreateActionButton(actionGroup.transform,
                 "⊘  SKIP", onPassTurn, PlaytestUIStyles.BtnWarning, 28f, 13f);
-            PlaytestUIHelpers.CreateActionButton(hud.transform,
+            PlaytestUIHelpers.CreateActionButton(actionGroup.transform,
                 "↺  NEW RUN", onNewRun, PlaytestUIStyles.BtnMuted, 28f, 13f);
-            PlaytestUIHelpers.CreateActionButton(hud.transform,
+            PlaytestUIHelpers.CreateActionButton(actionGroup.transform,
                 "★  FIGHT BOSS", onStartBoss, PlaytestUIStyles.BtnBoss, 28f, 13f);
+
+            // DIVIDER 3: above nav bar (the BorderAccent line is already on navBar top)
+            // The navBar's top 2px BorderAccent line serves as Divider 3.
+        }
+
+        // Build a two-column stat row: label (TextSecondary) + value (bold, sized)
+        private static TextMeshProUGUI BuildStatRow(Transform parent,
+            string label, Color labelColor, Color valueColor, float valueSize)
+        {
+            var row = new GameObject("StatRow_" + label);
+            row.transform.SetParent(parent, false);
+            var hlg = row.AddComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 4f;
+            hlg.childControlWidth    = false;
+            hlg.childControlHeight   = true;
+            hlg.childForceExpandWidth  = false;
+            hlg.childForceExpandHeight = true;
+            var le = row.AddComponent<LayoutElement>();
+            le.preferredHeight = valueSize + 4f;
+            le.minHeight       = valueSize + 4f;
+
+            var lblGo = new GameObject("Lbl");
+            lblGo.transform.SetParent(row.transform, false);
+            var lblT = lblGo.AddComponent<TextMeshProUGUI>();
+            lblT.text      = label;
+            lblT.fontSize  = PlaytestUIStyles.FontMicro;
+            lblT.color     = labelColor;
+            lblT.raycastTarget = false;
+            lblT.alignment = TextAlignmentOptions.MidlineLeft;
+            var lblLE = lblGo.AddComponent<LayoutElement>();
+            lblLE.preferredWidth = 38f;
+            lblLE.minWidth       = 38f;
+
+            var valGo = new GameObject("Val");
+            valGo.transform.SetParent(row.transform, false);
+            var valT = valGo.AddComponent<TextMeshProUGUI>();
+            valT.text      = "—";
+            valT.fontSize  = valueSize;
+            valT.color     = valueColor;
+            valT.fontStyle = FontStyles.Bold;
+            valT.raycastTarget = false;
+            valT.alignment = TextAlignmentOptions.MidlineLeft;
+            valGo.AddComponent<LayoutElement>().flexibleWidth = 1f;
+
+            return valT;
         }
 
         internal void Refresh(bool lastHit, int lastDmg, int lastTgt, int lastTurnN)
@@ -403,10 +541,22 @@ namespace MistikKiraathane.UI
             if (_navImages == null) return;
             for (int i = 0; i < _navImages.Length; i++)
             {
-                if (_navImages[i] != null)
-                    _navImages[i].color = _navScreens[i] == screen
-                        ? PlaytestUIStyles.BtnNavActive
-                        : PlaytestUIStyles.BtnNavInactive;
+                if (_navImages[i] == null) continue;
+                bool isActive = _navScreens[i] == screen;
+                _navImages[i].color = isActive
+                    ? PlaytestUIStyles.BtnNavActive
+                    : PlaytestUIStyles.BtnNavInactive;
+
+                // Update nav label text color
+                var btnLabel = _navImages[i].transform.Find("T");
+                if (btnLabel != null)
+                {
+                    var lbl = btnLabel.GetComponent<TextMeshProUGUI>();
+                    if (lbl != null)
+                        lbl.color = isActive
+                            ? PlaytestUIStyles.TextHeader
+                            : PlaytestUIStyles.TextSecondary;
+                }
             }
         }
 
@@ -422,6 +572,9 @@ namespace MistikKiraathane.UI
             le.preferredHeight = 28f;
             le.minHeight       = 28f;
             PlaytestUIHelpers.AttachBtnLabel(go.transform, label, PlaytestUIStyles.FontMicro);
+            // Set initial label color to inactive (TextSecondary)
+            var t = go.transform.Find("T")?.GetComponent<TextMeshProUGUI>();
+            if (t != null) t.color = PlaytestUIStyles.TextSecondary;
             return img;
         }
     }

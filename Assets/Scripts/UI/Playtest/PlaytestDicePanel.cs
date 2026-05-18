@@ -79,7 +79,7 @@ namespace MistikKiraathane.UI
             bool canRoll = _gm?.diceManager?.CanRollDice(dice, false) == null;
 
             Color border = sel    ? PlaytestUIStyles.BorderAccent
-                         : rolled ? new Color(0.15f, 0.35f, 0.20f, 1f)
+                         : rolled ? new Color(0.25f, 0.38f, 0.14f, 1f) // warm olive-green for rolled
                          :          PlaytestUIStyles.BorderNormal;
             Color bg     = sel    ? PlaytestUIStyles.BgCardHover
                          :          PlaytestUIStyles.BgCard;
@@ -89,8 +89,8 @@ namespace MistikKiraathane.UI
                             && UnityEngine.Time.time < flash.expiresAt;
             if (hasFlash)
             {
-                bg     = new Color(0.35f, 0.28f, 0.04f, 1f);
-                border = PlaytestUIStyles.ColGold;
+                bg     = new Color(0.30f, 0.22f, 0.05f, 1f); // warm amber flash
+                border = PlaytestUIStyles.BorderGold;
             }
 
             var (cardFrame, body) = PlaytestUIHelpers.CreateCard(_diceContent, bg, border);
@@ -161,7 +161,7 @@ namespace MistikKiraathane.UI
             if (!isRollPhase)
             { rollLbl = "LOCKED"; rollCol = PlaytestUIStyles.BtnMuted; }
             else if (!canRoll)
-            { rollLbl = "LOW AP"; rollCol = new Color(0.3f, 0.1f, 0.1f, 1f); }
+            { rollLbl = "LOW AP"; rollCol = new Color(0.32f, 0.12f, 0.08f, 1f); } // warm dark red
             else
             { rollLbl = $"ROLL  {dice.diceData.apCost}AP"; rollCol = PlaytestUIStyles.BtnPrimary; }
 
@@ -177,7 +177,7 @@ namespace MistikKiraathane.UI
 
             // Section header card
             var (_, hdrBody) = PlaytestUIHelpers.CreateCard(_diceContent,
-                new Color(0.08f, 0.12f, 0.20f, 1f), PlaytestUIStyles.BorderAccent);
+                PlaytestUIStyles.BgSurface, PlaytestUIStyles.BorderAccent);
             var hdrRow = MakeHRow(hdrBody, 20f);
             var hdrT = new GameObject("T");
             hdrT.transform.SetParent(hdrRow.transform, false);
@@ -199,12 +199,12 @@ namespace MistikKiraathane.UI
                 bool locked     = face.isLocked;
 
                 Color border = isSel    ? PlaytestUIStyles.BorderAccent
-                             : hasBuff  ? new Color(0.15f, 0.25f, 0.45f, 1f)
-                             : locked   ? new Color(0.35f, 0.08f, 0.08f, 1f)
-                             : compatible && highlightActive ? new Color(0.10f, 0.30f, 0.30f, 1f)
+                             : hasBuff  ? new Color(0.35f, 0.28f, 0.10f, 1f) // warm gold-brown for buff
+                             : locked   ? new Color(0.40f, 0.10f, 0.10f, 1f) // warm dark red for locked
+                             : compatible && highlightActive ? new Color(0.25f, 0.35f, 0.20f, 1f) // warm green-olive
                              :              PlaytestUIStyles.BorderNormal;
                 Color bg     = isSel    ? PlaytestUIStyles.BgCardHover
-                             : locked   ? new Color(0.12f, 0.05f, 0.05f, 1f)
+                             : locked   ? new Color(0.14f, 0.06f, 0.05f, 1f) // warm dark red bg for locked
                              :            PlaytestUIStyles.BgCard;
 
                 var (_, fBody) = PlaytestUIHelpers.CreateCard(_diceContent, bg, border);

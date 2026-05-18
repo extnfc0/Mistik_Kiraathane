@@ -46,6 +46,9 @@ namespace MistikKiraathane.UI
         // Roll screen feedback
         private TextMeshProUGUI _rollFeedbackText;
 
+        // Roll screen target display (large TARGET text)
+        private TextMeshProUGUI _rollTargetText;
+
         // Last turn outcome (for left rail display)
         private bool _lastHit;
         private int  _lastDmg, _lastTgt, _lastTurnN;
@@ -87,7 +90,7 @@ namespace MistikKiraathane.UI
             if (_rollFeedbackText != null)
             {
                 _rollFeedbackText.text  = "— no rolls yet —";
-                _rollFeedbackText.color = Color.gray;
+                _rollFeedbackText.color = PlaytestUIStyles.TextDisabled;
             }
             SwitchScreen(GameScreen.Roll);
         }
@@ -179,13 +182,14 @@ namespace MistikKiraathane.UI
             _rollFeedbackText.color = flash;
             yield return new WaitForSeconds(0.5f);
             float elapsed = 0f;
+            Color target = PlaytestUIStyles.TextPrimary;
             while (elapsed < 0.8f && _rollFeedbackText != null)
             {
                 elapsed += Time.deltaTime;
-                _rollFeedbackText.color = Color.Lerp(flash, Color.white, elapsed / 0.8f);
+                _rollFeedbackText.color = Color.Lerp(flash, target, elapsed / 0.8f);
                 yield return null;
             }
-            if (_rollFeedbackText != null) _rollFeedbackText.color = Color.white;
+            if (_rollFeedbackText != null) _rollFeedbackText.color = target;
         }
 
         // ── Screen Switching ──────────────────────────────────────────────────
@@ -221,6 +225,29 @@ namespace MistikKiraathane.UI
         {
             _leftRail?.Refresh(_lastHit, _lastDmg, _lastTgt, _lastTurnN);
             _dicePanel?.Refresh(_selectedDice, _selectedFace, _selectedBuff);
+
+            // Update roll target text visibility
+            bool isRollScreen = _activeScreen == GameScreen.Roll;
+            if (_rollTargetText != null)
+            {
+                _rollTargetText.gameObject.SetActive(isRollScreen);
+                if (isRollScreen)
+                {
+                    var run = _gm?.CurrentRun;
+                    if (run != null && run.isRunActive)
+                    {
+                        int tgt = run.GetCurrentTargetScore();
+                        bool isBoss = GameConstants.IsBossTurn(run.currentTurn);
+                        _rollTargetText.text = isBoss
+                            ? $"T{run.currentTurn} TARGET   {tgt}"
+                            : $"TARGET   {tgt}";
+                    }
+                    else
+                    {
+                        _rollTargetText.text = "TARGET   —";
+                    }
+                }
+            }
 
             switch (_activeScreen)
             {
@@ -383,16 +410,17 @@ namespace MistikKiraathane.UI
 
         private void BuildScreenHeader(Transform parent)
         {
+            // Header height increased from 42 → 48px
             var header = PlaytestUIHelpers.CreateRegion("ScreenHeader", parent,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0f, -42f), new Vector2(0f, 0f),
+                new Vector2(0f, -48f), new Vector2(0f, 0f),
                 PlaytestUIStyles.BgHeader);
 
-            // Left accent bar
+            // Left accent bar (3px ColGold)
             var accent = PlaytestUIHelpers.CreateRegion("Accent", header.transform,
                 new Vector2(0f, 0f), new Vector2(0f, 1f),
                 new Vector2(0f, 0f), new Vector2(3f, 0f),
-                PlaytestUIStyles.BorderAccent);
+                PlaytestUIStyles.ColGold);
 
             _screenTitleText = PlaytestUIHelpers.CreateText("ScreenTitle", header.transform,
                 ScreenTitle(_activeScreen), PlaytestUIStyles.FontTitle, PlaytestUIStyles.TextHeader);
@@ -405,9 +433,10 @@ namespace MistikKiraathane.UI
 
         private void BuildScreenArea(Transform parent)
         {
+            // Offset increased to -48 to match new header height
             var area = PlaytestUIHelpers.CreateRegion("ScreenArea", parent,
                 new Vector2(0f, 0f), new Vector2(1f, 1f),
-                new Vector2(0f, 0f), new Vector2(0f, -44f),
+                new Vector2(0f, 0f), new Vector2(0f, -50f),
                 new Color(0f, 0f, 0f, 0f));
 
             for (int i = 0; i < 6; i++)
@@ -437,16 +466,16 @@ namespace MistikKiraathane.UI
 
         private void BuildRollScreen(Transform parent)
         {
-            // Top 28%: die spotlight / roll feedback
+            // Top 38%: target display + roll feedback (expanded from 28%)
             var feedbackRegion = PlaytestUIHelpers.CreateRegion("RollFeedback", parent,
-                new Vector2(0f, 0.72f), new Vector2(1f, 1f),
+                new Vector2(0f, 0.62f), new Vector2(1f, 1f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f),
-                PlaytestUIStyles.BgFeedback);
+                PlaytestUIStyles.BgCardInner);
             BuildRollFeedbackArea(feedbackRegion.transform);
 
-            // Bottom 72%: log
+            // Bottom 62%: log
             var logRegion = PlaytestUIHelpers.CreateRegion("RollLog", parent,
-                new Vector2(0f, 0f), new Vector2(1f, 0.72f),
+                new Vector2(0f, 0f), new Vector2(1f, 0.62f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f),
                 new Color(0f, 0f, 0f, 0f));
             _logPanel = new PlaytestLogPanel(30);
@@ -455,20 +484,42 @@ namespace MistikKiraathane.UI
 
         private void BuildRollFeedbackArea(Transform parent)
         {
-            // Section label
-            PlaytestUIHelpers.CreateText("FbLabel", parent,
+            // Top 25%: TARGET display zone (BgCard background)
+            var targetZone = PlaytestUIHelpers.CreateRegion("TargetZone", parent,
+                new Vector2(0f, 0.75f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
+                PlaytestUIStyles.BgCard);
+
+            _rollTargetText = PlaytestUIHelpers.CreateText("TargetText", targetZone.transform,
+                "TARGET   —", PlaytestUIStyles.FontHero, PlaytestUIStyles.TextHeader);
+            _rollTargetText.fontStyle  = FontStyles.Bold;
+            _rollTargetText.alignment  = TextAlignmentOptions.Center;
+            _rollTargetText.richText   = true;
+            _rollTargetText.overflowMode = TextOverflowModes.Overflow;
+            PlaytestUIHelpers.SetAnchors(_rollTargetText.gameObject,
+                Vector2.zero, Vector2.one,
+                new Vector2(8f, 4f), new Vector2(-8f, -4f));
+
+            // Middle area (0.35 → 0.75): roll result wrapped in BgSurface
+            var resultZone = PlaytestUIHelpers.CreateRegion("ResultZone", parent,
+                new Vector2(0f, 0.35f), new Vector2(1f, 0.75f),
+                new Vector2(0f, 0f), new Vector2(0f, 0f),
+                PlaytestUIStyles.BgSurface);
+
+            // Section label inside result zone
+            PlaytestUIHelpers.CreateText("FbLabel", resultZone.transform,
                 "SON ATIŞ", PlaytestUIStyles.FontMicro, PlaytestUIStyles.TextSecondary)
                 .SetAnchorsOnParent(new Vector2(0f, 1f), new Vector2(1f, 1f),
                     new Vector2(12f, -20f), new Vector2(-12f, -4f));
 
             // Horizontal rule below label
-            PlaytestUIHelpers.CreateRegion("FbDiv", parent,
+            PlaytestUIHelpers.CreateRegion("FbDiv", resultZone.transform,
                 new Vector2(0f, 1f), new Vector2(1f, 1f),
                 new Vector2(0f, -22f), new Vector2(0f, -21f),
                 PlaytestUIStyles.Divider);
 
-            // Main feedback text (large, centered area)
-            _rollFeedbackText = PlaytestUIHelpers.CreateText("FbText", parent,
+            // Main feedback text
+            _rollFeedbackText = PlaytestUIHelpers.CreateText("FbText", resultZone.transform,
                 "—  henüz atış yapılmadı  —",
                 PlaytestUIStyles.FontTitle, PlaytestUIStyles.TextDisabled);
             _rollFeedbackText.alignment    = TextAlignmentOptions.Center;
@@ -476,10 +527,10 @@ namespace MistikKiraathane.UI
             _rollFeedbackText.richText     = true;
             _rollFeedbackText.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             PlaytestUIHelpers.SetAnchors(_rollFeedbackText.gameObject,
-                new Vector2(0f, 0.35f), new Vector2(1f, 1f),
+                new Vector2(0f, 0.15f), new Vector2(1f, 1f),
                 new Vector2(8f, 0f), new Vector2(-8f, -26f));
 
-            // Hint text at bottom of feedback region
+            // Hint text at bottom of feedback region (below result zone)
             var hintT = PlaytestUIHelpers.CreateText("FbHint", parent,
                 "Zar Paneli'nden zarı seçin ve ROLL basın →",
                 PlaytestUIStyles.FontMicro, PlaytestUIStyles.TextDisabled);
@@ -491,11 +542,36 @@ namespace MistikKiraathane.UI
 
         private void BuildMarketScreen(Transform parent)
         {
-            // Market panel: left 62%
-            var mktArea = PlaytestUIHelpers.CreateRegion("MarketArea", parent,
+            // Market content area
+            var mktOuter = PlaytestUIHelpers.CreateRegion("MarketOuter", parent,
                 new Vector2(0f, 0f), new Vector2(0.62f, 1f),
                 new Vector2(0f, 0f), new Vector2(-2f, 0f),
-                PlaytestUIStyles.BgMarket);
+                PlaytestUIStyles.BgSurface);
+
+            // Internal 36px header bar at top of market content
+            var mktHeader = PlaytestUIHelpers.CreateRegion("MarketHeader", mktOuter.transform,
+                new Vector2(0f, 1f), new Vector2(1f, 1f),
+                new Vector2(0f, -36f), new Vector2(0f, 0f),
+                PlaytestUIStyles.BgHeader);
+
+            // ColGold 3px left accent bar on market header
+            PlaytestUIHelpers.CreateRegion("MktAccent", mktHeader.transform,
+                new Vector2(0f, 0f), new Vector2(0f, 1f),
+                new Vector2(0f, 0f), new Vector2(3f, 0f),
+                PlaytestUIStyles.ColGold);
+
+            var mktHeaderT = PlaytestUIHelpers.CreateText("MktTitle", mktHeader.transform,
+                "MARKET", PlaytestUIStyles.FontSmall, PlaytestUIStyles.TextSecondary);
+            mktHeaderT.alignment = TextAlignmentOptions.Left;
+            PlaytestUIHelpers.SetAnchors(mktHeaderT.gameObject,
+                Vector2.zero, Vector2.one,
+                new Vector2(10f, 2f), new Vector2(-6f, -2f));
+
+            // Market panel below internal header (offset 38px from top)
+            var mktArea = PlaytestUIHelpers.CreateRegion("MarketArea", mktOuter.transform,
+                new Vector2(0f, 0f), new Vector2(1f, 1f),
+                new Vector2(0f, 0f), new Vector2(0f, -38f),
+                PlaytestUIStyles.BgCard);
             _marketPanel = new PlaytestMarketPanel();
             _marketPanel.Build(mktArea.transform, _gm, RefreshAll, InspectMarketBuff);
 
@@ -503,7 +579,7 @@ namespace MistikKiraathane.UI
             var detailArea = PlaytestUIHelpers.CreateRegion("MarketDetail", parent,
                 new Vector2(0.62f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(0f, 0f),
-                new Color(0.07f, 0.07f, 0.12f, 1f));
+                PlaytestUIStyles.BgCardInner);
             _marketDetail = new PlaytestDetailPanel();
             _marketDetail.Build(detailArea.transform);
         }
@@ -514,7 +590,7 @@ namespace MistikKiraathane.UI
             var invArea = PlaytestUIHelpers.CreateRegion("InvArea", parent,
                 new Vector2(0f, 0f), new Vector2(0.62f, 1f),
                 new Vector2(0f, 0f), new Vector2(-2f, 0f),
-                PlaytestUIStyles.BgInventory);
+                PlaytestUIStyles.BgCard);
             _inventoryPanel = new PlaytestInventoryPanel();
             _inventoryPanel.Build(invArea.transform, _gm,
                 SelectBuff, OnEquipClicked, OnEquipToFaceClicked, OnRemoveFromFaceClicked);
@@ -523,7 +599,7 @@ namespace MistikKiraathane.UI
             var detailArea = PlaytestUIHelpers.CreateRegion("InvDetail", parent,
                 new Vector2(0.62f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(0f, 0f),
-                new Color(0.07f, 0.07f, 0.12f, 1f));
+                PlaytestUIStyles.BgCardInner);
             _inventoryDetail = new PlaytestDetailPanel();
             _inventoryDetail.Build(detailArea.transform);
         }
@@ -534,7 +610,7 @@ namespace MistikKiraathane.UI
             var gpArea = PlaytestUIHelpers.CreateRegion("GPArea", parent,
                 new Vector2(0f, 0f), new Vector2(0.62f, 1f),
                 new Vector2(0f, 0f), new Vector2(-2f, 0f),
-                new Color(0.08f, 0.06f, 0.14f, 1f));
+                PlaytestUIStyles.BgSurface);
             _globalPassivePanel = new PlaytestGlobalPassivePanel();
             _globalPassivePanel.Build(gpArea.transform, _gm, RefreshAll, InspectGPOffer, InspectOwnedGP);
 
@@ -542,7 +618,7 @@ namespace MistikKiraathane.UI
             var detailArea = PlaytestUIHelpers.CreateRegion("GPDetail", parent,
                 new Vector2(0.62f, 0f), new Vector2(1f, 1f),
                 new Vector2(2f, 0f), new Vector2(0f, 0f),
-                new Color(0.07f, 0.07f, 0.12f, 1f));
+                PlaytestUIStyles.BgCardInner);
             _gpDetail = new PlaytestDetailPanel();
             _gpDetail.Build(detailArea.transform);
         }

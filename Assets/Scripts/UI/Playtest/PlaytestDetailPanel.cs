@@ -93,7 +93,7 @@ namespace MistikKiraathane.UI
             PlaytestUIHelpers.ClearChildren(_content);
 
             var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
-                PlaytestUIStyles.BgCardHover, PlaytestUIStyles.BorderAccent);
+                PlaytestUIStyles.BgSurface, PlaytestUIStyles.BorderAccent);
             AddInlineText(hdr, die.diceData.displayName,
                 PlaytestUIStyles.FontNormal, PlaytestUIStyles.ColAP, bold: true);
             AddBodyText(hdr, $"{die.diceData.diceType}  ·  {die.diceData.maxValue} faces",
@@ -128,12 +128,12 @@ namespace MistikKiraathane.UI
                             : PlaytestUIStyles.TextDisabled;
 
             var (_, hdr) = PlaytestUIHelpers.CreateCard(_content,
-                PlaytestUIStyles.BgCardHover, PlaytestUIStyles.BorderAccent);
+                PlaytestUIStyles.BgSurface, PlaytestUIStyles.BorderAccent);
             var r1 = MakeHRow(hdr, 22f);
             PlaytestUIHelpers.CreateBadge(r1.transform, $"{face.faceValue}",
                 PlaytestUIStyles.BorderAccent, PlaytestUIStyles.ColAP, 13f);
             PlaytestUIHelpers.CreateBadge(r1.transform, stateStr,
-                new Color(0.08f, 0.08f, 0.14f, 1f), stateCol, 11f);
+                PlaytestUIStyles.BgCardInner, stateCol, 11f);
             AddBodyText(hdr, face.TagsToDisplayString(), PlaytestUIStyles.TextSecondary);
 
             if (face.attachedBuff != null)

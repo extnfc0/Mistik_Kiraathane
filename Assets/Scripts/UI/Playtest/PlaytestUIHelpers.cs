@@ -82,8 +82,8 @@ namespace MistikKiraathane.UI
             var contentGo = new GameObject("Content");
             contentGo.transform.SetParent(vpGo.transform, false);
             var vlg = contentGo.AddComponent<VerticalLayoutGroup>();
-            vlg.spacing              = 6f;
-            vlg.padding              = new RectOffset(4, 4, 4, 4);
+            vlg.spacing              = 10f;  // was 6
+            vlg.padding              = new RectOffset(8, 8, 8, 8);  // was (4,4,4,4)
             vlg.childControlWidth    = true;
             vlg.childControlHeight   = true;
             vlg.childForceExpandWidth  = true;
@@ -123,8 +123,8 @@ namespace MistikKiraathane.UI
             go.transform.SetParent(parent, false);
             go.AddComponent<Image>().color = bg;
             var hlg = go.AddComponent<HorizontalLayoutGroup>();
-            hlg.spacing              = 3f;
-            hlg.padding              = new RectOffset(3, 3, 2, 2);
+            hlg.spacing              = 6f;  // was 3
+            hlg.padding              = new RectOffset(8, 8, 4, 4);  // was (3,3,2,2)
             hlg.childControlWidth    = false;
             hlg.childControlHeight   = true;
             hlg.childForceExpandWidth  = false;
@@ -241,19 +241,21 @@ namespace MistikKiraathane.UI
                 UnityEngine.Object.DestroyImmediate(t.GetChild(i).gameObject);
         }
 
-        // ── NEW: Card block ────────────────────────────────────────────────
+        // ── Card block ─────────────────────────────────────────────────────
+        // headerStrip: if non-clear, prepend a 4px colored accent strip at top.
         // Returns the card's VLG content container (children go inside it).
         internal static (GameObject card, Transform body) CreateCard(
-            Transform parent, Color bg, Color border, float minHeight = 0f)
+            Transform parent, Color bg, Color border, float minHeight = 0f,
+            Color headerStrip = default)
         {
-            // Outer frame (border color)
+            // Outer frame (border color) — 2px border via padding
             var frame = new GameObject("CardFrame");
             frame.transform.SetParent(parent, false);
             frame.AddComponent<Image>().color = border;
             var frameLe = frame.AddComponent<LayoutElement>();
             if (minHeight > 0f) { frameLe.preferredHeight = minHeight; frameLe.minHeight = minHeight; }
             var frameVlg = frame.AddComponent<VerticalLayoutGroup>();
-            frameVlg.padding              = new RectOffset(1, 1, 1, 1);
+            frameVlg.padding              = new RectOffset(2, 2, 2, 2);  // was (1,1,1,1) → 2px border
             frameVlg.spacing              = 0f;
             frameVlg.childControlWidth    = true;
             frameVlg.childControlHeight   = true;
@@ -261,13 +263,24 @@ namespace MistikKiraathane.UI
             frameVlg.childForceExpandHeight = true;
             frame.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
+            // Optional header strip (4px accent bar)
+            if (headerStrip != default && headerStrip != Color.clear)
+            {
+                var strip = new GameObject("HeaderStrip");
+                strip.transform.SetParent(frame.transform, false);
+                strip.AddComponent<Image>().color = headerStrip;
+                var stripLE = strip.AddComponent<LayoutElement>();
+                stripLE.preferredHeight = 4f;
+                stripLE.minHeight       = 4f;
+            }
+
             // Inner body
             var body = new GameObject("CardBody");
             body.transform.SetParent(frame.transform, false);
             body.AddComponent<Image>().color = bg;
             var bodyVlg = body.AddComponent<VerticalLayoutGroup>();
-            bodyVlg.padding              = new RectOffset(8, 8, 6, 6);
-            bodyVlg.spacing              = 4f;
+            bodyVlg.padding              = new RectOffset(10, 10, 6, 6);  // inner padding 8→10
+            bodyVlg.spacing              = 6f;  // was 4
             bodyVlg.childControlWidth    = true;
             bodyVlg.childControlHeight   = true;
             bodyVlg.childForceExpandWidth  = true;
@@ -277,9 +290,9 @@ namespace MistikKiraathane.UI
             return (frame, body.transform);
         }
 
-        // ── NEW: Badge (pill label) ────────────────────────────────────────
+        // ── Badge (pill label) ─────────────────────────────────────────────
         internal static TextMeshProUGUI CreateBadge(Transform parent,
-            string text, Color bg, Color fg, float fontSize = 12f)
+            string text, Color bg, Color fg, float fontSize = 13f)  // default was 12 → 13
         {
             var go = new GameObject("Badge");
             go.transform.SetParent(parent, false);
@@ -287,7 +300,7 @@ namespace MistikKiraathane.UI
             var le = go.AddComponent<LayoutElement>();
             le.flexibleWidth = 0f;
             var hlg = go.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(6, 6, 2, 2);
+            hlg.padding = new RectOffset(8, 8, 4, 4);  // was (6,6,2,2)
             hlg.childControlWidth  = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth  = false;
@@ -297,15 +310,16 @@ namespace MistikKiraathane.UI
             var tGo = new GameObject("T");
             tGo.transform.SetParent(go.transform, false);
             var t = tGo.AddComponent<TextMeshProUGUI>();
-            t.text          = text;
-            t.fontSize      = fontSize;
-            t.color         = fg;
-            t.raycastTarget = false;
-            t.fontStyle     = FontStyles.Bold;
+            t.text             = text;
+            t.fontSize         = fontSize;
+            t.color            = fg;
+            t.raycastTarget    = false;
+            t.fontStyle        = FontStyles.Bold;
+            t.characterSpacing = 2f;  // NEW
             return t;
         }
 
-        // ── NEW: Screen header bar ─────────────────────────────────────────
+        // ── Screen header bar ──────────────────────────────────────────────
         internal static TextMeshProUGUI CreateScreenHeader(Transform parent,
             string text, Color bg = default)
         {
@@ -333,7 +347,7 @@ namespace MistikKiraathane.UI
             return t;
         }
 
-        // ── NEW: Progress bar ──────────────────────────────────────────────
+        // ── Progress bar ───────────────────────────────────────────────────
         // Returns the fill Image so the caller can set fillAmount or width.
         internal static (GameObject track, Image fill) CreateProgressBar(
             Transform parent, Color trackColor, Color fillColor, float height = 10f)
@@ -363,7 +377,7 @@ namespace MistikKiraathane.UI
             return (track, fillImg);
         }
 
-        // ── NEW: Resource row (icon-glyph + large value + small label) ─────
+        // ── Resource row (icon-glyph + large value + small label) ──────────
         // All children go into the parent (assumed to be a VLG).
         internal static TextMeshProUGUI CreateResourceRow(Transform parent,
             string icon, string value, string label,
@@ -424,7 +438,7 @@ namespace MistikKiraathane.UI
             return valT; // caller stores this for Refresh()
         }
 
-        // ── NEW: Horizontal badge + label row ──────────────────────────────
+        // ── Horizontal badge + label row ───────────────────────────────────
         internal static (TextMeshProUGUI badge, TextMeshProUGUI title) CreateBadgeTitleRow(
             Transform parent, string badgeText, Color badgeBg, Color badgeFg,
             string titleText, Color titleColor, float titleSize = 15f)
@@ -461,7 +475,7 @@ namespace MistikKiraathane.UI
             return (badge, titleT);
         }
 
-        // ── NEW: Section divider line ──────────────────────────────────────
+        // ── Section divider line ───────────────────────────────────────────
         internal static void CreateDivider(Transform parent)
         {
             var go = new GameObject("Divider");
@@ -472,7 +486,7 @@ namespace MistikKiraathane.UI
             le.minHeight       = 1f;
         }
 
-        // ── NEW: Phase badge (large pill for left rail) ────────────────────
+        // ── Phase badge (large pill for left rail) ─────────────────────────
         internal static TextMeshProUGUI CreatePhaseBadge(Transform parent,
             string phaseText, Color bg)
         {
@@ -480,10 +494,10 @@ namespace MistikKiraathane.UI
             go.transform.SetParent(parent, false);
             go.AddComponent<Image>().color = bg;
             var le = go.AddComponent<LayoutElement>();
-            le.preferredHeight = 32f;
-            le.minHeight       = 32f;
+            le.preferredHeight = 38f;  // was 32
+            le.minHeight       = 38f;
             var hlg = go.AddComponent<HorizontalLayoutGroup>();
-            hlg.padding              = new RectOffset(8, 8, 4, 4);
+            hlg.padding              = new RectOffset(12, 12, 6, 6);  // was (8,8,4,4)
             hlg.childControlWidth    = true;
             hlg.childControlHeight   = true;
             hlg.childForceExpandWidth  = true;
@@ -493,7 +507,7 @@ namespace MistikKiraathane.UI
             tGo.transform.SetParent(go.transform, false);
             var t = tGo.AddComponent<TextMeshProUGUI>();
             t.text          = phaseText;
-            t.fontSize      = PlaytestUIStyles.FontSmall;
+            t.fontSize      = PlaytestUIStyles.FontNormal;  // was FontSmall
             t.color         = Color.white;
             t.fontStyle     = FontStyles.Bold;
             t.alignment     = TextAlignmentOptions.Center;
@@ -501,9 +515,9 @@ namespace MistikKiraathane.UI
             return t;
         }
 
-        // ── NEW: Full-width action button in VLG ───────────────────────────
+        // ── Full-width action button in VLG ────────────────────────────────
         internal static Button CreateActionButton(Transform parent,
-            string label, Action onClick, Color bg, float height = 38f, float fontSize = 15f)
+            string label, Action onClick, Color bg, float height = 46f, float fontSize = 16f)
         {
             var go = new GameObject("ActionBtn");
             go.transform.SetParent(parent, false);
@@ -513,11 +527,26 @@ namespace MistikKiraathane.UI
             var le = go.AddComponent<LayoutElement>();
             le.preferredHeight = height;
             le.minHeight       = height;
-            AttachBtnLabel(go.transform, label, fontSize);
+            // Bold label with letter spacing
+            var tGo = new GameObject("T");
+            tGo.transform.SetParent(go.transform, false);
+            var t = tGo.AddComponent<TextMeshProUGUI>();
+            t.text             = label;
+            t.fontSize         = fontSize;
+            t.color            = Color.white;
+            t.fontStyle        = FontStyles.Bold;
+            t.characterSpacing = 3f;
+            t.alignment        = TextAlignmentOptions.Center;
+            t.raycastTarget    = false;
+            var tr = tGo.GetComponent<RectTransform>();
+            tr.anchorMin = Vector2.zero;
+            tr.anchorMax = Vector2.one;
+            tr.offsetMin = Vector2.zero;
+            tr.offsetMax = Vector2.zero;
             return btn;
         }
 
-        // ── NEW: Spacer ────────────────────────────────────────────────────
+        // ── Spacer ─────────────────────────────────────────────────────────
         internal static void AddSpacer(Transform parent, float height = 6f)
         {
             var go = new GameObject("Spacer");
@@ -525,6 +554,16 @@ namespace MistikKiraathane.UI
             var le = go.AddComponent<LayoutElement>();
             le.preferredHeight = height;
             le.minHeight       = height;
+        }
+
+        // ── Flexible height spacer (for pushing nav to bottom) ─────────────
+        internal static void AddFlexSpacer(Transform parent)
+        {
+            var go = new GameObject("FlexSpacer");
+            go.transform.SetParent(parent, false);
+            var le = go.AddComponent<LayoutElement>();
+            le.flexibleHeight = 1f;
+            le.minHeight      = 0f;
         }
     }
 

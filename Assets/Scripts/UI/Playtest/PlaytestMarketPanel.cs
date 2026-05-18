@@ -94,10 +94,10 @@ namespace MistikKiraathane.UI
                 bool canBuy  = gold >= slot.slotPrice && !slot.isSold;
                 bool affordable2 = gold >= slot.slotPrice;
 
-                Color border = slot.isSold     ? new Color(0.15f, 0.15f, 0.15f, 1f)
+                Color border = slot.isSold     ? new Color(0.18f, 0.14f, 0.10f, 1f) // warm dim border for sold
                              : affordable2     ? PlaytestUIStyles.BorderNormal
-                             :                   new Color(0.20f, 0.10f, 0.10f, 1f);
-                Color bg     = slot.isSold     ? new Color(0.06f, 0.06f, 0.06f, 1f)
+                             :                   new Color(0.28f, 0.12f, 0.08f, 1f); // warm dark-red for unaffordable
+                Color bg     = slot.isSold     ? new Color(0.09f, 0.07f, 0.05f, 1f) // warm very dark for sold
                              :                   PlaytestUIStyles.BgCard;
 
                 var (_, body) = PlaytestUIHelpers.CreateCard(_marketContent, bg, border);
@@ -150,12 +150,12 @@ namespace MistikKiraathane.UI
                     var inspBuff = slot.buffData;
                     var inspBtn  = AddRowBtn(r3.transform, "[?]", 32f,
                         () => _onInspect?.Invoke(inspBuff),
-                        new Color(0.15f, 0.15f, 0.30f, 1f));
+                        PlaytestUIStyles.BtnMuted);
 
                     // Buy button
                     int   slotIdx = ci;
                     Color buyCol  = canBuy ? PlaytestUIStyles.BtnSuccess
-                                          : new Color(0.15f, 0.20f, 0.15f, 0.5f);
+                                          : new Color(0.18f, 0.14f, 0.08f, 0.5f); // warm dim for unaffordable
                     var buyBtn = AddRowBtn(r3.transform,
                         "BUY",
                         70f,
