@@ -245,3 +245,21 @@ The simulation cannot evaluate these — human judgment required:
 ---
 
 *Simulation executed in Unity Play Mode via unity-mcp-cli script-execute. All GameConstants formula values (GetTargetScore, IsBossTurn, GetGoldRewardForTurn, GetMarketPriceMultiplierForTurn) reflect live compiled values from the v0.4.3 codebase.*
+
+---
+
+## Erratum (added after review)
+
+The success probabilities quoted in section 6 ("Root Cause Analysis") and section 7 ("Why 65") were hand estimates and do not match this report's own damage model. Computed exactly (die roll + 2.0 per common buff on each of 8 rolls; rare buffs and global passives ignored):
+
+| Build (d6) | Mean over 8 rolls | Max | P(>= 82) | P(>= 70) | P(>= 65) |
+|---|---|---|---|---|---|
+| 2 common buffs | 60 | 80 | 0.0% | 2.4% | 17.9% |
+| 3 common buffs | 76 | 96 | 13.0% | 90.9% | 99.3% |
+| 4 common buffs | 92 | 112 | 98.6% | 100% | 100% |
+
+- With 2 buffs the target of 82 cannot be reached at all (section 6 says "peak = 84" and 20-35%).
+- With 3 buffs the chance is about 13%, not 40-55%. This agrees with the simulated FaceBot kill rate (10%).
+- A target of 65 would be beaten almost always with 3 buffs (99.3%) and rarely with 2 (17.9%), not the 75% and 55% quoted in section 7.
+
+The simulation tables (sections 3-5) are unaffected. The finding is that the boss behaves as a threshold on buff count (3 buffs: about 1 in 8, 4 buffs: nearly certain), so the choice of a new target should be tested against that cliff, not against the section 7 estimates.

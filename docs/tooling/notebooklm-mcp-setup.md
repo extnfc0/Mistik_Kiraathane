@@ -99,7 +99,7 @@ Expected response includes `auth_status: "authenticated"` or equivalent.
 
 **Chrome profile location (where auth is stored):**
 ```
-C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\chrome_profile\
+%LOCALAPPDATA%\notebooklm-mcp\Data\chrome_profile\
 ```
 
 This directory is local-only and must never be committed.
@@ -122,11 +122,11 @@ D:\UNITY\MistikKiraathane_1\.claude\settings.local.json
 
 ### notebooklm-mcp data directories (local, never commit)
 ```
-C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\
+%LOCALAPPDATA%\notebooklm-mcp\Data\
   chrome_profile\        ← Google auth session
   library.json           ← registered notebooks (notebook URLs, IDs)
 
-C:\Users\emir_\AppData\Roaming\notebooklm-mcp\Config\
+%APPDATA%\notebooklm-mcp\Config\
   (server config overrides, if any)
 ```
 
@@ -187,8 +187,8 @@ Or in natural language during a session:
 
 ```
 .mcp.json                                              ← gitignored ✓
-C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\     ← local data, not in repo
-C:\Users\emir_\AppData\Roaming\notebooklm-mcp\        ← local config, not in repo
+%LOCALAPPDATA%\notebooklm-mcp\Data\     ← local data, not in repo
+%APPDATA%\notebooklm-mcp\        ← local config, not in repo
 ```
 
 Verify `.mcp.json` is gitignored:
@@ -208,7 +208,7 @@ Auth succeeded but no notebook registered. Run `add_notebook` with the notebook 
 ### Browser opens but login fails / loops
 
 Run `re_auth` to clear the broken session. If that fails:
-1. Delete `C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\chrome_profile\`
+1. Delete `%LOCALAPPDATA%\notebooklm-mcp\Data\chrome_profile\`
 2. Run `setup_auth` again.
 
 ### npx takes too long on first run
@@ -285,7 +285,7 @@ Full end-to-end verification completed in-session on 2026-05-16.
 
 ### Security reminders
 
-- **Do NOT commit cookies or auth data.** The Chrome profile at `C:\Users\emir_\AppData\Local\notebooklm-mcp\Data\chrome_profile\` contains Google session cookies — treat like a password file. It is local-only and never in the repo.
+- **Do NOT commit cookies or auth data.** The Chrome profile at `%LOCALAPPDATA%\notebooklm-mcp\Data\chrome_profile\` contains Google session cookies — treat like a password file. It is local-only and never in the repo.
 - **`.mcp.json` stays local and gitignored.** Confirm with `git check-ignore -v .mcp.json` if unsure. Never stage or commit it.
 
 ### Usage rule
